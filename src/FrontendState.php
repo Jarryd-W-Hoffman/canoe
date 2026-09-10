@@ -2,12 +2,14 @@
 
 namespace Payable;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Cashier;
+use Laravel\Paddle\Payment;
 use Laravel\Paddle\Subscription;
 use Laravel\Paddle\Transaction;
 
@@ -16,8 +18,7 @@ class FrontendState
     /**
      * Get the frontend state for the given billable.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $billable
-     * @param  \Illuminate\Http\Request  $request
+     * @param  Model  $billable
      * @return array
      */
     public static function for($billable, Request $request)
@@ -86,8 +87,8 @@ class FrontendState
     /**
      * Determine the current portal state for the billable.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $billable
-     * @param  \Laravel\Paddle\Subscription|null  $subscription
+     * @param  Model  $billable
+     * @param  Subscription|null  $subscription
      * @return string
      */
     protected static function state($billable, $subscription)
@@ -122,10 +123,8 @@ class FrontendState
     /**
      * Get the price previews for the billable's plans.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $billable
-     * @param  \Payable\PlanInventory  $inventory
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Support\Collection
+     * @param  Model  $billable
+     * @return Collection
      */
     protected static function pricePreviews($billable, PlanInventory $inventory, Request $request)
     {
@@ -156,7 +155,6 @@ class FrontendState
     /**
      * Humanize a Paddle trial period into an advertisement label.
      *
-     * @param  array|null  $period
      * @return string|null
      */
     protected static function trialLabel(?array $period)
@@ -181,9 +179,7 @@ class FrontendState
     /**
      * Convert a plan to an array representation for the portal.
      *
-     * @param  \Payable\Plan  $plan
      * @param  string  $interval
-     * @param  \Illuminate\Support\Collection  $pricePreviews
      * @return array
      */
     protected static function planToArray(Plan $plan, $interval, Collection $pricePreviews)
@@ -217,7 +213,7 @@ class FrontendState
      * counts toward the per-page total and the offset accounts for that slot
      * on subsequent pages.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $billable
+     * @param  Model  $billable
      * @param  string  $type
      * @param  array|null  $upcoming
      * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator
@@ -293,8 +289,8 @@ class FrontendState
      * saved payment methods for subscriptions that have never changed their
      * payment method.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $billable
-     * @param  \Laravel\Paddle\Subscription|null  $subscription
+     * @param  Model  $billable
+     * @param  Subscription|null  $subscription
      * @return array
      */
     protected static function paymentMethod($billable, $subscription)
@@ -330,7 +326,7 @@ class FrontendState
      * Get the payment method stored on the subscription via its latest
      * completed payment method change transaction.
      *
-     * @param  \Laravel\Paddle\Subscription|null  $subscription
+     * @param  Subscription|null  $subscription
      * @return array|null
      */
     protected static function latestPaymentMethod($subscription)
@@ -367,7 +363,6 @@ class FrontendState
     /**
      * Format a payment method entity for the portal.
      *
-     * @param  array  $method
      * @return array
      */
     protected static function formatPaymentMethod(array $method)
@@ -483,7 +478,7 @@ class FrontendState
     /**
      * Convert a payment object to an array representation.
      *
-     * @param  \Laravel\Paddle\Payment|null  $payment
+     * @param  Payment|null  $payment
      * @return array|null
      */
     protected static function payment($payment)
@@ -505,8 +500,8 @@ class FrontendState
      * Queries the Paddle API, so guard against stale or invalid
      * subscription references rather than breaking the portal.
      *
-     * @param  \Laravel\Paddle\Subscription|null  $subscription
-     * @return \Laravel\Paddle\Payment|null
+     * @param  Subscription|null  $subscription
+     * @return Payment|null
      */
     protected static function nextPayment($subscription)
     {
@@ -530,7 +525,7 @@ class FrontendState
      * Queries the Paddle API, so guard against stale or invalid subscription
      * references rather than breaking the portal.
      *
-     * @param  \Laravel\Paddle\Subscription|null  $subscription
+     * @param  Subscription|null  $subscription
      * @return array|null
      */
     protected static function upcomingInvoice($subscription)

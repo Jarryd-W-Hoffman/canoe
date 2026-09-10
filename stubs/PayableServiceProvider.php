@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\User;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\ValidationException;
 use Payable\Payable;
@@ -25,7 +26,7 @@ class PayableServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        Payable::billable(\App\Models\User::class)
+        Payable::billable(User::class)
             ->checkPlanEligibility(function ($billable, $plan) {
                 // Throw a ValidationException to prevent a specific billable
                 // from subscribing to (or switching to) a specific plan.

@@ -2,6 +2,7 @@
 
 namespace Payable\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Validator;
@@ -14,8 +15,7 @@ class NewPendingCheckoutController extends Controller
     /**
      * Record the pending checkout ID for the billable.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function store(Request $request)
     {

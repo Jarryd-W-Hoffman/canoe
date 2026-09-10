@@ -14,15 +14,6 @@ class Plan
     /**
      * Create a new Plan instance.
      *
-     * @param  string  $name
-     * @param  string|null  $monthlyId
-     * @param  string|null  $yearlyId
-     * @param  array  $features
-     * @param  string|null  $monthlyIncentive
-     * @param  string|null  $yearlyIncentive
-     * @param  array  $options
-     * @param  bool  $archived
-     * @param  string|null  $shortDescription
      * @return void
      */
     public function __construct(
@@ -35,13 +26,11 @@ class Plan
         public array $options = [],
         public bool $archived = false,
         public ?string $shortDescription = null,
-    ) {
-    }
+    ) {}
 
     /**
      * Create two interval-based Plan instances from the given configuration.
      *
-     * @param  array  $plan
      * @param  string|null  $interval
      * @return Plan[]|Plan
      */

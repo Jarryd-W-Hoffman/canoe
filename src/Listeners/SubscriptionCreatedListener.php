@@ -11,7 +11,6 @@ class SubscriptionCreatedListener
     /**
      * Handle the given event.
      *
-     * @param  \Laravel\Paddle\Events\SubscriptionCreated  $event
      * @return void
      */
     public function handle(SubscriptionCreated $event)
@@ -32,7 +31,7 @@ class SubscriptionCreatedListener
                 Subscription::STATUS_PAST_DUE,
             ])
             ->get()
-            ->each(function (Subscription $subscription) use ($event) {
+            ->each(function (Subscription $subscription) {
                 try {
                     $subscription->cancel();
                 } catch (PaddleException $e) {

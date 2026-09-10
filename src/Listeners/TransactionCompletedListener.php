@@ -14,7 +14,6 @@ class TransactionCompletedListener
      * updates, so the portal never gets stuck waiting for a webhook that
      * will never arrive.
      *
-     * @param  \Laravel\Paddle\Events\TransactionCompleted  $event
      * @return void
      */
     public function handle(TransactionCompleted $event)

@@ -2,6 +2,7 @@
 
 namespace Payable\Http\Controllers;
 
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use LogicException;
@@ -14,11 +15,10 @@ class DownloadInvoiceController extends Controller
     /**
      * Redirect the user to download the given invoice PDF.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  string|null  $type
      * @param  int|string|null  $id
      * @param  int  $transaction
-     * @return \Illuminate\Http\RedirectResponse
+     * @return RedirectResponse
      */
     public function show(Request $request, $type = null, $id = null, $transaction = null)
     {

@@ -3,6 +3,8 @@
 namespace Payable;
 
 use Illuminate\Support\ServiceProvider;
+use Laravel\Paddle\Events\SubscriptionCreated;
+use Laravel\Paddle\Events\TransactionCompleted;
 use Payable\Actions\GenerateCheckoutSession;
 use Payable\Console\InstallCommand;
 use Payable\Contracts\Actions\GeneratesCheckoutSessions;
@@ -66,12 +68,12 @@ class PayableServiceProvider extends ServiceProvider
     protected function registerEvents()
     {
         $this->app['events']->listen(
-            \Laravel\Paddle\Events\SubscriptionCreated::class,
+            SubscriptionCreated::class,
             SubscriptionCreatedListener::class,
         );
 
         $this->app['events']->listen(
-            \Laravel\Paddle\Events\TransactionCompleted::class,
+            TransactionCompleted::class,
             TransactionCompletedListener::class,
         );
     }

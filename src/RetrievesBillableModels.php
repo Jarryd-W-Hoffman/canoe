@@ -2,19 +2,20 @@
 
 namespace Payable;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 trait RetrievesBillableModels
 {
     /**
      * Resolve the billable model from the given request.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  string|null  $type
      * @param  int|string|null  $id
-     * @return \Illuminate\Database\Eloquent\Model
+     * @return Model
      *
-     * @throws \Symfony\Component\HttpKernel\Exception\HttpException
+     * @throws HttpException
      */
     public function billable(Request $request, $type = null, $id = null)
     {

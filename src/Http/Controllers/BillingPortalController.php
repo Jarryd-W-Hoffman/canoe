@@ -4,6 +4,7 @@ namespace Payable\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\View\View;
 use Payable\FrontendState;
 use Payable\RetrievesBillableModels;
 
@@ -14,10 +15,9 @@ class BillingPortalController extends Controller
     /**
      * Show the billing portal.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  string|null  $type
      * @param  int|string|null  $id
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function show(Request $request, $type = null, $id = null)
     {

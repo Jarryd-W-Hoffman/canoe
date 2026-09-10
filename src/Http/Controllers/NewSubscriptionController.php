@@ -2,6 +2,7 @@
 
 namespace Payable\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Validator;
@@ -18,8 +19,7 @@ class NewSubscriptionController extends Controller
     /**
      * Create a new subscription checkout session.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function store(Request $request)
     {

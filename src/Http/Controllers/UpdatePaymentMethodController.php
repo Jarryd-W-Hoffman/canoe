@@ -2,6 +2,7 @@
 
 namespace Payable\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Laravel\Paddle\Exceptions\PaddleException;
@@ -14,8 +15,7 @@ class UpdatePaymentMethodController extends Controller
     /**
      * Create a checkout session to update the billable's payment method.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function update(Request $request)
     {

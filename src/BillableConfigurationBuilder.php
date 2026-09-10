@@ -2,7 +2,9 @@
 
 namespace Payable;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 
 class BillableConfigurationBuilder
 {
@@ -23,7 +25,7 @@ class BillableConfigurationBuilder
     /**
      * The plan inventory for the billable.
      *
-     * @var \Payable\PlanInventory
+     * @var PlanInventory
      */
     public $plans;
 
@@ -53,8 +55,6 @@ class BillableConfigurationBuilder
      *
      * @param  string  $type
      * @param  string  $model
-     * @param  \Payable\PlanInventory  $plans
-     * @param  array  $configuration
      * @return void
      */
     public function __construct($type, $model, PlanInventory $plans, array $configuration = [])
@@ -91,7 +91,7 @@ class BillableConfigurationBuilder
     /**
      * Get the plan inventory.
      *
-     * @return \Payable\PlanInventory
+     * @return PlanInventory
      */
     public function plans()
     {
@@ -133,7 +133,6 @@ class BillableConfigurationBuilder
     /**
      * Set the callback used to resolve the billable from a request.
      *
-     * @param  callable  $resolver
      * @return $this
      */
     public function resolveUsing(callable $resolver)
@@ -146,8 +145,8 @@ class BillableConfigurationBuilder
     /**
      * Resolve the billable from the given request.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Database\Eloquent\Model|null
+     * @param  Request  $request
+     * @return Model|null
      */
     public function resolve($request)
     {
@@ -159,7 +158,6 @@ class BillableConfigurationBuilder
     /**
      * Set the callback used to authorize access to the billable.
      *
-     * @param  callable  $authorize
      * @return $this
      */
     public function authorizeUsing(callable $authorize)
@@ -172,8 +170,8 @@ class BillableConfigurationBuilder
     /**
      * Determine if the given request may access the given billable.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Illuminate\Database\Eloquent\Model  $billable
+     * @param  Request  $request
+     * @param  Model  $billable
      * @return bool
      */
     public function canAccess($request, $billable)
@@ -186,7 +184,6 @@ class BillableConfigurationBuilder
     /**
      * Set the callback used to determine plan eligibility.
      *
-     * @param  callable  $callback
      * @return $this
      */
     public function checkPlanEligibility(callable $callback)
@@ -209,11 +206,10 @@ class BillableConfigurationBuilder
     /**
      * Determine if the billable is eligible for the given plan.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $billable
-     * @param  \Payable\Plan  $plan
+     * @param  Model  $billable
      * @return void
      *
-     * @throws \Illuminate\Validation\ValidationException
+     * @throws ValidationException
      */
     public function validatePlanEligibility($billable, Plan $plan)
     {

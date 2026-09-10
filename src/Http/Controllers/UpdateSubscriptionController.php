@@ -2,10 +2,13 @@
 
 namespace Payable\Http\Controllers;
 
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Validator;
 use Laravel\Paddle\Exceptions\PaddleException;
+use Laravel\Paddle\Subscription;
 use Payable\Payable;
 use Payable\RetrievesBillableModels;
 use Payable\ValidPlan;
@@ -17,8 +20,7 @@ class UpdateSubscriptionController extends Controller
     /**
      * Update the billable's subscription plan.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function update(Request $request)
     {
@@ -70,8 +72,8 @@ class UpdateSubscriptionController extends Controller
     /**
      * Determine the interval of the billable's current subscription.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $billable
-     * @param  \Laravel\Paddle\Subscription  $subscription
+     * @param  Model  $billable
+     * @param  Subscription  $subscription
      * @return string
      */
     protected function intervalForKey($billable, $subscription)

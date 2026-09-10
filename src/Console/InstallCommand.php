@@ -3,6 +3,7 @@
 namespace Payable\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\File;
 use Payable\Payable;
 
@@ -55,7 +56,7 @@ class InstallCommand extends Command
         $this->line('  2. Add Cashier::routes() to register the Paddle webhook endpoint.');
         $this->line('  3. Configure your Paddle credentials in your .env file.');
         $this->line('  4. Add the Payable\\Billable trait to your billable model(s).');
-        $this->line("  5. Configure your plans in [config/payable.php] and visit [".url(Payable::path()).'].');
+        $this->line('  5. Configure your plans in [config/payable.php] and visit ['.url(Payable::path()).'].');
     }
 
     /**
@@ -95,7 +96,7 @@ class InstallCommand extends Command
             $providers = config('app.providers');
 
             if (is_array($providers)) {
-                return \Illuminate\Support\Arr::first(
+                return Arr::first(
                     $providers,
                     fn ($provider) => str_contains((string) $provider, 'PayableServiceProvider')
                 ) !== null;

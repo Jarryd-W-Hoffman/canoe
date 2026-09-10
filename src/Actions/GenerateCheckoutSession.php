@@ -2,6 +2,8 @@
 
 namespace Payable\Actions;
 
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
 use Laravel\Paddle\Subscription;
 use Payable\Contracts\Actions\GeneratesCheckoutSessions;
 use Payable\Plan;
@@ -11,9 +13,8 @@ class GenerateCheckoutSession implements GeneratesCheckoutSessions
     /**
      * Create a checkout session for the given billable and plan.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $billable
-     * @param  \Payable\Plan  $plan
-     * @param  \Illuminate\Http\Request  $request
+     * @param  Model  $billable
+     * @param  Request  $request
      * @return array
      */
     public function create($billable, Plan $plan, $request)
@@ -29,16 +30,12 @@ class GenerateCheckoutSession implements GeneratesCheckoutSessions
         return [
             'checkout' => (object) [
                 'settings' => (object) [
-                    // 'displayMode' => 'inline',
-                    // 'frameInitialHeight' => '450',
-                    // 'frameStyle' => 'width:100%;min-width:312px;',
-                    // 'locale' => 'en',
-                    'displayMode' => "overlay",
-                    'frameTarget' => "checkout-container",
-                    'frameInitialHeight' => "450",
-                    'frameStyle' => "width: 100%; min-width: 312px; background-color: transparent; border: none;",
-                    'locale' => "en",
-                    'allowLogout' => false
+                    'displayMode' => 'overlay',
+                    'frameTarget' => 'checkout-container',
+                    'frameInitialHeight' => '450',
+                    'frameStyle' => 'width: 100%; min-width: 312px; background-color: transparent; border: none;',
+                    'locale' => 'en',
+                    'allowLogout' => false,
                 ],
                 'customer' => (object) [
                     'id' => $customer->paddle_id,

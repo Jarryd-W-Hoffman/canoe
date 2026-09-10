@@ -2,14 +2,16 @@
 
 namespace Payable;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Illuminate\Support\ItemNotFoundException;
 
 class PayableManager
 {
     /**
      * The billable configurations indexed by type key.
      *
-     * @var \Illuminate\Support\Collection
+     * @var Collection
      */
     protected $billables;
 
@@ -26,7 +28,7 @@ class PayableManager
     /**
      * Discover the billable configurations from the payable config file.
      *
-     * @return \Illuminate\Support\Collection
+     * @return Collection
      */
     protected function discoverBillables()
     {
@@ -43,7 +45,7 @@ class PayableManager
     /**
      * Get all of the billable configurations.
      *
-     * @return \Illuminate\Support\Collection
+     * @return Collection
      */
     public function billables()
     {
@@ -54,7 +56,7 @@ class PayableManager
      * Get a billable configuration builder by type key or model class.
      *
      * @param  string  $type
-     * @return \Payable\BillableConfigurationBuilder|null
+     * @return BillableConfigurationBuilder|null
      */
     public function billable($type)
     {
@@ -64,8 +66,8 @@ class PayableManager
     /**
      * Get the billable configuration for the given Eloquent model.
      *
-     * @param  \Illuminate\Database\Eloquent\Model|string  $model
-     * @return \Payable\BillableConfigurationBuilder|null
+     * @param  Model|string  $model
+     * @return BillableConfigurationBuilder|null
      */
     public function billableForModel($model)
     {
@@ -78,7 +80,7 @@ class PayableManager
     /**
      * Get the type key for the given model, guessing when only one billable exists.
      *
-     * @param  \Illuminate\Database\Eloquent\Model|string  $model
+     * @param  Model|string  $model
      * @return string|null
      */
     public function billableTypeForModel($model)
@@ -89,10 +91,10 @@ class PayableManager
     /**
      * Guess the billable type key from its Eloquent model.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $model
+     * @param  Model  $model
      * @return string
      *
-     * @throws \Illuminate\Support\ItemNotFoundException
+     * @throws ItemNotFoundException
      */
     public function guessBillableType($model)
     {
@@ -114,7 +116,7 @@ class PayableManager
     /**
      * Get the default billable configuration builder.
      *
-     * @return \Payable\BillableConfigurationBuilder|null
+     * @return BillableConfigurationBuilder|null
      */
     public function defaultBillable()
     {

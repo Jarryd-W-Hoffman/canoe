@@ -3,28 +3,28 @@
 namespace Payable;
 
 use Illuminate\Contracts\Validation\Rule;
+use Illuminate\Database\Eloquent\Model;
 
 class ValidPlan implements Rule
 {
     /**
      * The validated plan instance.
      *
-     * @var \Payable\Plan|null
+     * @var Plan|null
      */
     public $plan;
 
     /**
      * Create a new rule instance.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $billable
+     * @param  Model  $billable
      * @param  string  $interval
      * @return void
      */
     public function __construct(
         protected $billable,
         protected $interval = 'monthly',
-    ) {
-    }
+    ) {}
 
     /**
      * Determine if the validation rule passes.
@@ -63,7 +63,7 @@ class ValidPlan implements Rule
     /**
      * Get the validated plan instance.
      *
-     * @return \Payable\Plan|null
+     * @return Plan|null
      */
     public function plan()
     {

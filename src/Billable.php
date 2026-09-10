@@ -29,7 +29,7 @@ trait Billable
     /**
      * Get the current subscription plan for the billable.
      *
-     * @return \Payable\Plan|null
+     * @return Plan|null
      */
     public function sparkPlan()
     {
@@ -37,17 +37,19 @@ trait Billable
             return null;
         }
 
-        return $this->planInventory()->findPlanByPrice($this->subscription()->items->first()->price_id);
+        return $this->planInventory()->findPlanByPrice(
+            $this->subscription()->items->first()->price_id
+        );
     }
 
     /**
      * Get the plan inventory for the billable.
      *
-     * @return \Payable\PlanInventory
+     * @return PlanInventory
      */
     public function planInventory()
     {
-        if (! $config = Payable::configurationFor($this)) {
+        if (! ($config = Payable::configurationFor($this))) {
             return PlanInventory::create($this, []);
         }
 
@@ -85,7 +87,9 @@ trait Billable
      */
     public function chargePerSeat()
     {
-        return (bool) optional(Payable::configurationFor($this))->chargePerSeat();
+        return (bool) optional(
+            Payable::configurationFor($this)
+        )->chargePerSeat();
     }
 
     /**

@@ -9,15 +9,12 @@ class PlanInventory
     /**
      * Create a new plan inventory instance.
      *
-     * @param  string  $model
-     * @param  \Illuminate\Support\Collection  $plans
      * @return void
      */
     public function __construct(
         protected string $model,
         protected Collection $plans,
-    ) {
-    }
+    ) {}
 
     /**
      * Create a plan inventory from the given model and plan configurations.
@@ -40,7 +37,7 @@ class PlanInventory
      * Get the plan inventory.
      *
      * @param  string|null  $interval
-     * @return \Illuminate\Support\Collection
+     * @return Collection
      */
     public function all($interval = null)
     {
@@ -53,7 +50,7 @@ class PlanInventory
     /**
      * Get the monthly plans.
      *
-     * @return \Illuminate\Support\Collection
+     * @return Collection
      */
     public function monthly()
     {
@@ -63,7 +60,7 @@ class PlanInventory
     /**
      * Get the yearly plans.
      *
-     * @return \Illuminate\Support\Collection
+     * @return Collection
      */
     public function yearly()
     {
@@ -74,7 +71,7 @@ class PlanInventory
      * Get the plans available for new subscriptions on the given interval.
      *
      * @param  string|null  $interval
-     * @return \Illuminate\Support\Collection
+     * @return Collection
      */
     public function available($interval = null)
     {
@@ -86,7 +83,7 @@ class PlanInventory
      *
      * @param  string  $interval
      * @param  string  $name
-     * @return \Payable\Plan|null
+     * @return Plan|null
      */
     public function find($interval, $name)
     {
@@ -96,8 +93,7 @@ class PlanInventory
     /**
      * Get the plan instance that contains the given Paddle price ID.
      *
-     * @param  string  $priceId
-     * @return \Payable\Plan|null
+     * @return Plan|null
      */
     public function findPlanByPrice(string $priceId)
     {

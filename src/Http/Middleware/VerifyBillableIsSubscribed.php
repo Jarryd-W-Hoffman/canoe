@@ -3,6 +3,7 @@
 namespace Payable\Http\Middleware;
 
 use Closure;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Payable\Payable;
 
@@ -11,8 +12,6 @@ class VerifyBillableIsSubscribed
     /**
      * Handle an incoming request.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
      * @param  string  $ability
      * @return mixed
      */
@@ -34,7 +33,7 @@ class VerifyBillableIsSubscribed
     /**
      * Determine if the billable satisfies the given ability.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $billable
+     * @param  Model  $billable
      * @param  string  $ability
      * @return bool
      */
