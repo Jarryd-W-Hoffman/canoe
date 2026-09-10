@@ -2,6 +2,7 @@
 
 namespace Payable;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Route;
 
 class Payable
@@ -9,7 +10,7 @@ class Payable
     /**
      * Get the Payable manager instance.
      *
-     * @return \Payable\PayableManager
+     * @return PayableManager
      */
     public static function manager()
     {
@@ -20,7 +21,7 @@ class Payable
      * Get a billable configuration builder by type key or model class.
      *
      * @param  string|null  $type
-     * @return \Payable\BillableConfigurationBuilder|null
+     * @return BillableConfigurationBuilder|null
      */
     public static function billable($type = null)
     {
@@ -30,8 +31,8 @@ class Payable
     /**
      * Get the billable configuration and merge with the model instance.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $model
-     * @return \Payable\BillableConfigurationBuilder|null
+     * @param  Model  $model
+     * @return BillableConfigurationBuilder|null
      */
     public static function configurationFor($model)
     {
@@ -41,7 +42,7 @@ class Payable
     /**
      * Guess the billable type key for the given customer model.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $model
+     * @param  Model  $model
      * @return string
      */
     public static function guessBillableType($model)
@@ -88,6 +89,16 @@ class Payable
     public static function formatPath($path)
     {
         return trim(str_replace('/index.php', '', $path), '/');
+    }
+
+    /**
+     * Get the middleware applied to the billing portal routes.
+     *
+     * @return array
+     */
+    public static function middleware()
+    {
+        return config('payable.middleware', ['web']);
     }
 
     /**
