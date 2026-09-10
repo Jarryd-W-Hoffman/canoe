@@ -1,6 +1,7 @@
 <?php
 
 use Laravel\Paddle\Transaction;
+use Payable\Tests\User;
 
 beforeEach(function () {
     $this->user = $this->createBillableUser();
@@ -442,7 +443,7 @@ it('shows the upcoming invoice as the first row of the invoices table', function
 it('keeps the upcoming invoice on the first page only', function () {
     for ($i = 1; $i <= 7; $i++) {
         Transaction::create([
-            'billable_type' => \Payable\Tests\User::class,
+            'billable_type' => User::class,
             'billable_id' => $this->user->getKey(),
             'paddle_id' => "txn_up_{$i}",
             'status' => Transaction::STATUS_COMPLETED,
@@ -493,7 +494,7 @@ it('keeps the upcoming invoice on the first page only', function () {
 it('shifts the invoice offset when the upcoming invoice takes the first slot', function () {
     for ($i = 1; $i <= 12; $i++) {
         Transaction::create([
-            'billable_type' => \Payable\Tests\User::class,
+            'billable_type' => User::class,
             'billable_id' => $this->user->getKey(),
             'paddle_id' => "txn_off_{$i}",
             'status' => Transaction::STATUS_COMPLETED,

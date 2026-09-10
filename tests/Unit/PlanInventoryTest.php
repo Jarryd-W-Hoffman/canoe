@@ -2,9 +2,10 @@
 
 use Payable\Plan;
 use Payable\PlanInventory;
+use Payable\Tests\User;
 
 it('maps a plan configuration into monthly and yearly plan instances', function () {
-    $plans = PlanInventory::create(\Payable\Tests\User::class, [
+    $plans = PlanInventory::create(User::class, [
         [
             'name' => 'Starter',
             'monthly_id' => 'pri_starter_monthly',
@@ -21,7 +22,7 @@ it('maps a plan configuration into monthly and yearly plan instances', function 
 });
 
 it('creates a single instance for plans with only one price id', function () {
-    $inventory = PlanInventory::create(\Payable\Tests\User::class, [
+    $inventory = PlanInventory::create(User::class, [
         ['name' => 'Monthly Only', 'monthly_id' => 'pri_monthly_only'],
     ]);
 
@@ -32,7 +33,7 @@ it('creates a single instance for plans with only one price id', function () {
 });
 
 it('flags disabled features and archives archived plans', function () {
-    $inventory = PlanInventory::create(\Payable\Tests\User::class, [
+    $inventory = PlanInventory::create(User::class, [
         [
             'name' => 'Legacy',
             'monthly_id' => 'pri_legacy',
@@ -51,7 +52,7 @@ it('flags disabled features and archives archived plans', function () {
 });
 
 it('finds plans by interval and name or price id', function () {
-    $inventory = PlanInventory::create(\Payable\Tests\User::class, [
+    $inventory = PlanInventory::create(User::class, [
         ['name' => 'Starter', 'monthly_id' => 'pri_starter_m', 'yearly_id' => 'pri_starter_y'],
         ['name' => 'Pro', 'monthly_id' => 'pri_pro_m', 'yearly_id' => 'pri_pro_y'],
     ]);
@@ -63,7 +64,7 @@ it('finds plans by interval and name or price id', function () {
 });
 
 it('skips plans without any price ids', function () {
-    $inventory = PlanInventory::create(\Payable\Tests\User::class, [
+    $inventory = PlanInventory::create(User::class, [
         ['name' => 'Broken', 'features' => []],
         ['name' => 'Fine', 'monthly_id' => 'pri_fine'],
     ]);

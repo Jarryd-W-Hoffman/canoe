@@ -1,11 +1,13 @@
 <?php
 
+use Payable\Payable;
+
 it('cancels an active subscription at the end of the billing period', function () {
     $user = $this->createBillableUser();
 
     $this->createSubscription($user);
 
-    $this->actingAs($user)->putJson('/payable/subscription/cancel')->assertOk();
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/cancel')->assertOk();
 
     expect($user->subscription()->onGracePeriod())->toBeTrue()
         ->and($user->subscription()->ends_at)->not->toBeNull();
@@ -19,7 +21,7 @@ it('cancels a trialing subscription', function () {
         'trial_ends_at' => now()->addDays(5),
     ]);
 
-    $this->actingAs($user)->putJson('/payable/subscription/cancel')->assertOk();
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/cancel')->assertOk();
 
     expect($user->subscription()->onTrial())->toBeFalse()
         ->and($user->subscription()->onGracePeriod())->toBeTrue();
@@ -28,7 +30,7 @@ it('cancels a trialing subscription', function () {
 it('rejects canceling when there is no active subscription', function () {
     $user = $this->createBillableUser();
 
-    $this->actingAs($user)->putJson('/payable/subscription/cancel')
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/cancel')
         ->assertStatus(422);
 });
 
@@ -37,7 +39,7 @@ it('rejects canceling a subscription already scheduled for cancellation', functi
 
     $this->createSubscription($user, 'pri_starter_monthly', ['ends_at' => now()->addDays(10)]);
 
-    $this->actingAs($user)->putJson('/payable/subscription/cancel')
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/cancel')
         ->assertStatus(422);
 });
 
@@ -46,7 +48,7 @@ it('rejects canceling a paused subscription', function () {
 
     $this->createSubscription($user, 'pri_starter_monthly', ['status' => 'paused']);
 
-    $this->actingAs($user)->putJson('/payable/subscription/cancel')
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/cancel')
         ->assertStatus(422)
         ->assertJsonPath('message', 'A paused subscription cannot be canceled.');
 });
@@ -56,7 +58,7 @@ it('resumes a subscription that was scheduled for cancellation', function () {
 
     $this->createSubscription($user, 'pri_starter_monthly', ['ends_at' => now()->addDays(10)]);
 
-    $this->actingAs($user)->putJson('/payable/subscription/resume')->assertOk();
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/resume')->assertOk();
 
     expect($user->subscription()->ends_at)->toBeNull();
 });
@@ -66,6 +68,6 @@ it('rejects resuming a subscription that is not on grace period', function () {
 
     $this->createSubscription($user);
 
-    $this->actingAs($user)->putJson('/payable/subscription/resume')
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/resume')
         ->assertStatus(422);
 });

@@ -1,14 +1,15 @@
 <?php
 
-use Laravel\Paddle\Subscription;
 use Laravel\Paddle\Transaction;
+use Payable\Payable;
+use Payable\Tests\User;
 
 it('creates a payment method update transaction for an active subscription', function () {
     $user = $this->createBillableUser();
 
     $this->createSubscription($user);
 
-    $this->actingAs($user)->putJson('/payable/subscription/payment-method')
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/payment-method')
         ->assertOk()
         ->assertJsonPath('checkout.transactionId', 'txn_update_payment_method');
 });
@@ -21,7 +22,7 @@ it('creates a payment method update transaction for a trialing subscription', fu
         'trial_ends_at' => now()->addDays(5),
     ]);
 
-    $this->actingAs($user)->putJson('/payable/subscription/payment-method')
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/payment-method')
         ->assertOk()
         ->assertJsonPath('checkout.transactionId', 'txn_update_payment_method');
 });
@@ -33,7 +34,7 @@ it('creates a payment method update transaction for a past-due subscription', fu
         'status' => 'past_due',
     ]);
 
-    $this->actingAs($user)->putJson('/payable/subscription/payment-method')
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/payment-method')
         ->assertOk()
         ->assertJsonPath('checkout.transactionId', 'txn_update_payment_method');
 });
@@ -41,14 +42,14 @@ it('creates a payment method update transaction for a past-due subscription', fu
 it('rejects payment method updates without an active subscription', function () {
     $user = $this->createBillableUser();
 
-    $this->actingAs($user)->putJson('/payable/subscription/payment-method')
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/payment-method')
         ->assertStatus(422);
 });
 
 it('records the pending checkout id for the billable', function () {
     $user = $this->createBillableUser();
 
-    $this->actingAs($user)->postJson('/payable/pending-checkout', [
+    $this->actingAs($user)->postJson('/'.Payable::path().'/pending-checkout', [
         'checkout_id' => 'chk_123',
     ])->assertOk();
 
@@ -60,7 +61,7 @@ it('reports pending and subscribed status', function () {
 
     $user->customer->forceFill(['pending_checkout_id' => 'chk_123'])->save();
 
-    $this->actingAs($user)->getJson('/payable/status')
+    $this->actingAs($user)->getJson('/'.Payable::path().'/status')
         ->assertOk()
         ->assertJsonPath('pending', true)
         ->assertJsonPath('subscribed', false);
@@ -70,7 +71,7 @@ it('lists completed transactions as invoices on the portal', function () {
     $user = $this->createBillableUser();
 
     Transaction::create([
-        'billable_type' => \Payable\Tests\User::class,
+        'billable_type' => User::class,
         'billable_id' => $user->getKey(),
         'paddle_id' => 'txn_1',
         'status' => Transaction::STATUS_COMPLETED,
@@ -90,7 +91,7 @@ it('does not list completed transactions without an issued invoice', function ()
     $user = $this->createBillableUser();
 
     Transaction::create([
-        'billable_type' => \Payable\Tests\User::class,
+        'billable_type' => User::class,
         'billable_id' => $user->getKey(),
         'paddle_id' => 'txn_without_invoice',
         'status' => Transaction::STATUS_COMPLETED,
@@ -101,7 +102,7 @@ it('does not list completed transactions without an issued invoice', function ()
     ]);
 
     Transaction::create([
-        'billable_type' => \Payable\Tests\User::class,
+        'billable_type' => User::class,
         'billable_id' => $user->getKey(),
         'paddle_id' => 'txn_with_invoice',
         'status' => Transaction::STATUS_COMPLETED,
@@ -123,7 +124,7 @@ it('paginates invoices five per page with adjacent page links', function () {
 
     for ($i = 1; $i <= 12; $i++) {
         Transaction::create([
-            'billable_type' => \Payable\Tests\User::class,
+            'billable_type' => User::class,
             'billable_id' => $user->getKey(),
             'paddle_id' => "txn_inv_{$i}",
             'status' => Transaction::STATUS_COMPLETED,
@@ -175,7 +176,7 @@ it('shows ellipses around the pagination window on larger datasets', function ()
 
     for ($i = 1; $i <= 30; $i++) {
         Transaction::create([
-            'billable_type' => \Payable\Tests\User::class,
+            'billable_type' => User::class,
             'billable_id' => $user->getKey(),
             'paddle_id' => "txn_ellipsis_{$i}",
             'status' => Transaction::STATUS_COMPLETED,
@@ -209,7 +210,7 @@ it('redirects back to the portal when an invoice PDF is not available yet', func
     $user = $this->createBillableUser();
 
     $transaction = Transaction::create([
-        'billable_type' => \Payable\Tests\User::class,
+        'billable_type' => User::class,
         'billable_id' => $user->getKey(),
         'paddle_id' => 'txn_no_pdf',
         'status' => Transaction::STATUS_COMPLETED,

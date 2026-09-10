@@ -1,9 +1,11 @@
 <?php
 
+use Payable\Payable;
+
 it('requires an active subscription to change plans', function () {
     $user = $this->createBillableUser();
 
-    $this->actingAs($user)->putJson('/payable/subscription', [
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription', [
         'plan' => 'Pro',
         'interval' => 'monthly',
     ])->assertStatus(422);
@@ -14,7 +16,7 @@ it('swaps the subscription to the requested plan', function () {
 
     $this->createSubscription($user);
 
-    $this->actingAs($user)->putJson('/payable/subscription', [
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription', [
         'plan' => 'Pro',
         'interval' => 'monthly',
     ])->assertOk();
@@ -27,7 +29,7 @@ it('stores the seat quantity when swapping to a plan', function () {
 
     $this->createSubscription($user);
 
-    $this->actingAs($user)->putJson('/payable/subscription', [
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription', [
         'plan' => 'Pro',
         'interval' => 'monthly',
         'seats' => 3,
@@ -42,7 +44,7 @@ it('rejects swapping to the current plan and interval', function () {
 
     $this->createSubscription($user);
 
-    $this->actingAs($user)->putJson('/payable/subscription', [
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription', [
         'plan' => 'Starter',
         'interval' => 'monthly',
     ])
@@ -55,7 +57,7 @@ it('rejects an invalid plan when swapping', function () {
 
     $this->createSubscription($user);
 
-    $this->actingAs($user)->putJson('/payable/subscription', [
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription', [
         'plan' => 'Enigma',
         'interval' => 'monthly',
     ])->assertStatus(422);

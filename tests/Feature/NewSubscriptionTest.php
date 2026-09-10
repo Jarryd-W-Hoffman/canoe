@@ -1,11 +1,13 @@
 <?php
 
+use Payable\Payable;
+
 beforeEach(function () {
     $this->user = $this->createBillableUser();
 });
 
 it('creates a checkout session for the requested plan', function () {
-    $this->actingAs($this->user)->postJson('/payable/subscription', [
+    $this->actingAs($this->user)->postJson('/'.Payable::path().'/subscription', [
         'plan' => 'Pro',
         'interval' => 'monthly',
     ])
@@ -17,7 +19,7 @@ it('creates a checkout session for the requested plan', function () {
 });
 
 it('creates a checkout session with the requested seat quantity', function () {
-    $this->actingAs($this->user)->postJson('/payable/subscription', [
+    $this->actingAs($this->user)->postJson('/'.Payable::path().'/subscription', [
         'plan' => 'Pro',
         'interval' => 'yearly',
         'seats' => 5,
@@ -28,14 +30,14 @@ it('creates a checkout session with the requested seat quantity', function () {
 });
 
 it('rejects subscribing to an inactive plan', function () {
-    $this->actingAs($this->user)->postJson('/payable/subscription', [
+    $this->actingAs($this->user)->postJson('/'.Payable::path().'/subscription', [
         'plan' => 'Enigma',
         'interval' => 'monthly',
     ])->assertStatus(422);
 });
 
 it('rejects an invalid billing interval', function () {
-    $this->actingAs($this->user)->postJson('/payable/subscription', [
+    $this->actingAs($this->user)->postJson('/'.Payable::path().'/subscription', [
         'plan' => 'Pro',
         'interval' => 'weekly',
     ])->assertStatus(422);
@@ -44,7 +46,7 @@ it('rejects an invalid billing interval', function () {
 it('rejects new subscriptions when already subscribed', function () {
     $this->createSubscription($this->user);
 
-    $this->actingAs($this->user)->postJson('/payable/subscription', [
+    $this->actingAs($this->user)->postJson('/'.Payable::path().'/subscription', [
         'plan' => 'Pro',
         'interval' => 'monthly',
     ])
