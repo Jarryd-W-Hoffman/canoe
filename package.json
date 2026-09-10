@@ -1,0 +1,16 @@
+{
+    "name": "jarryd/payable",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "npm run build:css && npm run build:js",
+        "build:css": "npx @tailwindcss/cli -i resources/css/payable.css -o public/vendor/payable/payable.css --minify",
+        "build:js": "npx esbuild resources/js/app.js --bundle --minify --outfile=public/vendor/payable/payable.js"
+    },
+    "devDependencies": {
+        "@tailwindcss/cli": "^4.0.0",
+        "alpinejs": "^3.14.0",
+        "esbuild": "^0.25.0",
+        "tailwindcss": "^4.0.0"
+    }
+}
