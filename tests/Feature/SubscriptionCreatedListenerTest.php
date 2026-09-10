@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Facades\Event;
 use Laravel\Paddle\Events\SubscriptionCreated;
-use Laravel\Paddle\Subscription;
 
 it('clears the pending checkout id when a subscription is created', function () {
     $user = $this->createBillableUser();

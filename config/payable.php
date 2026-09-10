@@ -1,5 +1,8 @@
 <?php
 
+use App\Models\User;
+use Illuminate\Http\Request;
+
 return [
 
     /*
@@ -99,11 +102,11 @@ return [
 
     'billables' => [
         'user' => [
-            'model' => App\Models\User::class,
-            'resolver' => function (Illuminate\Http\Request $request) {
+            'model' => User::class,
+            'resolver' => function (Request $request) {
                 return $request->user();
             },
-            'authorize' => function (Illuminate\Http\Request $request, $billable) {
+            'authorize' => function (Request $request, $billable) {
                 return $request->user() && $request->user()->getKey() === $billable->getKey();
             },
             'dashboard_url' => '/dashboard',

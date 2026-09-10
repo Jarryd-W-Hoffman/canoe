@@ -54,6 +54,7 @@ Alpine.data("payablePortal", () => {
   const portal = window.Payable || {};
 
   return {
+    path: portal.portalPath || "billing",
     interval: portal.defaultInterval || "monthly",
     state: portal.state || "none",
     subscribed: Boolean(portal.subscribed),
@@ -116,7 +117,7 @@ Alpine.data("payablePortal", () => {
 
     async subscribe(plan) {
       await this.withoutError(async () => {
-        const payload = await request("/payable/subscription", {
+        const payload = await request(`/${this.path}/subscription`, {
           method: "POST",
           body: {
             plan: plan.name,
@@ -155,7 +156,7 @@ Alpine.data("payablePortal", () => {
       }
 
       await this.withoutError(async () => {
-        const payload = await request("/payable/subscription", {
+        const payload = await request(`/${this.path}/subscription`, {
           method: "PUT",
           body: {
             plan: plan.name,
@@ -176,7 +177,7 @@ Alpine.data("payablePortal", () => {
       }
 
       await this.withoutError(async () => {
-        const payload = await request("/payable/subscription", {
+        const payload = await request(`/${this.path}/subscription`, {
           method: "PUT",
           body: {
             plan: this.currentPlan.name,
@@ -193,7 +194,7 @@ Alpine.data("payablePortal", () => {
 
     async cancelSubscription() {
       await this.withoutError(async () => {
-        const payload = await request("/payable/subscription/cancel", {
+        const payload = await request(`/${this.path}/subscription/cancel`, {
           method: "PUT",
         });
 
@@ -206,7 +207,7 @@ Alpine.data("payablePortal", () => {
 
     async resumeSubscription() {
       await this.withoutError(async () => {
-        const payload = await request("/payable/subscription/resume", {
+        const payload = await request(`/${this.path}/subscription/resume`, {
           method: "PUT",
         });
 
@@ -218,7 +219,7 @@ Alpine.data("payablePortal", () => {
 
     async updatePaymentMethod() {
       await this.withoutError(async () => {
-        const payload = await request("/payable/subscription/payment-method", {
+        const payload = await request(`/${this.path}/subscription/payment-method`, {
           method: "PUT",
         });
 
@@ -298,7 +299,7 @@ Alpine.data("payablePortal", () => {
       this.pending = true;
 
       await this.withoutError(async () => {
-        const payload = await request("/payable/pending-checkout", {
+        const payload = await request(`/${this.path}/pending-checkout`, {
           method: "POST",
           body: { checkout_id: checkoutId },
         });
@@ -316,7 +317,7 @@ Alpine.data("payablePortal", () => {
         await sleep(3000);
 
         try {
-          const payload = await request("/payable/status");
+          const payload = await request(`/${this.path}/status`);
 
           if (!payload.pending && payload.subscribed) {
             window.location.reload();

@@ -20,6 +20,7 @@
     },
     "require-dev": {
         "ext-pdo": "*",
+        "laravel/pint": "^1.32",
         "mockery/mockery": "^1.6",
         "orchestra/testbench": "^11.0",
         "pestphp/pest": "^5.0",
