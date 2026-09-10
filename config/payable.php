@@ -1,0 +1,147 @@
+<?php
+
+return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Billing Portal Path
+    |--------------------------------------------------------------------------
+    |
+    | This is the URI path where the billing portal will be available. The
+    | portal is a self-contained Blade application that is decoupled from
+    | the rest of your application's frontend.
+    |
+    */
+
+    'path' => env('PAYABLE_PATH', 'billing'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Portal Middleware
+    |--------------------------------------------------------------------------
+    |
+    | These middleware will be applied to the billing portal routes. The
+    | "web" middleware group is required for sessions and CSRF protection.
+    | Add any additional authentication middleware so only authenticated
+    | users can access the portal.
+    |
+    */
+
+    'middleware' => ['web', 'auth'],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Plan Change Proration
+    |--------------------------------------------------------------------------
+    |
+    | The proration behavior used when a customer changes plans. Accepted
+    | values are "prorated_immediately", "full_immediately", and
+    | "do_not_bill". The default value prorates the price difference and
+    | invoices the customer immediately.
+    |
+    */
+
+    'prorates' => env('PAYABLE_PRORATES', 'prorated_immediately'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Branding
+    |--------------------------------------------------------------------------
+    |
+    | The brand color is used to theme the accent color of the billing
+    | portal. Provide the path to an SVG logo if you would like to display
+    | your brand mark in the portal header.
+    |
+    */
+
+    'brand' => [
+        'color' => env('PAYABLE_BRAND_COLOR', '#10b981'),
+        'logo' => null,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Links & Policy Documents
+    |--------------------------------------------------------------------------
+    |
+    | These values are exposed to the billing portal for use in navigation
+    | and footer links. You may set "terms_url" or "privacy_url" to the URL
+    | of your terms of service and privacy policy documents.
+    |
+    */
+
+    'dashboard_url' => env('PAYABLE_DASHBOARD_URL', '/dashboard'),
+
+    'terms_url' => env('PAYABLE_TERMS_URL'),
+
+    'privacy_url' => env('PAYABLE_PRIVACY_URL'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Billables
+    |--------------------------------------------------------------------------
+    |
+    | Here you may define the "billable" models that will be able to receive
+    | subscriptions. A billable is typically a User or a Team. Payable
+    | supports a single active billable type at a time.
+    |
+    | Each billable may be configured with:
+    |
+    |   model            - The Eloquent model that will be billed.
+    |   resolver         - Resolves the billable from the incoming request.
+    |   authorize        - Determines if the authenticated user may access
+    |                      the given billable.
+    |   seat_name        - The label used when billing per seat.
+    |   charge_per_seat  - Determine if the plans support per-seat billing.
+    |   plans            - The subscription plans offered to this billable.
+    |
+    */
+
+    'billables' => [
+        'user' => [
+            'model' => App\Models\User::class,
+            'resolver' => function (Illuminate\Http\Request $request) {
+                return $request->user();
+            },
+            'authorize' => function (Illuminate\Http\Request $request, $billable) {
+                return $request->user() && $request->user()->getKey() === $billable->getKey();
+            },
+            'dashboard_url' => '/dashboard',
+            'seat_name' => 'seat',
+            'charge_per_seat' => false,
+            'plans' => [
+                [
+                    'name' => 'Starter',
+                    'short_description' => null,
+                    'monthly_id' => 'pri_monthly_starter',
+                    'yearly_id' => 'pri_yearly_starter',
+                    'features' => [
+                        '10 projects',
+                        'Unlimited viewers',
+                        '-- Priority support',
+                    ],
+                    'monthly_incentive' => null,
+                    'yearly_incentive' => 'Save 2 months',
+                    'options' => [],
+                    'archived' => false,
+                ],
+                [
+                    'name' => 'Pro',
+                    'short_description' => 'Best for growing teams',
+                    'monthly_id' => 'pri_monthly_pro',
+                    'yearly_id' => 'pri_yearly_pro',
+                    'features' => [
+                        'Unlimited projects',
+                        'Priority support',
+                        'Custom domains',
+                    ],
+                    'monthly_incentive' => null,
+                    'yearly_incentive' => 'Save 2 months',
+                    'options' => [],
+                    'archived' => false,
+                ],
+            ],
+        ],
+    ],
+
+];
