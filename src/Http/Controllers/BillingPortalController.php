@@ -5,26 +5,25 @@ namespace Payable\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
-use Payable\FrontendState;
-use Payable\RetrievesBillableModels;
+use Payable\Billables\BillableResolver;
+use Payable\Portal\PortalViewModel;
 
 class BillingPortalController extends Controller
 {
-    use RetrievesBillableModels;
-
     /**
-     * Show the billing portal.
-     *
-     * @param  string|null  $type
-     * @param  int|string|null  $id
-     * @return View
+     * Render the billing portal for the resolved billable.
      */
-    public function show(Request $request, $type = null, $id = null)
-    {
-        $billable = $this->billable($request, $type, $id);
+    public function show(
+        Request $request,
+        BillableResolver $billables,
+        PortalViewModel $portal,
+        ?string $type = null,
+        int|string|null $id = null,
+    ): View {
+        $billable = $billables->resolve($request, $type, $id);
 
         return view('payable::portal', [
-            'portal' => FrontendState::for($billable, $request),
+            'portal' => $portal->for($billable, $request),
         ]);
     }
 }

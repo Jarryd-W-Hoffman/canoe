@@ -1,20 +1,25 @@
 <?php
 
-use Payable\Payable;
-use Payable\PlanInventory;
+use Payable\Enums\BillingInterval;
+use Payable\Plans\PlanInventory;
+use Payable\Tests\User;
 
-it('resolves the current plan for a subscribed billable', function () {
+it('resolves the current offering for a subscribed billable', function () {
     $user = $this->createBillableUser();
 
     $this->createSubscription($user, 'pri_pro_yearly');
 
-    expect($user->sparkPlan()->name)->toBe('Pro');
+    $offering = $user->currentOffering();
+
+    expect($offering->name())->toBe('Pro')
+        ->and($offering->interval)->toBe(BillingInterval::Yearly)
+        ->and($offering->priceId)->toBe('pri_pro_yearly');
 });
 
-it('returns null sparkPlan for unsubscribed billables', function () {
+it('has no current offering while unsubscribed', function () {
     $user = $this->createBillableUser();
 
-    expect($user->sparkPlan())->toBeNull();
+    expect($user->currentOffering())->toBeNull();
 });
 
 it('counts the number of seats on the subscription', function () {
@@ -26,9 +31,7 @@ it('counts the number of seats on the subscription', function () {
 });
 
 it('returns a single seat by default', function () {
-    $user = $this->createBillableUser();
-
-    expect($user->seatCount())->toBe(1);
+    expect($this->createBillableUser()->seatCount())->toBe(1);
 });
 
 it('exposes billing configuration through the billable', function () {
@@ -36,13 +39,11 @@ it('exposes billing configuration through the billable', function () {
 
     expect($user->seatName())->toBe('seat')
         ->and($user->chargePerSeat())->toBeFalse()
-        ->and($user->pendingCheckoutId())->toBeNull()
-        ->and($user->planInventory())->toBeInstanceOf(PlanInventory::class);
+        ->and($user->planInventory())->toBeInstanceOf(PlanInventory::class)
+        ->and($user->planInventory()->isNotEmpty())->toBeTrue();
 });
 
 it('guesses the billable type from the model instance', function () {
-    $user = $this->createBillableUser();
-
-    expect(Payable::guessBillableType($user))->toBe('user')
-        ->and(Payable::defaultBillableType())->toBe('user');
+    expect(Payable\Payable::guessBillableType($this->createBillableUser()))->toBe('user')
+        ->and(Payable\Payable::configurationFor(User::class)->model())->toBe(User::class);
 });

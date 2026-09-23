@@ -1,23 +1,27 @@
 <?php
 
-namespace Payable;
+namespace Payable\Billables;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Payable\Payable;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
-trait RetrievesBillableModels
+/**
+ * Resolves the billable a request is acting on and authorizes access to it.
+ *
+ * A request either names a billable in its URL, or implies one through the
+ * billable type's configured resolver. Either way the request must be
+ * allowed to reach it before any billing detail is exposed.
+ */
+class BillableResolver
 {
     /**
-     * Resolve the billable model from the given request.
-     *
-     * @param  string|null  $type
-     * @param  int|string|null  $id
-     * @return Model
+     * Resolve the billable the given request acts on.
      *
      * @throws HttpException
      */
-    public function billable(Request $request, $type = null, $id = null)
+    public function resolve(Request $request, ?string $type = null, int|string|null $id = null): Model
     {
         $configuration = Payable::billable($type);
 

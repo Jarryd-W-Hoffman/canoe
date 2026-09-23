@@ -3,28 +3,19 @@
 namespace Payable\Actions;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Request;
 use Laravel\Paddle\Subscription;
 use Payable\Contracts\Actions\GeneratesCheckoutSessions;
-use Payable\Plan;
+use Payable\Plans\PlanOffering;
 
 class GenerateCheckoutSession implements GeneratesCheckoutSessions
 {
     /**
-     * Create a checkout session for the given billable and plan.
+     * Create a Paddle.js checkout configuration for the given offering.
      *
-     * @param  Model  $billable
-     * @param  Request  $request
-     * @return array
+     * @return array<string, mixed>
      */
-    public function create($billable, Plan $plan, $request)
+    public function create(Model $billable, PlanOffering $offering, int $seats = 1): array
     {
-        $interval = $request->input('interval', 'monthly');
-
-        $priceId = $plan->priceForInterval($interval);
-
-        $seats = max(1, (int) $request->input('seats', 1));
-
         $customer = $billable->customer ?? $billable->createAsCustomer();
 
         return [
@@ -42,8 +33,8 @@ class GenerateCheckoutSession implements GeneratesCheckoutSessions
                 ],
                 'items' => [
                     (object) [
-                        'priceId' => $priceId,
-                        'quantity' => $seats,
+                        'priceId' => $offering->priceId,
+                        'quantity' => max(1, $seats),
                     ],
                 ],
                 'customData' => (object) [

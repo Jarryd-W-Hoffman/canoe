@@ -2,40 +2,43 @@
 
 namespace Payable;
 
+use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Paddle\Events\SubscriptionCreated;
 use Laravel\Paddle\Events\TransactionCompleted;
 use Payable\Actions\GenerateCheckoutSession;
+use Payable\Billables\BillableRegistry;
 use Payable\Console\InstallCommand;
 use Payable\Contracts\Actions\GeneratesCheckoutSessions;
 use Payable\Http\Middleware\VerifyBillableIsSubscribed;
 use Payable\Listeners\SubscriptionCreatedListener;
 use Payable\Listeners\TransactionCompletedListener;
+use Payable\Paddle\CachingPaddleGateway;
+use Payable\Paddle\CashierPaddleGateway;
+use Payable\Paddle\PaddleGateway;
 
 class PayableServiceProvider extends ServiceProvider
 {
     /**
      * Register Payable services.
-     *
-     * @return void
      */
-    public function register()
+    public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/payable.php', 'payable');
 
-        $this->app->singleton('payable', function ($app) {
-            return new PayableManager;
-        });
+        $this->app->singleton(BillableRegistry::class);
+
+        $this->app->alias(BillableRegistry::class, 'payable');
 
         $this->app->bind(GeneratesCheckoutSessions::class, GenerateCheckoutSession::class);
+
+        $this->registerPaddleGateway();
     }
 
     /**
      * Bootstrap Payable services.
-     *
-     * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'payable');
 
@@ -51,39 +54,48 @@ class PayableServiceProvider extends ServiceProvider
     }
 
     /**
-     * Register the Payable middleware aliases.
-     *
-     * @return void
+     * Bind the gateway Payable reaches Paddle through, wrapping it in the
+     * caching decorator when the application has asked for one.
      */
-    protected function registerMiddleware()
+    protected function registerPaddleGateway(): void
+    {
+        $this->app->singleton(PaddleGateway::class, function ($app) {
+            $gateway = $app->make(CashierPaddleGateway::class);
+
+            if (($seconds = Payable::cacheSeconds()) < 1) {
+                return $gateway;
+            }
+
+            return new CachingPaddleGateway(
+                $gateway,
+                $app->make(CacheFactory::class)->store(Payable::cacheStore()),
+                $seconds,
+            );
+        });
+    }
+
+    /**
+     * Register the Payable middleware aliases.
+     */
+    protected function registerMiddleware(): void
     {
         $this->app['router']->aliasMiddleware('subscribed', VerifyBillableIsSubscribed::class);
     }
 
     /**
      * Register the Payable event listeners.
-     *
-     * @return void
      */
-    protected function registerEvents()
+    protected function registerEvents(): void
     {
-        $this->app['events']->listen(
-            SubscriptionCreated::class,
-            SubscriptionCreatedListener::class,
-        );
+        $this->app['events']->listen(SubscriptionCreated::class, SubscriptionCreatedListener::class);
 
-        $this->app['events']->listen(
-            TransactionCompleted::class,
-            TransactionCompletedListener::class,
-        );
+        $this->app['events']->listen(TransactionCompleted::class, TransactionCompletedListener::class);
     }
 
     /**
      * Register the Payable install command.
-     *
-     * @return void
      */
-    protected function registerCommands()
+    protected function registerCommands(): void
     {
         if ($this->app->runningInConsole()) {
             $this->commands([InstallCommand::class]);
@@ -92,10 +104,8 @@ class PayableServiceProvider extends ServiceProvider
 
     /**
      * Register the package's publishable resources.
-     *
-     * @return void
      */
-    protected function registerPublishing()
+    protected function registerPublishing(): void
     {
         if (! $this->app->runningInConsole()) {
             return;

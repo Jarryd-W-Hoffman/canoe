@@ -5,20 +5,16 @@ namespace Payable\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Payable\RetrievesBillableModels;
+use Payable\Billables\BillableResolver;
 
 class PortalStatusController extends Controller
 {
-    use RetrievesBillableModels;
-
     /**
-     * Get the current subscription status of the billable.
-     *
-     * @return JsonResponse
+     * Report whether the billable's checkout has been confirmed yet.
      */
-    public function show(Request $request)
+    public function show(Request $request, BillableResolver $billables): JsonResponse
     {
-        $billable = $this->billable($request);
+        $billable = $billables->resolve($request);
 
         return response()->json([
             'pending' => (bool) $billable->pendingCheckoutId(),

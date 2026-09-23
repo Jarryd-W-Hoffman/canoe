@@ -3,216 +3,176 @@
 namespace Payable;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Route;
+use Payable\Billables\BillableConfiguration;
+use Payable\Billables\BillableRegistry;
+use Payable\Enums\ProrationBehavior;
 
+/**
+ * The entry point to Payable's configuration.
+ *
+ * Reading configuration is the one thing every part of the package needs
+ * and none of them should own, so it is reached statically here and
+ * resolved through the container.
+ */
 class Payable
 {
     /**
-     * Get the Payable manager instance.
-     *
-     * @return PayableManager
+     * The registry of configured billable types.
      */
-    public static function manager()
+    public static function registry(): BillableRegistry
     {
-        return app('payable');
+        return app(BillableRegistry::class);
     }
 
     /**
-     * Get a billable configuration builder by type key or model class.
-     *
-     * @param  string|null  $type
-     * @return BillableConfigurationBuilder|null
+     * Get a billable configuration by type key or model class.
      */
-    public static function billable($type = null)
+    public static function billable(?string $type = null): ?BillableConfiguration
     {
-        return static::manager()->billable($type);
+        return static::registry()->billable($type);
     }
 
     /**
-     * Get the billable configuration and merge with the model instance.
-     *
-     * @param  Model  $model
-     * @return BillableConfigurationBuilder|null
+     * Get the billable configuration that governs the given model.
      */
-    public static function configurationFor($model)
+    public static function configurationFor(Model|string $model): ?BillableConfiguration
     {
-        return static::manager()->billableForModel($model);
+        return static::registry()->billableForModel($model);
     }
 
     /**
-     * Guess the billable type key for the given customer model.
-     *
-     * @param  Model  $model
-     * @return string
+     * Guess the billable type key for the given model.
      */
-    public static function guessBillableType($model)
+    public static function guessBillableType(Model $model): string
     {
-        return static::manager()->guessBillableType($model);
+        return static::registry()->guessBillableType($model);
     }
 
     /**
-     * Get the default billable type key.
-     *
-     * @return string|null
+     * The type key of the first configured billable.
      */
-    public static function defaultBillableType()
+    public static function defaultBillableType(): ?string
     {
-        return static::manager()->defaultBillableType();
+        return static::registry()->defaultBillableType();
     }
 
     /**
-     * Determine if billing has been enabled for the application.
-     *
-     * @return bool
+     * Determine if any billable has plans to sell.
      */
-    public static function hasBillingEnabled()
+    public static function hasBillingEnabled(): bool
     {
-        return static::manager()->hasBillingEnabled();
+        return static::registry()->hasBillingEnabled();
     }
 
     /**
-     * Get the URI path of the billing portal.
-     *
-     * @return string
+     * The URI path the billing portal is served from.
      */
-    public static function path()
+    public static function path(): string
     {
         return static::formatPath(config('payable.path', 'billing'));
     }
 
     /**
-     * Format the given path so that it does not contain leading or trailing slashes.
-     *
-     * @param  string  $path
-     * @return string
+     * Strip a path of leading and trailing slashes and any front controller.
      */
-    public static function formatPath($path)
+    public static function formatPath(string $path): string
     {
         return trim(str_replace('/index.php', '', $path), '/');
     }
 
     /**
-     * Get the middleware applied to the billing portal routes.
+     * The middleware applied to the billing portal routes.
      *
-     * @return array
+     * @return array<int, string>
      */
-    public static function middleware()
+    public static function middleware(): array
     {
         return config('payable.middleware', ['web']);
     }
 
     /**
-     * Get the proration behavior used when changing plans.
-     *
-     * @return string
+     * How a plan change is billed.
      */
-    public static function prorates()
+    public static function prorates(): ProrationBehavior
     {
-        return config('payable.prorates', 'prorated_immediately');
+        return ProrationBehavior::parse(config('payable.prorates'));
     }
 
     /**
-     * Get the brand color for the billing portal.
-     *
-     * @return string
+     * How long Paddle's answers may be cached while rendering the portal.
      */
-    public static function brandColor()
+    public static function cacheSeconds(): int
+    {
+        return (int) config('payable.cache.ttl', 0);
+    }
+
+    /**
+     * The cache store used to remember Paddle's answers.
+     */
+    public static function cacheStore(): ?string
+    {
+        return config('payable.cache.store');
+    }
+
+    public static function brandColor(): string
     {
         return config('payable.brand.color', '#10b981');
     }
 
-    /**
-     * Get the brand logo path for the billing portal.
-     *
-     * @return string|null
-     */
-    public static function brandLogo()
+    public static function brandLogo(): ?string
     {
         return config('payable.brand.logo');
     }
 
-    /**
-     * Get the dashboard URL.
-     *
-     * @return string
-     */
-    public static function dashboardUrl()
+    public static function dashboardUrl(): string
     {
         return config('payable.dashboard_url', '/dashboard');
     }
 
-    /**
-     * Get the terms URL.
-     *
-     * @return string|null
-     */
-    public static function termsUrl()
+    public static function termsUrl(): ?string
     {
         return config('payable.terms_url');
     }
 
-    /**
-     * Get the privacy policy URL.
-     *
-     * @return string|null
-     */
-    public static function privacyUrl()
+    public static function privacyUrl(): ?string
     {
         return config('payable.privacy_url');
     }
 
     /**
-     * Get the path to the billing portal.
-     *
-     * @return string
+     * The absolute URL of the billing portal.
      */
-    public static function pathUrl()
+    public static function pathUrl(): string
     {
         return url(static::path());
     }
 
     /**
-     * Get the portal route name.
-     *
-     * @return string
+     * The name of the billing portal route.
      */
-    public static function portalRouteName()
+    public static function portalRouteName(): string
     {
         return 'payable.portal';
     }
 
     /**
-     * Get the URL to the billing portal.
-     *
-     * @return string
+     * The route URL of the billing portal.
      */
-    public static function portalUrl()
+    public static function portalUrl(): string
     {
         return route(static::portalRouteName());
     }
 
     /**
-     * Get the Paddle.js initialization parameters.
+     * The parameters Paddle.js is initialized with.
      *
-     * @return array
+     * @return array<string, mixed>
      */
-    public static function paddleConfiguration()
+    public static function paddleConfiguration(): array
     {
         return [
             'environment' => config('cashier.sandbox') ? 'sandbox' : 'production',
             'token' => config('cashier.client_side_token'),
         ];
-    }
-
-    /**
-     * Pass-through calls to the manager.
-     *
-     * @param  string  $method
-     * @param  array  $parameters
-     * @return mixed
-     */
-    public static function __callStatic($method, $parameters)
-    {
-        return static::manager()->{$method}(...$parameters);
     }
 }

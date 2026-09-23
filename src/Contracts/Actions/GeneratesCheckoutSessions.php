@@ -3,17 +3,14 @@
 namespace Payable\Contracts\Actions;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\Request;
-use Payable\Plan;
+use Payable\Plans\PlanOffering;
 
 interface GeneratesCheckoutSessions
 {
     /**
-     * Create a checkout session for the given billable and plan.
+     * Create a Paddle.js checkout configuration for the given offering.
      *
-     * @param  Model  $billable
-     * @param  Request  $request
-     * @return mixed
+     * @return array<string, mixed>
      */
-    public function create($billable, Plan $plan, $request);
+    public function create(Model $billable, PlanOffering $offering, int $seats = 1): array;
 }

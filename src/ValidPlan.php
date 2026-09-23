@@ -2,71 +2,63 @@
 
 namespace Payable;
 
-use Illuminate\Contracts\Validation\Rule;
+use Closure;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Eloquent\Model;
+use Payable\Enums\BillingInterval;
+use Payable\Plans\PlanOffering;
 
-class ValidPlan implements Rule
+/**
+ * Validates that a plan name names an offering the billable may subscribe
+ * to on the requested interval.
+ */
+class ValidPlan implements ValidationRule
 {
     /**
-     * The validated plan instance.
-     *
-     * @var Plan|null
+     * The offering the validated plan name resolved to.
      */
-    public $plan;
+    protected ?PlanOffering $offering = null;
 
-    /**
-     * Create a new rule instance.
-     *
-     * @param  Model  $billable
-     * @param  string  $interval
-     * @return void
-     */
     public function __construct(
-        protected $billable,
-        protected $interval = 'monthly',
+        protected Model $billable,
+        protected BillingInterval $interval = BillingInterval::Monthly,
     ) {}
 
     /**
-     * Determine if the validation rule passes.
-     *
-     * @param  string  $attribute
-     * @param  mixed  $value
-     * @return bool
+     * Run the validation rule.
      */
-    public function passes($attribute, $value)
+    public function validate(string $attribute, mixed $value, Closure $fail): void
     {
-        if (! $configuration = Payable::configurationFor($this->billable)) {
+        if (! $this->resolve($value)) {
+            $fail('That plan is not available.');
+        }
+    }
+
+    /**
+     * Resolve the named plan to an offering open to new subscriptions.
+     */
+    protected function resolve(mixed $name): bool
+    {
+        if (! is_string($name) || ! $configuration = Payable::configurationFor($this->billable)) {
             return false;
         }
 
-        $plan = $configuration->plans()->find($this->interval, $value);
+        $offering = $configuration->plans()->find($this->interval, $name);
 
-        if (! $plan || $plan->archived() || ! $plan->priceForInterval($this->interval)) {
+        if (! $offering || $offering->archived()) {
             return false;
         }
 
-        $this->plan = $plan;
+        $this->offering = $offering;
 
         return true;
     }
 
     /**
-     * Get the validation error message.
-     *
-     * @return string
+     * The offering the validated plan name resolved to.
      */
-    public function message()
+    public function offering(): ?PlanOffering
     {
-        return 'That plan is not available.';
-    }
-
-    /**
-     * Get the validated plan instance.
-     *
-     * @return Plan|null
-     */
-    public function plan()
-    {
-        return $this->plan;
+        return $this->offering;
     }
 }

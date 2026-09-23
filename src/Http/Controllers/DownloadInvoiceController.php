@@ -6,30 +6,29 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use LogicException;
-use Payable\RetrievesBillableModels;
+use Payable\Billables\BillableResolver;
 
 class DownloadInvoiceController extends Controller
 {
-    use RetrievesBillableModels;
-
     /**
-     * Redirect the user to download the given invoice PDF.
-     *
-     * @param  string|null  $type
-     * @param  int|string|null  $id
-     * @param  int  $transaction
-     * @return RedirectResponse
+     * Redirect the customer to the Paddle-hosted invoice PDF.
      */
-    public function show(Request $request, $type = null, $id = null, $transaction = null)
-    {
-        $billable = $this->billable($request, $type, $id);
+    public function show(
+        Request $request,
+        BillableResolver $billables,
+        ?string $type = null,
+        int|string|null $id = null,
+        int|string|null $transaction = null,
+    ): RedirectResponse {
+        $billable = $billables->resolve($request, $type, $id);
 
         $transaction = $billable->transactions()->findOrFail($transaction);
 
         try {
             return $transaction->redirectToInvoicePdf();
         } catch (LogicException $e) {
-            return redirect()->route('payable.portal', ['type' => $type, 'id' => $id])
+            return redirect()
+                ->route('payable.portal', ['type' => $type, 'id' => $id])
                 ->with('payable_error', 'Your invoice is not available for download yet. Please try again shortly.');
         }
     }

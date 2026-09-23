@@ -1,12 +1,13 @@
 <?php
 
-namespace Payable;
+namespace Payable\Billables;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\ItemNotFoundException;
+use Payable\Plans\PlanInventory;
 
-class PayableManager
+class BillableRegistry
 {
     /**
      * The billable configurations indexed by type key.
@@ -33,10 +34,10 @@ class PayableManager
     protected function discoverBillables()
     {
         return collect(config('payable.billables', []))->map(function (array $configuration, string $type) {
-            return new BillableConfigurationBuilder(
+            return new BillableConfiguration(
                 type: $type,
                 model: $configuration['model'],
-                plans: PlanInventory::create($configuration['model'], $configuration['plans'] ?? []),
+                plans: PlanInventory::fromConfig($configuration['model'], $configuration['plans'] ?? []),
                 configuration: $configuration,
             );
         });
@@ -56,7 +57,7 @@ class PayableManager
      * Get a billable configuration builder by type key or model class.
      *
      * @param  string  $type
-     * @return BillableConfigurationBuilder|null
+     * @return BillableConfiguration|null
      */
     public function billable($type)
     {
@@ -69,7 +70,7 @@ class PayableManager
      * Get the billable configuration for the given Eloquent model.
      *
      * @param  Model|string  $model
-     * @return BillableConfigurationBuilder|null
+     * @return BillableConfiguration|null
      */
     public function billableForModel($model)
     {
@@ -118,7 +119,7 @@ class PayableManager
     /**
      * Get the default billable configuration builder.
      *
-     * @return BillableConfigurationBuilder|null
+     * @return BillableConfiguration|null
      */
     public function defaultBillable()
     {

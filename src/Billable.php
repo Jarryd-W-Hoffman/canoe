@@ -3,6 +3,8 @@
 namespace Payable;
 
 use Laravel\Paddle\Billable as CashierBillable;
+use Payable\Plans\PlanInventory;
+use Payable\Plans\PlanOffering;
 
 trait Billable
 {
@@ -10,104 +12,79 @@ trait Billable
 
     /**
      * Boot the billable trait.
-     *
-     * @return void
      */
-    public static function bootBillable()
+    public static function bootBillable(): void
     {
         static::created(function ($billable) {
-            if (! $billable->customer) {
-                $configuration = Payable::configurationFor($billable);
+            if ($billable->customer) {
+                return;
+            }
 
-                if ($configuration && $configuration->plans()->isNotEmpty()) {
-                    $billable->createAsCustomer();
-                }
+            if ($billable->planInventory()->isNotEmpty()) {
+                $billable->createAsCustomer();
             }
         });
     }
 
     /**
-     * Get the current subscription plan for the billable.
-     *
-     * @return Plan|null
+     * The plan and interval the billable is currently subscribed to.
      */
-    public function sparkPlan()
+    public function currentOffering(): ?PlanOffering
     {
         if (! $this->subscribed()) {
             return null;
         }
 
-        return $this->planInventory()->findPlanByPrice(
-            $this->subscription()->items->first()->price_id
+        return $this->planInventory()->findByPriceId(
+            $this->subscription()->items->first()?->price_id
         );
     }
 
     /**
-     * Get the plan inventory for the billable.
-     *
-     * @return PlanInventory
+     * The plans this billable may subscribe to.
      */
-    public function planInventory()
+    public function planInventory(): PlanInventory
     {
-        if (! ($config = Payable::configurationFor($this))) {
-            return PlanInventory::create($this, []);
-        }
-
-        return $config->plans();
+        return Payable::configurationFor($this)?->plans()
+            ?? PlanInventory::empty(static::class);
     }
 
     /**
-     * Get the number of seats currently subscribed.
-     *
-     * @return int
+     * The number of seats currently subscribed.
      */
-    public function seatCount()
+    public function seatCount(): int
     {
-        if ($subscription = $this->subscription()) {
-            return (int) $subscription->items->sum('quantity');
-        }
-
-        return 1;
+        return (int) ($this->subscription()?->items->sum('quantity') ?: 1);
     }
 
     /**
-     * Get the label used when billing per seat.
-     *
-     * @return string
+     * The label used when billing per seat.
      */
-    public function seatName()
+    public function seatName(): string
     {
-        return optional(Payable::configurationFor($this))->seatName() ?? 'seat';
+        return Payable::configurationFor($this)?->seatName() ?? 'seat';
     }
 
     /**
      * Determine if the billable is billed per seat.
-     *
-     * @return bool
      */
-    public function chargePerSeat()
+    public function chargePerSeat(): bool
     {
-        return (bool) optional(
-            Payable::configurationFor($this)
-        )->chargePerSeat();
+        return (bool) Payable::configurationFor($this)?->chargePerSeat();
     }
 
     /**
-     * Get the pending checkout ID for the billable.
-     *
-     * @return string|null
+     * The checkout the billable has completed but not yet had confirmed.
      */
-    public function pendingCheckoutId()
+    public function pendingCheckoutId(): ?string
     {
         return $this->customer?->pending_checkout_id;
     }
 
     /**
-     * Get the Paddle customer ID for the billable.
-     *
-     * @return string|null
+     * The Paddle customer ID for the billable.
      */
-    public function paddleId()
+    public function paddleId(): ?string
     {
         return $this->customer?->paddle_id;
     }

@@ -1,12 +1,14 @@
 <?php
 
-namespace Payable;
+namespace Payable\Billables;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Payable\Plans\PlanInventory;
+use Payable\Plans\PlanOffering;
 
-class BillableConfigurationBuilder
+class BillableConfiguration
 {
     /**
      * The billable type key (e.g. "user", "team").
@@ -214,17 +216,17 @@ class BillableConfigurationBuilder
     }
 
     /**
-     * Determine if the billable is eligible for the given plan.
+     * Determine if the billable is eligible for the given offering.
      *
      * @param  Model  $billable
      * @return void
      *
      * @throws ValidationException
      */
-    public function validatePlanEligibility($billable, Plan $plan)
+    public function validatePlanEligibility($billable, PlanOffering $offering)
     {
         if ($validator = $this->planEligibilityValidator()) {
-            return call_user_func($validator, $billable, $plan);
+            return call_user_func($validator, $billable, $offering);
         }
     }
 }

@@ -3,39 +3,18 @@
 namespace Payable\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Validator;
-use Payable\RetrievesBillableModels;
+use Payable\Actions\RecordPendingCheckout;
+use Payable\Http\Requests\PendingCheckoutRequest;
 
 class NewPendingCheckoutController extends Controller
 {
-    use RetrievesBillableModels;
-
     /**
-     * Record the pending checkout ID for the billable.
-     *
-     * @return JsonResponse
+     * Record the checkout the billable has just completed.
      */
-    public function store(Request $request)
+    public function store(PendingCheckoutRequest $request, RecordPendingCheckout $record): JsonResponse
     {
-        $billable = $this->billable($request);
-
-        $validator = Validator::make($request->all(), [
-            'checkout_id' => ['required', 'string'],
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['message' => $validator->errors()->first()], 422);
-        }
-
-        if (! $billable->customer) {
-            return response()->json(['message' => 'You do not have a billing profile.'], 422);
-        }
-
-        $billable->customer->forceFill([
-            'pending_checkout_id' => $request->input('checkout_id'),
-        ])->save();
+        $record($request->billable(), $request->checkoutId());
 
         return response()->json(['status' => 'ok']);
     }

@@ -2,86 +2,20 @@
 
 namespace Payable\Http\Controllers;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\Validator;
-use Laravel\Paddle\Exceptions\PaddleException;
-use Laravel\Paddle\Subscription;
-use Payable\Payable;
-use Payable\RetrievesBillableModels;
-use Payable\ValidPlan;
+use Payable\Actions\ChangePlan;
+use Payable\Http\Requests\ChangePlanRequest;
 
 class UpdateSubscriptionController extends Controller
 {
-    use RetrievesBillableModels;
-
     /**
-     * Update the billable's subscription plan.
-     *
-     * @return JsonResponse
+     * Move the billable's subscription onto the requested plan.
      */
-    public function update(Request $request)
+    public function update(ChangePlanRequest $request, ChangePlan $changePlan): JsonResponse
     {
-        $billable = $this->billable($request);
-
-        $subscription = $billable->subscription();
-
-        if (! $subscription || ! $subscription->valid()) {
-            return response()->json(['message' => 'You are not subscribed.'], 422);
-        }
-
-        $interval = $request->input('interval', $this->intervalForKey($billable, $subscription));
-
-        $planRule = new ValidPlan($billable, $interval);
-
-        $validator = Validator::make($request->all(), [
-            'plan' => ['required', 'string', $planRule],
-            'interval' => ['required', 'in:monthly,yearly'],
-            'seats' => ['nullable', 'integer', 'min:1', 'max:100'],
-        ]);
-
-        if ($validator->fails()) {
-            return response()->json(['message' => $validator->errors()->first()], 422);
-        }
-
-        $plan = $planRule->plan();
-
-        Payable::billableForModel($billable)->validatePlanEligibility($billable, $plan);
-
-        $priceId = $plan->priceForInterval($interval);
-
-        $quantity = $request->filled('seats') ? max(1, (int) $request->input('seats')) : null;
-
-        if ($subscription->hasPrice($priceId) && $quantity === null) {
-            return response()->json(['message' => 'You are already subscribed to this plan.'], 422);
-        }
-
-        $subscription->setProrationBehavior(Payable::prorates());
-
-        try {
-            $subscription->swap($quantity !== null ? [$priceId => $quantity] : [$priceId]);
-        } catch (PaddleException $e) {
-            return response()->json(['message' => 'We are unable to update your plan right now.'], 422);
-        }
+        $changePlan($request->billable(), $request->offering(), $request->seats());
 
         return response()->json(['status' => 'ok']);
-    }
-
-    /**
-     * Determine the interval of the billable's current subscription.
-     *
-     * @param  Model  $billable
-     * @param  Subscription  $subscription
-     * @return string
-     */
-    protected function intervalForKey($billable, $subscription)
-    {
-        $priceId = optional($subscription->items->first())->price_id;
-
-        $plan = Payable::billableForModel($billable)->plans()->findPlanByPrice($priceId);
-
-        return $plan && $plan->yearlyId === $priceId ? 'yearly' : 'monthly';
     }
 }

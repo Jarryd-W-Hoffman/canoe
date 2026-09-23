@@ -5,33 +5,17 @@ namespace Payable\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Laravel\Paddle\Exceptions\PaddleException;
-use Payable\RetrievesBillableModels;
+use Payable\Actions\ResumeSubscription;
+use Payable\Billables\BillableResolver;
 
 class ResumeSubscriptionController extends Controller
 {
-    use RetrievesBillableModels;
-
     /**
-     * Resume the billable's canceled subscription.
-     *
-     * @return JsonResponse
+     * Call off a cancelation that has not yet taken effect.
      */
-    public function update(Request $request)
+    public function update(Request $request, BillableResolver $billables, ResumeSubscription $resume): JsonResponse
     {
-        $billable = $this->billable($request);
-
-        $subscription = $billable->subscription();
-
-        if (! $subscription || ! $subscription->onGracePeriod()) {
-            return response()->json(['message' => 'Your subscription is not scheduled to be canceled.'], 422);
-        }
-
-        try {
-            $subscription->stopCancelation();
-        } catch (PaddleException $e) {
-            return response()->json(['message' => 'We are unable to resume your subscription right now.'], 422);
-        }
+        $resume($billables->resolve($request));
 
         return response()->json(['status' => 'ok']);
     }
