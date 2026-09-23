@@ -2,12 +2,12 @@
 
 namespace Payable\Paddle;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Cashier;
 use Laravel\Paddle\Payment;
 use Laravel\Paddle\Subscription;
+use Payable\Contracts\Billable;
 use Throwable;
 
 /**
@@ -23,7 +23,7 @@ class CashierPaddleGateway implements PaddleGateway
      * @param  array<int, string>  $priceIds
      * @return Collection<int, object>
      */
-    public function previewPrices(Model $billable, array $priceIds, ?string $ip = null): Collection
+    public function previewPrices(Billable $billable, array $priceIds, ?string $ip = null): Collection
     {
         if ($priceIds === []) {
             return collect();

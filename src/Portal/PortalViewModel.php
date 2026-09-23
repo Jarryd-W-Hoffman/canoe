@@ -2,11 +2,11 @@
 
 namespace Payable\Portal;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Laravel\Paddle\Payment;
 use Laravel\Paddle\Subscription;
 use Payable\Billables\BillableConfiguration;
+use Payable\Contracts\Billable;
 use Payable\Enums\BillingInterval;
 use Payable\Enums\PortalState;
 use Payable\Paddle\PaddleGateway;
@@ -28,7 +28,7 @@ class PortalViewModel
     /**
      * @return array<string, mixed>
      */
-    public function for(Model $billable, Request $request): array
+    public function for(Billable $billable, Request $request): array
     {
         $type = Payable::guessBillableType($billable);
 
@@ -37,6 +37,8 @@ class PortalViewModel
         $subscription = $billable->subscription();
 
         $current = $billable->currentOffering();
+
+        $interval = $current?->interval;
 
         $prices = PricePreviews::fetch($this->paddle, $billable, $configuration->plans(), $request->ip());
 
@@ -50,8 +52,8 @@ class PortalViewModel
             'state' => PortalState::for($subscription, (bool) $billable->pendingCheckoutId())->value,
             'subscribed' => (bool) $billable->subscribed(),
             'currentPlan' => $current ? $cards->present($current) : null,
-            'currentInterval' => $current?->interval->value,
-            'defaultInterval' => ($current?->interval ?? BillingInterval::Monthly)->value,
+            'currentInterval' => $interval?->value,
+            'defaultInterval' => ($interval ?? BillingInterval::Monthly)->value,
             'plans' => $this->planCards($configuration, $cards),
             'trial' => [
                 'onTrial' => (bool) $subscription?->onTrial(),
@@ -116,7 +118,7 @@ class PortalViewModel
         return $payment ? [
             'amount' => $payment->amount(),
             'currency' => $payment->currency,
-            'date' => $payment->date()?->toDateTimeString(),
+            'date' => $payment->date()->toDateTimeString(),
         ] : null;
     }
 }

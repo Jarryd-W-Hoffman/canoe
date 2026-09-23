@@ -3,9 +3,16 @@
 namespace Payable;
 
 use Laravel\Paddle\Billable as CashierBillable;
+use Laravel\Paddle\SubscriptionItem;
 use Payable\Plans\PlanInventory;
 use Payable\Plans\PlanOffering;
 
+/**
+ * Gives a model everything Payable needs to bill it.
+ *
+ * A model using this trait satisfies the Payable\Contracts\Billable
+ * contract and should declare that it implements it.
+ */
 trait Billable
 {
     use CashierBillable;
@@ -31,13 +38,19 @@ trait Billable
      */
     public function currentOffering(): ?PlanOffering
     {
-        if (! $this->subscribed()) {
-            return null;
-        }
+        return $this->subscribed()
+            ? $this->planInventory()->findByPriceId($this->currentPriceId())
+            : null;
+    }
 
-        return $this->planInventory()->findByPriceId(
-            $this->subscription()->items->first()?->price_id
-        );
+    /**
+     * The Paddle price the billable's subscription is billed under.
+     */
+    public function currentPriceId(): ?string
+    {
+        $item = $this->subscription()?->items->first();
+
+        return $item instanceof SubscriptionItem ? $item->price_id : null;
     }
 
     /**
@@ -79,6 +92,22 @@ trait Billable
     public function pendingCheckoutId(): ?string
     {
         return $this->customer?->pending_checkout_id;
+    }
+
+    /**
+     * Determine if the billable has a Paddle customer to bill.
+     */
+    public function hasBillingProfile(): bool
+    {
+        return $this->customer !== null;
+    }
+
+    /**
+     * Wait on the given checkout until Paddle confirms what came of it.
+     */
+    public function recordPendingCheckout(?string $checkoutId): void
+    {
+        $this->customer?->forceFill(['pending_checkout_id' => $checkoutId])->save();
     }
 
     /**

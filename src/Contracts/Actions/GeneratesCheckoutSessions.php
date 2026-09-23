@@ -2,7 +2,7 @@
 
 namespace Payable\Contracts\Actions;
 
-use Illuminate\Database\Eloquent\Model;
+use Payable\Contracts\Billable;
 use Payable\Plans\PlanOffering;
 
 interface GeneratesCheckoutSessions
@@ -12,5 +12,5 @@ interface GeneratesCheckoutSessions
      *
      * @return array<string, mixed>
      */
-    public function create(Model $billable, PlanOffering $offering, int $seats = 1): array;
+    public function create(Billable $billable, PlanOffering $offering, int $seats = 1): array;
 }

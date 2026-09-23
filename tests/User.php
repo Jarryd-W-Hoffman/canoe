@@ -4,8 +4,9 @@ namespace Payable\Tests;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Payable\Billable;
+use Payable\Contracts\Billable as BillableContract;
 
-class User extends Authenticatable
+class User extends Authenticatable implements BillableContract
 {
     use Billable;
 

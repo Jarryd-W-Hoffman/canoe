@@ -3,10 +3,10 @@
 namespace Payable\Paddle;
 
 use Illuminate\Contracts\Cache\Repository;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Payment;
 use Laravel\Paddle\Subscription;
+use Payable\Contracts\Billable;
 
 /**
  * Remembers Paddle's answers for a short while.
@@ -29,7 +29,7 @@ class CachingPaddleGateway implements PaddleGateway
      * @param  array<int, string>  $priceIds
      * @return Collection<int, object>
      */
-    public function previewPrices(Model $billable, array $priceIds, ?string $ip = null): Collection
+    public function previewPrices(Billable $billable, array $priceIds, ?string $ip = null): Collection
     {
         if ($priceIds === []) {
             return collect();

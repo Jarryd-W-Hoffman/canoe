@@ -6,6 +6,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\File;
 use Payable\Payable;
+use Throwable;
 
 class InstallCommand extends Command
 {
@@ -101,7 +102,7 @@ class InstallCommand extends Command
                     fn ($provider) => str_contains((string) $provider, 'PayableServiceProvider')
                 ) !== null;
             }
-        } catch (\Throwable) {
+        } catch (Throwable) {
         }
 
         return false;

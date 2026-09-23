@@ -2,9 +2,9 @@
 
 namespace Payable\Actions;
 
-use Illuminate\Database\Eloquent\Model;
 use Laravel\Paddle\Subscription;
 use Payable\Contracts\Actions\GeneratesCheckoutSessions;
+use Payable\Contracts\Billable;
 use Payable\Plans\PlanOffering;
 
 class GenerateCheckoutSession implements GeneratesCheckoutSessions
@@ -14,7 +14,7 @@ class GenerateCheckoutSession implements GeneratesCheckoutSessions
      *
      * @return array<string, mixed>
      */
-    public function create(Model $billable, PlanOffering $offering, int $seats = 1): array
+    public function create(Billable $billable, PlanOffering $offering, int $seats = 1): array
     {
         $customer = $billable->customer ?? $billable->createAsCustomer();
 

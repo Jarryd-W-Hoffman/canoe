@@ -31,7 +31,7 @@ class VerifyBillableIsSubscribed
 
         $billable = $configuration->resolve($request);
 
-        if (! $billable || ! $billable->subscribed()) {
+        if (! $billable?->subscribed()) {
             return $request->expectsJson()
                 ? response()->json(['message' => 'You are not subscribed.'], 402)
                 : redirect()->guest(Payable::pathUrl());

@@ -15,9 +15,10 @@ class ChangePlanRequest extends PlanRequest
      */
     protected function defaultInterval(): BillingInterval
     {
-        $priceId = $this->billable()->subscription()?->items->first()?->price_id;
+        $billable = $this->billable();
 
-        return $this->billable()->planInventory()->findByPriceId($priceId)?->interval
-            ?? BillingInterval::Monthly;
+        $offering = $billable->planInventory()->findByPriceId($billable->currentPriceId());
+
+        return $offering ? $offering->interval : BillingInterval::Monthly;
     }
 }

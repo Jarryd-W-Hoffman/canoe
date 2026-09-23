@@ -2,8 +2,8 @@
 
 namespace Payable\Portal;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Payable\Contracts\Billable;
 use Payable\Paddle\PaddleGateway;
 use Payable\Plans\PlanInventory;
 
@@ -20,7 +20,7 @@ final class PricePreviews extends Collection
      */
     public static function fetch(
         PaddleGateway $paddle,
-        Model $billable,
+        Billable $billable,
         PlanInventory $inventory,
         ?string $ip = null,
     ): self {

@@ -3,10 +3,10 @@
 namespace Payable\Portal;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator as Paginated;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Laravel\Paddle\Transaction;
+use Payable\Contracts\Billable;
 
 /**
  * The billable's invoices, newest first.
@@ -21,7 +21,7 @@ class InvoiceHistory
         protected int $perPage = 5,
     ) {}
 
-    public function for(Model $billable, string $type, ?UpcomingInvoice $upcoming = null): Paginated
+    public function for(Billable $billable, string $type, ?UpcomingInvoice $upcoming = null): Paginated
     {
         $page = Paginator::resolveCurrentPage();
 
@@ -52,7 +52,7 @@ class InvoiceHistory
      * Only completed transactions that Paddle has issued an invoice for can
      * be shown or downloaded.
      */
-    protected function query(Model $billable)
+    protected function query(Billable $billable)
     {
         return $billable->transactions()
             ->where('status', Transaction::STATUS_COMPLETED)
@@ -75,13 +75,13 @@ class InvoiceHistory
     /**
      * @return array<string, mixed>
      */
-    protected function toRow(Transaction $transaction, Model $billable, string $type): array
+    protected function toRow(Transaction $transaction, Billable $billable, string $type): array
     {
         return [
             'number' => $transaction->invoice_number,
             'total' => $transaction->total(),
             'tax' => $transaction->tax(),
-            'billedAt' => $transaction->billed_at?->toDateString(),
+            'billedAt' => $transaction->billed_at->toDateString(),
             'status' => $transaction->status,
             'downloadUrl' => route('payable.invoices.download', [
                 'type' => $type,

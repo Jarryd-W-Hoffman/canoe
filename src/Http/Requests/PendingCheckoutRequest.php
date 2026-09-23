@@ -2,18 +2,18 @@
 
 namespace Payable\Http\Requests;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
 use Payable\Billables\BillableResolver;
+use Payable\Contracts\Billable;
 
 /**
  * A request recording the checkout a customer has just completed.
  */
 class PendingCheckoutRequest extends FormRequest
 {
-    protected ?Model $billable = null;
+    protected ?Billable $billable = null;
 
-    public function billable(): Model
+    public function billable(): Billable
     {
         return $this->billable ??= $this->container
             ->make(BillableResolver::class)

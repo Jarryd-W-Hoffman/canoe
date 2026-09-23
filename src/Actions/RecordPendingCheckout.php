@@ -2,7 +2,7 @@
 
 namespace Payable\Actions;
 
-use Illuminate\Database\Eloquent\Model;
+use Payable\Contracts\Billable;
 use Payable\Exceptions\BillingException;
 
 /**
@@ -14,12 +14,12 @@ class RecordPendingCheckout
     /**
      * @throws BillingException
      */
-    public function __invoke(Model $billable, string $checkoutId): void
+    public function __invoke(Billable $billable, string $checkoutId): void
     {
-        if (! $billable->customer) {
+        if (! $billable->hasBillingProfile()) {
             throw BillingException::withoutBillingProfile();
         }
 
-        $billable->customer->forceFill(['pending_checkout_id' => $checkoutId])->save();
+        $billable->recordPendingCheckout($checkoutId);
     }
 }

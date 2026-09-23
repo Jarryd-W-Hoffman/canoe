@@ -2,7 +2,7 @@
 
 namespace Payable\Actions;
 
-use Illuminate\Database\Eloquent\Model;
+use Payable\Contracts\Billable;
 use Payable\Exceptions\BillingException;
 use Payable\Exceptions\PaddleRequestFailed;
 
@@ -14,7 +14,7 @@ class CancelSubscription
     /**
      * @throws BillingException
      */
-    public function __invoke(Model $billable): void
+    public function __invoke(Billable $billable): void
     {
         $subscription = $billable->subscription();
 

@@ -2,9 +2,9 @@
 
 namespace Payable\Http\Requests;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Http\FormRequest;
 use Payable\Billables\BillableResolver;
+use Payable\Contracts\Billable;
 use Payable\Enums\BillingInterval;
 use Payable\Plans\PlanOffering;
 use Payable\ValidPlan;
@@ -18,14 +18,14 @@ use Payable\ValidPlan;
  */
 abstract class PlanRequest extends FormRequest
 {
-    protected ?Model $billable = null;
+    protected ?Billable $billable = null;
 
     protected ?ValidPlan $rule = null;
 
     /**
      * The billable this request is subscribing or changing.
      */
-    public function billable(): Model
+    public function billable(): Billable
     {
         return $this->billable ??= $this->container
             ->make(BillableResolver::class)

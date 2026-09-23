@@ -2,8 +2,8 @@
 
 namespace Payable\Actions;
 
-use Illuminate\Database\Eloquent\Model;
 use Payable\Contracts\Actions\GeneratesCheckoutSessions;
+use Payable\Contracts\Billable;
 use Payable\Exceptions\BillingException;
 use Payable\Exceptions\PaddleRequestFailed;
 use Payable\Payable;
@@ -23,7 +23,7 @@ class SubscribeToPlan
      *
      * @throws BillingException
      */
-    public function __invoke(Model $billable, PlanOffering $offering, int $seats = 1): array
+    public function __invoke(Billable $billable, PlanOffering $offering, int $seats = 1): array
     {
         if ($billable->subscribed()) {
             throw BillingException::alreadySubscribed();

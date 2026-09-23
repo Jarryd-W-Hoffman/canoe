@@ -4,8 +4,9 @@ namespace Payable\Tests;
 
 use Illuminate\Database\Eloquent\Model;
 use Payable\Billable;
+use Payable\Contracts\Billable as BillableContract;
 
-class Team extends Model
+class Team extends Model implements BillableContract
 {
     use Billable;
 

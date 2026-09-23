@@ -5,6 +5,7 @@ namespace Payable;
 use Illuminate\Database\Eloquent\Model;
 use Payable\Billables\BillableConfiguration;
 use Payable\Billables\BillableRegistry;
+use Payable\Contracts\Billable;
 use Payable\Enums\ProrationBehavior;
 
 /**
@@ -35,7 +36,7 @@ class Payable
     /**
      * Get the billable configuration that governs the given model.
      */
-    public static function configurationFor(Model|string $model): ?BillableConfiguration
+    public static function configurationFor(Billable|Model|string $model): ?BillableConfiguration
     {
         return static::registry()->billableForModel($model);
     }
@@ -43,7 +44,7 @@ class Payable
     /**
      * Guess the billable type key for the given model.
      */
-    public static function guessBillableType(Model $model): string
+    public static function guessBillableType(Billable|Model $model): string
     {
         return static::registry()->guessBillableType($model);
     }

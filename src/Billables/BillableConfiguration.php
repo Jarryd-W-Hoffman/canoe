@@ -5,139 +5,128 @@ namespace Payable\Billables;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Payable\Contracts\Billable;
 use Payable\Plans\PlanInventory;
 use Payable\Plans\PlanOffering;
 
+/**
+ * How one type of model is billed: the plans it may buy, how a request
+ * finds it, and who is allowed to reach it.
+ *
+ * The configuration file supplies the defaults; an application refines
+ * them at runtime from its own service provider.
+ */
 class BillableConfiguration
 {
     /**
-     * The billable type key (e.g. "user", "team").
+     * Resolves the billable a request is acting on.
      *
-     * @var string
-     */
-    protected $type;
-
-    /**
-     * The billable model class name.
-     *
-     * @var string
-     */
-    protected $model;
-
-    /**
-     * The plan inventory for the billable.
-     *
-     * @var PlanInventory
-     */
-    public $plans;
-
-    /**
-     * The raw billable configuration array.
-     *
-     * @var array
-     */
-    protected $configuration;
-
-    /**
-     * The callback used to resolve the billable from a request.
-     *
-     * @var callable|null
+     * @var (callable(Request): ?Billable)|null
      */
     protected $resolver;
 
     /**
-     * The callback used to authorize access to the billable.
+     * Determines whether a request may reach a given billable.
      *
-     * @var callable|null
+     * @var (callable(Request, Billable): bool)|null
      */
     protected $authorize;
 
     /**
-     * Create a new billable configuration builder instance.
+     * Vetoes a plan the billable should not be allowed onto.
      *
-     * @param  string  $type
-     * @param  string  $model
-     * @return void
+     * @var (callable(Billable, PlanOffering): void)|null
      */
-    public function __construct($type, $model, PlanInventory $plans, array $configuration = [])
-    {
-        $this->type = $type;
-        $this->model = $model;
-        $this->plans = $plans;
-        $this->configuration = $configuration;
+    protected $planEligibility;
 
+    /**
+     * The label used when billing per seat.
+     */
+    protected string $seatName;
+
+    /**
+     * Whether plans are billed per seat.
+     */
+    protected bool $chargePerSeat;
+
+    /**
+     * Where the portal sends a customer when they are done.
+     */
+    protected ?string $dashboardUrl;
+
+    /**
+     * @param  string  $type  The billable type key, such as "user" or "team".
+     * @param  class-string<Model>  $model
+     * @param  array<string, mixed>  $configuration
+     */
+    public function __construct(
+        protected string $type,
+        protected string $model,
+        protected PlanInventory $plans,
+        array $configuration = [],
+    ) {
         $this->resolver = $configuration['resolver'] ?? null;
         $this->authorize = $configuration['authorize'] ?? null;
+        $this->planEligibility = $configuration['check_plan_eligibility'] ?? null;
+        $this->seatName = $configuration['seat_name'] ?? 'seat';
+        $this->chargePerSeat = (bool) ($configuration['charge_per_seat'] ?? false);
+        $this->dashboardUrl = $configuration['dashboard_url'] ?? null;
     }
 
     /**
-     * Get the billable type key.
-     *
-     * @return string
+     * The billable type key, such as "user" or "team".
      */
-    public function type()
+    public function type(): string
     {
         return $this->type;
     }
 
     /**
-     * Get the billable model class name.
+     * The Eloquent model this configuration bills.
      *
-     * @return string
+     * @return class-string<Model>
      */
-    public function model()
+    public function model(): string
     {
         return $this->model;
     }
 
     /**
-     * Get the plan inventory.
-     *
-     * @return PlanInventory
+     * The plans this billable may subscribe to.
      */
-    public function plans()
+    public function plans(): PlanInventory
     {
         return $this->plans;
     }
 
     /**
-     * Get the label used when billing per seat.
-     *
-     * @return string
+     * The label used when billing per seat.
      */
-    public function seatName()
+    public function seatName(): string
     {
-        return $this->configuration['seat_name'] ?? 'seat';
+        return $this->seatName;
     }
 
     /**
-     * Determine if plans support per-seat billing.
-     *
-     * @return bool
+     * Determine if plans are billed per seat.
      */
-    public function chargePerSeat()
+    public function chargePerSeat(): bool
     {
-        return (bool) ($this->configuration['charge_per_seat'] ?? false);
+        return $this->chargePerSeat;
     }
 
     /**
-     * Get the URL to return the user to their dashboard.
-     *
-     * @return string
+     * Where the portal sends a customer when they are done with billing.
      */
-    public function dashboardUrl()
+    public function dashboardUrl(): string
     {
-        return $this->configuration['dashboard_url']
-            ?? config('payable.dashboard_url')
-            ?? '/dashboard';
+        return $this->dashboardUrl ?? config('payable.dashboard_url') ?? '/dashboard';
     }
 
     /**
-     * Set the callback used to resolve the billable from a request.
-     *
-     * @return $this
+     * Resolve the billable from a request using the given callback.
      */
-    public function resolveUsing(callable $resolver)
+    public function resolveUsing(callable $resolver): static
     {
         $this->resolver = $resolver;
 
@@ -145,24 +134,22 @@ class BillableConfiguration
     }
 
     /**
-     * Resolve the billable from the given request.
+     * The billable the given request is acting on.
      *
-     * @param  Request  $request
-     * @return Model|null
+     * Without a configured resolver the billable is the authenticated user,
+     * which is what an application billing its users wants.
      */
-    public function resolve($request)
+    public function resolve(Request $request): ?Billable
     {
         return $this->resolver
-            ? call_user_func($this->resolver, $request)
+            ? ($this->resolver)($request)
             : $request->user();
     }
 
     /**
-     * Set the callback used to authorize access to the billable.
-     *
-     * @return $this
+     * Authorize access to a billable using the given callback.
      */
-    public function authorizeUsing(callable $authorize)
+    public function authorizeUsing(callable $authorize): static
     {
         $this->authorize = $authorize;
 
@@ -170,20 +157,16 @@ class BillableConfiguration
     }
 
     /**
-     * Determine if the given request may access the given billable.
+     * Determine if the given request may reach the given billable.
      *
-     * Without an explicit authorize callback the request may only reach the
-     * billable its own resolver returns, so an unconfigured billable never
+     * Without an explicit callback a request may only reach the billable
+     * its own resolver returns, so a billable configured without one never
      * exposes another customer's billing details.
-     *
-     * @param  Request  $request
-     * @param  Model  $billable
-     * @return bool
      */
-    public function canAccess($request, $billable)
+    public function canAccess(Request $request, Billable $billable): bool
     {
         if ($this->authorize) {
-            return (bool) call_user_func($this->authorize, $request, $billable);
+            return (bool) ($this->authorize)($request, $billable);
         }
 
         $resolved = $this->resolve($request);
@@ -194,39 +177,24 @@ class BillableConfiguration
     }
 
     /**
-     * Set the callback used to determine plan eligibility.
-     *
-     * @return $this
+     * Veto plans the billable should not be allowed onto.
      */
-    public function checkPlanEligibility(callable $callback)
+    public function checkPlanEligibility(callable $callback): static
     {
-        $this->configuration['check_plan_eligibility'] = $callback;
+        $this->planEligibility = $callback;
 
         return $this;
     }
 
     /**
-     * Get the plan eligibility check callback.
-     *
-     * @return callable|null
-     */
-    public function planEligibilityValidator()
-    {
-        return $this->configuration['check_plan_eligibility'] ?? null;
-    }
-
-    /**
-     * Determine if the billable is eligible for the given offering.
-     *
-     * @param  Model  $billable
-     * @return void
+     * Assert that the billable may move onto the given offering.
      *
      * @throws ValidationException
      */
-    public function validatePlanEligibility($billable, PlanOffering $offering)
+    public function validatePlanEligibility(Billable $billable, PlanOffering $offering): void
     {
-        if ($validator = $this->planEligibilityValidator()) {
-            return call_user_func($validator, $billable, $offering);
+        if ($this->planEligibility) {
+            ($this->planEligibility)($billable, $offering);
         }
     }
 }

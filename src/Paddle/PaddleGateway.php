@@ -2,10 +2,10 @@
 
 namespace Payable\Paddle;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Payment;
 use Laravel\Paddle\Subscription;
+use Payable\Contracts\Billable;
 
 /**
  * The Paddle API calls the billing portal needs beyond what Cashier keeps
@@ -23,7 +23,7 @@ interface PaddleGateway
      * @param  array<int, string>  $priceIds
      * @return Collection<int, object>
      */
-    public function previewPrices(Model $billable, array $priceIds, ?string $ip = null): Collection;
+    public function previewPrices(Billable $billable, array $priceIds, ?string $ip = null): Collection;
 
     /**
      * The completed transactions that changed the subscription's payment

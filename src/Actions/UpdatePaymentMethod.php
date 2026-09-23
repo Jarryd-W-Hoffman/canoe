@@ -2,7 +2,7 @@
 
 namespace Payable\Actions;
 
-use Illuminate\Database\Eloquent\Model;
+use Payable\Contracts\Billable;
 use Payable\Exceptions\BillingException;
 use Payable\Exceptions\PaddleRequestFailed;
 
@@ -19,7 +19,7 @@ class UpdatePaymentMethod
      *
      * @throws BillingException
      */
-    public function __invoke(Model $billable): array
+    public function __invoke(Billable $billable): array
     {
         $subscription = $billable->subscription();
 

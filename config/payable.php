@@ -37,14 +37,33 @@ return [
     | Plan Change Proration
     |--------------------------------------------------------------------------
     |
-    | The proration behavior used when a customer changes plans. Accepted
-    | values are "prorated_immediately", "full_immediately", and
-    | "do_not_bill". The default value prorates the price difference and
-    | invoices the customer immediately.
+    | How a plan change is billed. Accepted values are the cases of the
+    | Payable\Enums\ProrationBehavior enum: "prorated_immediately",
+    | "prorated_next_billing_period", "full_immediately",
+    | "full_next_billing_period" and "do_not_bill". The default prorates
+    | the price difference and invoices the customer immediately.
     |
     */
 
     'prorates' => env('PAYABLE_PRORATES', 'prorated_immediately'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Paddle Response Cache
+    |--------------------------------------------------------------------------
+    |
+    | Rendering the portal costs several calls to the Paddle API. Set a TTL
+    | in seconds to cache the answers that tolerate being slightly stale,
+    | such as plan pricing and the next scheduled payment. Payment methods
+    | are never cached, so a customer always sees the one they just added.
+    | A TTL of zero disables caching entirely.
+    |
+    */
+
+    'cache' => [
+        'store' => env('PAYABLE_CACHE_STORE'),
+        'ttl' => (int) env('PAYABLE_CACHE_TTL', 0),
+    ],
 
     /*
     |--------------------------------------------------------------------------

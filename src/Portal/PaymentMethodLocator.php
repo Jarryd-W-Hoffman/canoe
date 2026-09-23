@@ -2,8 +2,8 @@
 
 namespace Payable\Portal;
 
-use Illuminate\Database\Eloquent\Model;
 use Laravel\Paddle\Subscription;
+use Payable\Contracts\Billable;
 use Payable\Paddle\PaddleGateway;
 
 /**
@@ -21,7 +21,7 @@ class PaymentMethodLocator
         protected PaddleGateway $paddle,
     ) {}
 
-    public function for(Model $billable, ?Subscription $subscription): PaymentMethod
+    public function for(Billable $billable, ?Subscription $subscription): PaymentMethod
     {
         $customerId = $billable->paddleId();
 

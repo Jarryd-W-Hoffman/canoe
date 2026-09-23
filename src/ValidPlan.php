@@ -4,7 +4,7 @@ namespace Payable;
 
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Database\Eloquent\Model;
+use Payable\Contracts\Billable;
 use Payable\Enums\BillingInterval;
 use Payable\Plans\PlanOffering;
 
@@ -20,7 +20,7 @@ class ValidPlan implements ValidationRule
     protected ?PlanOffering $offering = null;
 
     public function __construct(
-        protected Model $billable,
+        protected Billable $billable,
         protected BillingInterval $interval = BillingInterval::Monthly,
     ) {}
 

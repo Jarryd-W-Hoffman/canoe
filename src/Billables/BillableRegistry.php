@@ -4,164 +4,133 @@ namespace Payable\Billables;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
-use Illuminate\Support\ItemNotFoundException;
+use Payable\Contracts\Billable;
 use Payable\Plans\PlanInventory;
+use RuntimeException;
 
+/**
+ * The billable types the application has configured, indexed by type key.
+ */
 class BillableRegistry
 {
     /**
-     * The billable configurations indexed by type key.
-     *
-     * @var Collection
+     * @var Collection<string, BillableConfiguration>
      */
-    protected $billables;
+    protected Collection $billables;
 
-    /**
-     * Create a new Payable manager instance.
-     *
-     * @return void
-     */
     public function __construct()
     {
-        $this->billables = $this->discoverBillables();
+        $this->billables = $this->discover();
     }
 
     /**
-     * Discover the billable configurations from the payable config file.
+     * Build a configuration for each billable in the config file.
      *
-     * @return Collection
+     * @return Collection<string, BillableConfiguration>
      */
-    protected function discoverBillables()
+    protected function discover(): Collection
     {
-        return collect(config('payable.billables', []))->map(function (array $configuration, string $type) {
-            return new BillableConfiguration(
+        return collect(config('payable.billables', []))
+            ->map(fn (array $configuration, string $type) => new BillableConfiguration(
                 type: $type,
                 model: $configuration['model'],
                 plans: PlanInventory::fromConfig($configuration['model'], $configuration['plans'] ?? []),
                 configuration: $configuration,
-            );
-        });
+            ));
     }
 
     /**
-     * Get all of the billable configurations.
-     *
-     * @return Collection
+     * @return Collection<string, BillableConfiguration>
      */
-    public function billables()
+    public function billables(): Collection
     {
         return $this->billables;
     }
 
     /**
-     * Get a billable configuration builder by type key or model class.
+     * Get a billable configuration by type key or model class.
      *
-     * @param  string  $type
-     * @return BillableConfiguration|null
+     * An unknown type resolves to nothing rather than to the default
+     * billable: falling back would serve one billable's portal under
+     * another's URL.
      */
-    public function billable($type)
+    public function billable(?string $type = null): ?BillableConfiguration
     {
-        $type = $this->resolveType($type);
+        $type ??= $this->defaultBillableType();
 
-        return $type === null ? null : $this->billables->get($type);
+        return $type === null
+            ? null
+            : $this->billables->get($type) ?? $this->billableForModelClass($type);
     }
 
     /**
-     * Get the billable configuration for the given Eloquent model.
+     * Get the configuration governing the given model.
      *
-     * @param  Model|string  $model
-     * @return BillableConfiguration|null
+     * An application billing a single type gets that type's configuration
+     * whatever model it asks about, since there is nothing else it could
+     * mean.
      */
-    public function billableForModel($model)
+    public function billableForModel(Billable|Model|string $model): ?BillableConfiguration
     {
-        $model = is_object($model) ? get_class($model) : $model;
+        $class = is_object($model) ? $model::class : $model;
 
-        return $this->billables->first(fn ($billable) => $billable->model() === $model)
-            ?: $this->billables->when($this->billables->count() === 1, fn ($billables) => $billables->first())->first();
+        return $this->billableForModelClass($class)
+            ?? ($this->billables->count() === 1 ? $this->billables->first() : null);
     }
 
     /**
-     * Get the type key for the given model, guessing when only one billable exists.
-     *
-     * @param  Model|string  $model
-     * @return string|null
+     * Get the configuration declared for exactly the given model class.
      */
-    public function billableTypeForModel($model)
+    protected function billableForModelClass(string $class): ?BillableConfiguration
+    {
+        return $this->billables->first(
+            fn (BillableConfiguration $billable) => $billable->model() === $class
+        );
+    }
+
+    /**
+     * The type key governing the given model, if one can be determined.
+     */
+    public function billableTypeForModel(Billable|Model|string $model): ?string
     {
         return $this->billableForModel($model)?->type();
     }
 
     /**
-     * Guess the billable type key from its Eloquent model.
+     * The type key governing the given model.
      *
-     * @param  Model  $model
-     * @return string
-     *
-     * @throws ItemNotFoundException
+     * @throws RuntimeException
      */
-    public function guessBillableType($model)
+    public function guessBillableType(Billable|Model $model): string
     {
-        return $this->billableTypeForModel($model) ?? throw new \RuntimeException(
-            'Unable to determine the payable billable type for ['.get_class($model).'].'
+        return $this->billableTypeForModel($model) ?? throw new RuntimeException(
+            'Unable to determine the Payable billable type for ['.$model::class.'].'
         );
     }
 
     /**
-     * Get the type key of the default billable.
-     *
-     * @return string|null
+     * The type key of the first configured billable.
      */
-    public function defaultBillableType()
+    public function defaultBillableType(): ?string
     {
         return $this->billables->keys()->first();
     }
 
     /**
-     * Get the default billable configuration builder.
-     *
-     * @return BillableConfiguration|null
+     * The first configured billable.
      */
-    public function defaultBillable()
+    public function defaultBillable(): ?BillableConfiguration
     {
         return $this->billables->first();
     }
 
     /**
-     * Determine if any billables have been configured.
-     *
-     * @return bool
+     * Determine if any configured billable has plans to sell.
      */
-    public function hasBillingEnabled()
+    public function hasBillingEnabled(): bool
     {
-        return $this->billables->isNotEmpty()
-            && $this->billables->contains(fn ($billable) => ! $billable->plans()->isEmpty());
-    }
-
-    /**
-     * Resolve a billable type key, or null when the type is not configured.
-     *
-     * An unknown type is never resolved to the default billable: silently
-     * falling back would serve one billable's portal under another's URL.
-     *
-     * @param  string|null  $type
-     * @return string|null
-     */
-    protected function resolveType($type)
-    {
-        if ($type === null) {
-            return $this->defaultBillableType();
-        }
-
-        if ($this->billables->has($type)) {
-            return $type;
-        }
-
-        foreach ($this->billables as $key => $billable) {
-            if ($billable->model() === $type) {
-                return $key;
-            }
-        }
-
-        return null;
+        return $this->billables->contains(
+            fn (BillableConfiguration $billable) => $billable->plans()->isNotEmpty()
+        );
     }
 }
