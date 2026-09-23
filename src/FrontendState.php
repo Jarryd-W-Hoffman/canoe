@@ -193,10 +193,7 @@ class FrontendState
             'interval' => $interval,
             'shortDescription' => $plan->shortDescription,
             'features' => $plan->features(),
-            'unavailableFeatures' => collect($plan->features)
-                ->filter(fn (string $feature) => $plan->featureUnavailable($feature))
-                ->map(fn (string $feature) => ltrim($feature, '- '))
-                ->values(),
+            'unavailableFeatures' => $plan->unavailableFeatures(),
             'incentive' => $plan->incentiveForInterval($interval),
             'trial' => $preview['trial'] ?? null,
             'options' => $plan->options(),

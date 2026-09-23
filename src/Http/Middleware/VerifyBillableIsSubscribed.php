@@ -3,46 +3,40 @@
 namespace Payable\Http\Middleware;
 
 use Closure;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Payable\Payable;
+use RuntimeException;
 
 class VerifyBillableIsSubscribed
 {
     /**
      * Handle an incoming request.
      *
-     * @param  string  $ability
+     * The billable type may be named on the middleware ("subscribed:team")
+     * so applications that bill more than one type of model can guard each
+     * one against its own subscription.
+     *
+     * @param  string|null  $type
      * @return mixed
      */
-    public function handle(Request $request, Closure $next, $ability = 'subscribed')
+    public function handle(Request $request, Closure $next, $type = null)
     {
-        $configuration = Payable::billable(Payable::defaultBillableType());
+        $configuration = Payable::billable($type);
 
-        $billable = $configuration ? $configuration->resolve($request) : null;
+        if (is_null($configuration)) {
+            throw new RuntimeException(
+                'The [subscribed] middleware was given the unknown billable type ['.$type.'].'
+            );
+        }
 
-        if (! $billable || ! $this->satisfies($billable, $ability)) {
+        $billable = $configuration->resolve($request);
+
+        if (! $billable || ! $billable->subscribed()) {
             return $request->expectsJson()
                 ? response()->json(['message' => 'You are not subscribed.'], 402)
                 : redirect()->guest(Payable::pathUrl());
         }
 
         return $next($request);
-    }
-
-    /**
-     * Determine if the billable satisfies the given ability.
-     *
-     * @param  Model  $billable
-     * @param  string  $ability
-     * @return bool
-     */
-    protected function satisfies($billable, $ability)
-    {
-        if (! method_exists($billable, $ability)) {
-            return false;
-        }
-
-        return $billable->{$ability}();
     }
 }

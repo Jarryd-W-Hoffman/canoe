@@ -89,15 +89,61 @@ class Plan
     }
 
     /**
-     * Get the plan features that are available for the given interval.
+     * The prefix marking a feature as unavailable on the plan.
+     *
+     * @var string
+     */
+    public const UNAVAILABLE_PREFIX = '--';
+
+    /**
+     * Get the labels of the features available on the plan.
      *
      * @return array
      */
     public function features()
     {
-        return array_values(array_filter($this->features, function (string $feature) {
-            return ! $this->featureUnavailable($feature);
-        }));
+        return $this->featureLabels(fn (string $feature) => $this->featureAvailable($feature));
+    }
+
+    /**
+     * Get the labels of the features that are unavailable on the plan.
+     *
+     * @return array
+     */
+    public function unavailableFeatures()
+    {
+        return $this->featureLabels(fn (string $feature) => $this->featureUnavailable($feature));
+    }
+
+    /**
+     * Get the display labels of the features matching the given filter.
+     *
+     * @return array
+     */
+    protected function featureLabels(callable $filter)
+    {
+        return array_values(array_map(
+            fn (string $feature) => $this->featureLabel($feature),
+            array_filter($this->features, $filter)
+        ));
+    }
+
+    /**
+     * Get the display label for the given feature.
+     *
+     * Only the unavailable marker itself is removed, so a label may still
+     * begin with a dash of its own.
+     *
+     * @param  string  $feature
+     * @return string
+     */
+    public function featureLabel($feature)
+    {
+        if ($this->featureUnavailable($feature)) {
+            $feature = substr($feature, strlen(static::UNAVAILABLE_PREFIX));
+        }
+
+        return trim($feature);
     }
 
     /**
@@ -108,7 +154,7 @@ class Plan
      */
     public function featureUnavailable($feature)
     {
-        return str_starts_with($feature, '--');
+        return str_starts_with($feature, static::UNAVAILABLE_PREFIX);
     }
 
     /**

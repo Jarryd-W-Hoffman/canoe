@@ -60,7 +60,9 @@ class PayableManager
      */
     public function billable($type)
     {
-        return $this->billables->get($this->resolveType($type));
+        $type = $this->resolveType($type);
+
+        return $type === null ? null : $this->billables->get($type);
     }
 
     /**
@@ -135,10 +137,13 @@ class PayableManager
     }
 
     /**
-     * Resolve a billable type key.
+     * Resolve a billable type key, or null when the type is not configured.
      *
-     * @param  string  $type
-     * @return string
+     * An unknown type is never resolved to the default billable: silently
+     * falling back would serve one billable's portal under another's URL.
+     *
+     * @param  string|null  $type
+     * @return string|null
      */
     protected function resolveType($type)
     {
@@ -156,6 +161,6 @@ class PayableManager
             }
         }
 
-        return $this->defaultBillableType();
+        return null;
     }
 }

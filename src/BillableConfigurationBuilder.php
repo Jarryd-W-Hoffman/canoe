@@ -170,15 +170,25 @@ class BillableConfigurationBuilder
     /**
      * Determine if the given request may access the given billable.
      *
+     * Without an explicit authorize callback the request may only reach the
+     * billable its own resolver returns, so an unconfigured billable never
+     * exposes another customer's billing details.
+     *
      * @param  Request  $request
      * @param  Model  $billable
      * @return bool
      */
     public function canAccess($request, $billable)
     {
-        return $this->authorize
-            ? call_user_func($this->authorize, $request, $billable)
-            : true;
+        if ($this->authorize) {
+            return (bool) call_user_func($this->authorize, $request, $billable);
+        }
+
+        $resolved = $this->resolve($request);
+
+        return $resolved
+            && $resolved::class === $billable::class
+            && $resolved->getKey() === $billable->getKey();
     }
 
     /**
