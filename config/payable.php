@@ -109,10 +109,13 @@ return [
     |
     | Each billable may be configured with:
     |
-    |   model            - The Eloquent model that will be billed.
+    |   model            - The Eloquent model that will be billed. It must
+    |                      use the Payable\Billable trait and implement the
+    |                      Payable\Contracts\Billable interface.
     |   resolver         - Resolves the billable from the incoming request.
     |   authorize        - Determines if the authenticated user may access
-    |                      the given billable.
+    |                      the given billable. Without one, a request may
+    |                      only reach the billable its resolver returns.
     |   seat_name        - The label used when billing per seat.
     |   charge_per_seat  - Determine if the plans support per-seat billing.
     |   plans            - The subscription plans offered to this billable.

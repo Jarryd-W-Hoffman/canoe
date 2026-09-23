@@ -30,7 +30,7 @@ billables.
 ## Requirements
 
 - PHP ^8.3
-- Laravel ^11 | ^12 | ^13
+- Laravel ^12 | ^13
 - Laravel Cashier Paddle (`laravel/cashier-paddle`) with a Paddle Billing account
 
 ## Installation
@@ -105,6 +105,11 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
 'middleware' => ['web', 'auth'],
 'prorates' => env('PAYABLE_PRORATES', 'prorated_immediately'),
 
+'cache' => [
+    'store' => env('PAYABLE_CACHE_STORE'),
+    'ttl' => (int) env('PAYABLE_CACHE_TTL', 0),
+],
+
 'brand' => [
     'color' => env('PAYABLE_BRAND_COLOR', '#10b981'),
     'logo' => null,
@@ -114,6 +119,15 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
 'terms_url' => env('PAYABLE_TERMS_URL'),
 'privacy_url' => env('PAYABLE_PRIVACY_URL'),
 ```
+
+### Authorizing access
+
+The `authorize` callback decides whether the acting user may reach a given
+billable. Without one, a request may only reach the billable its own
+`resolver` returns — so `/billing/user/123` is refused unless the resolver
+would have returned user 123 anyway. Configure `authorize` whenever the
+portal can be scoped to a billable the resolver does not pick, such as a team
+named in the URL.
 
 ### Billables
 
@@ -158,24 +172,29 @@ Plan keys:
 | `features`            | Feature bullets. Prefix with `--` to render it as an unavailable feature. |
 | `monthly_incentive`   | Optional incentive text for the monthly interval (e.g. "Save 2 months"). |
 | `yearly_incentive`    | Optional incentive text for the yearly interval (e.g. "Save 2 months"). |
-| `options`             | Arbitrary per-plan options accessible via `$plan->options()`.           |
+| `options`             | Arbitrary per-plan options accessible via `$offering->options()`.      |
 | `archived`            | Hide the plan from new subscriptions while keeping existing subs active. |
 
 ## Usage
 
 ### Add the Billable trait
 
+A billable model uses the `Payable\Billable` trait and declares that it
+implements the `Payable\Contracts\Billable` contract:
+
 ```php
 use Payable\Billable;
+use Payable\Contracts\Billable as BillableContract;
 
-class User extends Authenticatable
+class User extends Authenticatable implements BillableContract
 {
     use Billable;
 }
 ```
 
-Adding the trait automatically creates a Paddle customer when the model is
-created.
+The trait supplies everything the contract requires, so implementing it costs
+one word and lets Payable — and your editor and static analysis — know what a
+billable can do. A Paddle customer is created automatically when the model is.
 
 ### Access the billing portal
 
@@ -197,6 +216,16 @@ Route::middleware(['subscribed'])->group(function () {
 
 Requests to these routes from unsubscribed billables are redirected to the
 billing portal (or return a `402 Payment Required` JSON response).
+
+If you bill more than one type of model, name the one a route depends on so
+the middleware checks its subscription rather than the first configured
+billable:
+
+```php
+Route::middleware(['subscribed:team'])->group(function () {
+    // Only reachable while the resolved team is subscribed...
+});
+```
 
 ### Protecting routes for Team billing
 
@@ -240,10 +269,14 @@ In `App\Providers\PayableServiceProvider`:
 use Payable\Payable;
 
 Payable::billable(App\Models\User::class)
-    ->checkPlanEligibility(function ($billable, $plan) {
+    ->checkPlanEligibility(function (Billable $billable, PlanOffering $offering) {
         // Throw a ValidationException to prevent the switch.
     });
 ```
+
+A `PlanOffering` is a plan paired with one billing interval — the unit a
+customer actually subscribes to. It exposes `name()`, `interval`, `priceId`,
+`features()`, `incentive()` and `options()`.
 
 ### Publishing the views
 
@@ -264,6 +297,20 @@ composer build
 
 This compiles the Tailwind CSS and Alpine JS into `public/vendor/payable/` and
 requires Node/npm. Rebuild after modifying `resources/css` or `resources/js`.
+
+### Caching Paddle's answers
+
+Rendering the portal costs several calls to the Paddle API. Set
+`PAYABLE_CACHE_TTL` to a number of seconds to cache the answers that tolerate
+being slightly stale — plan pricing, the next scheduled payment and the
+upcoming invoice. Payment methods are never cached, so a customer always sees
+the method they just added. A TTL of `0`, the default, disables caching.
+
+### Proration
+
+`prorates` accepts any case of `Payable\Enums\ProrationBehavior`:
+`prorated_immediately` (the default), `prorated_next_billing_period`,
+`full_immediately`, `full_next_billing_period` and `do_not_bill`.
 
 ## How it works
 
@@ -288,13 +335,28 @@ requires Node/npm. Rebuild after modifying `resources/css` or `resources/js`.
    retry a failed payment; the update checkout collects the past-due balance
    alongside the new method.
 
-## Tests
+## Architecture
+
+| Namespace | Responsibility |
+| --- | --- |
+| `Payable\Plans` | `Plan` describes a product; `PlanOffering` pairs it with one interval and is what a customer subscribes to. `PlanInventory` holds the plans a billable may buy. |
+| `Payable\Enums` | `BillingInterval`, `PortalState` and `ProrationBehavior`. |
+| `Payable\Actions` | One class per use case: subscribing, changing plan, canceling, resuming, updating a payment method, recording a checkout. |
+| `Payable\Portal` | Assembles what the portal renders: `PortalViewModel`, `InvoiceHistory`, `PaymentMethod`, `UpcomingInvoice`, `PricePreviews`. |
+| `Payable\Paddle` | `PaddleGateway` is the single seam through which Payable reaches Paddle, with a caching decorator. |
+| `Payable\Billables` | `BillableRegistry` holds the configured billable types; `BillableResolver` finds and authorizes the billable a request acts on. |
+| `Payable\Exceptions` | `BillingException` renders an expected billing failure as a message the portal shows. |
+
+Controllers do no work of their own: each resolves a billable, hands it to an
+action, and returns the result.
+
+## Development
 
 ```bash
-composer test
+composer test      # Pest + Testbench, in-memory SQLite, all Paddle calls faked
+composer lint      # Pint
+composer analyse   # PHPStan (Larastan) at level 5
+composer check     # all three
 ```
-
-The suite uses Testbench + Pest with an in-memory SQLite database and fakes all
-outbound Paddle API calls.
 
 [paddle-dashboard]: https://vendor.paddle.com

@@ -5,33 +5,31 @@ namespace App\Providers;
 use App\Models\User;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\ValidationException;
+use Payable\Contracts\Billable;
 use Payable\Payable;
+use Payable\Plans\PlanOffering;
 
 class PayableServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.
-     *
-     * @return void
      */
-    public function register()
+    public function register(): void
     {
         //
     }
 
     /**
      * Bootstrap any application services.
-     *
-     * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         Payable::billable(User::class)
-            ->checkPlanEligibility(function ($billable, $plan) {
-                // Throw a ValidationException to prevent a specific billable
-                // from subscribing to (or switching to) a specific plan.
+            ->checkPlanEligibility(function (Billable $billable, PlanOffering $offering) {
+                // Throw a ValidationException to stop a specific billable from
+                // subscribing to, or switching to, a specific plan.
                 //
-                // if ($plan->name === 'Pro' && $billable->isTrialAccount()) {
+                // if ($offering->name() === 'Pro' && $billable->isTrialAccount()) {
                 //     throw ValidationException::withMessages([
                 //         'plan' => 'Your team is not eligible for this plan.',
                 //     ]);
