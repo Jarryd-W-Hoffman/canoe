@@ -3,8 +3,8 @@
 namespace Payable\Listeners;
 
 use Laravel\Paddle\Events\TransactionCompleted;
-use Payable\Actions\ClearPendingCheckout;
 use Payable\Contracts\Billable;
+use Payable\Contracts\Services\CheckoutService;
 
 /**
  * Releases the portal from its pending state once any checkout completes.
@@ -16,13 +16,13 @@ use Payable\Contracts\Billable;
 class TransactionCompletedListener
 {
     public function __construct(
-        protected ClearPendingCheckout $clearPendingCheckout,
+        protected CheckoutService $checkout,
     ) {}
 
     public function handle(TransactionCompleted $event): void
     {
         if ($event->billable instanceof Billable) {
-            ($this->clearPendingCheckout)($event->billable);
+            $this->checkout->clearPending($event->billable);
         }
     }
 }

@@ -1,40 +1,47 @@
 <?php
 
-namespace Payable\Portal;
+namespace Payable\Services;
 
 use Illuminate\Http\Request;
 use Laravel\Paddle\Payment;
-use Laravel\Paddle\Subscription;
 use Payable\Billables\BillableConfiguration;
 use Payable\Contracts\Billable;
+use Payable\Contracts\Repositories\SubscriptionRepository;
+use Payable\Contracts\Services\CheckoutService;
+use Payable\Contracts\Services\PaymentMethodService;
+use Payable\Contracts\Services\PortalService as PortalServiceContract;
 use Payable\Enums\BillingInterval;
 use Payable\Enums\PortalState;
 use Payable\Paddle\PaddleGateway;
 use Payable\Payable;
 use Payable\Plans\PlanOffering;
+use Payable\Portal\InvoiceHistory;
+use Payable\Portal\OfferingPresenter;
+use Payable\Portal\PricePreviews;
+use Payable\Portal\UpcomingInvoice;
 
-/**
- * Everything the billing portal needs to render itself, assembled once
- * and handed to the page as JSON.
- */
-class PortalViewModel
+class PortalService implements PortalServiceContract
 {
     public function __construct(
         protected PaddleGateway $paddle,
-        protected PaymentMethodLocator $paymentMethods,
+        protected SubscriptionRepository $subscriptions,
+        protected PaymentMethodService $paymentMethods,
+        protected CheckoutService $checkout,
         protected InvoiceHistory $invoices,
     ) {}
 
     /**
      * @return array<string, mixed>
      */
-    public function for(Billable $billable, Request $request): array
+    public function stateFor(Billable $billable, Request $request): array
     {
         $type = Payable::guessBillableType($billable);
 
         $configuration = Payable::billable($type);
 
-        $subscription = $billable->subscription();
+        $subscription = $this->subscriptions->for($billable);
+
+        $pendingCheckoutId = $this->checkout->pendingFor($billable);
 
         $current = $billable->currentOffering();
 
@@ -49,7 +56,7 @@ class PortalViewModel
         );
 
         return [
-            'state' => PortalState::for($subscription, (bool) $billable->pendingCheckoutId())->value,
+            'state' => PortalState::for($subscription, (bool) $pendingCheckoutId)->value,
             'subscribed' => (bool) $billable->subscribed(),
             'currentPlan' => $current ? $cards->present($current) : null,
             'currentInterval' => $interval?->value,
@@ -69,11 +76,11 @@ class PortalViewModel
                 'label' => $billable->seatName(),
             ],
             'invoices' => $this->invoices->for($billable, $type, $upcoming),
-            'paymentMethod' => $this->paymentMethods->for($billable, $subscription)->toArray(),
+            'paymentMethod' => $this->paymentMethods->currentFor($billable)->toArray(),
             'lastPayment' => $this->payment($subscription?->lastPayment()),
-            'nextPayment' => $this->payment($this->nextPayment($subscription)),
+            'nextPayment' => $this->payment($subscription ? $this->paddle->nextPayment($subscription) : null),
             'upcomingInvoice' => $upcoming?->toArray(),
-            'pendingCheckoutId' => $billable->pendingCheckoutId(),
+            'pendingCheckoutId' => $pendingCheckoutId,
             'paddle' => Payable::paddleConfiguration(),
             'portalPath' => Payable::path(),
             'dashboardUrl' => $configuration->dashboardUrl(),
@@ -81,6 +88,17 @@ class PortalViewModel
             'privacyUrl' => Payable::privacyUrl(),
             'brandColor' => Payable::brandColor(),
             'brandLogo' => Payable::brandLogo(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function statusFor(Billable $billable): array
+    {
+        return [
+            'pending' => (bool) $this->checkout->pendingFor($billable),
+            'subscribed' => (bool) $billable->subscribed(),
         ];
     }
 
@@ -103,11 +121,6 @@ class PortalViewModel
         }
 
         return $grouped;
-    }
-
-    protected function nextPayment(?Subscription $subscription): ?Payment
-    {
-        return $subscription ? $this->paddle->nextPayment($subscription) : null;
     }
 
     /**

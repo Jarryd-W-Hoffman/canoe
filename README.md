@@ -339,16 +339,33 @@ the method they just added. A TTL of `0`, the default, disables caching.
 
 | Namespace | Responsibility |
 | --- | --- |
+| `Payable\Contracts` | The interfaces everything else is written against: `Billable`, plus the service and repository contracts. |
+| `Payable\Services` | The billing operations, grouped by concept: `SubscriptionService`, `CheckoutService`, `PaymentMethodService`, `PortalService`. |
+| `Payable\Repositories` | Data access. Eloquent implementations of the customer, subscription and transaction repositories. |
 | `Payable\Plans` | `Plan` describes a product; `PlanOffering` pairs it with one interval and is what a customer subscribes to. `PlanInventory` holds the plans a billable may buy. |
 | `Payable\Enums` | `BillingInterval`, `PortalState` and `ProrationBehavior`. |
-| `Payable\Actions` | One class per use case: subscribing, changing plan, canceling, resuming, updating a payment method, recording a checkout. |
-| `Payable\Portal` | Assembles what the portal renders: `PortalViewModel`, `InvoiceHistory`, `PaymentMethod`, `UpcomingInvoice`, `PricePreviews`. |
+| `Payable\Portal` | Presentation for what the portal renders: `InvoiceHistory`, `PaymentMethod`, `UpcomingInvoice`, `PricePreviews`, `OfferingPresenter`. |
 | `Payable\Paddle` | `PaddleGateway` is the single seam through which Payable reaches Paddle, with a caching decorator. |
 | `Payable\Billables` | `BillableRegistry` holds the configured billable types; `BillableResolver` finds and authorizes the billable a request acts on. |
 | `Payable\Exceptions` | `BillingException` renders an expected billing failure as a message the portal shows. |
 
-Controllers do no work of their own: each resolves a billable, hands it to an
-action, and returns the result.
+Controllers do no work of their own: each resolves a billable, hands it to a
+service, and returns the result. Services hold the business rules and read
+through repositories rather than building queries themselves.
+
+### Replacing a service or repository
+
+Every service and repository is bound to its contract in Payable's service
+provider, so an application can rebind any of them from its own provider:
+
+```php
+use Payable\Contracts\Services\CheckoutService;
+
+$this->app->singleton(CheckoutService::class, App\Billing\OurCheckoutService::class);
+```
+
+That is the supported way to change how a checkout session is built, how
+subscriptions are swapped, or where billing records are read from.
 
 ## Development
 

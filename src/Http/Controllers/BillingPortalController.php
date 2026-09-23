@@ -6,24 +6,24 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
 use Payable\Billables\BillableResolver;
-use Payable\Portal\PortalViewModel;
+use Payable\Contracts\Services\PortalService;
 
 class BillingPortalController extends Controller
 {
+    public function __construct(
+        protected BillableResolver $billables,
+        protected PortalService $portal,
+    ) {}
+
     /**
      * Render the billing portal for the resolved billable.
      */
-    public function show(
-        Request $request,
-        BillableResolver $billables,
-        PortalViewModel $portal,
-        ?string $type = null,
-        int|string|null $id = null,
-    ): View {
-        $billable = $billables->resolve($request, $type, $id);
+    public function show(Request $request, ?string $type = null, int|string|null $id = null): View
+    {
+        $billable = $this->billables->resolve($request, $type, $id);
 
         return view('payable::portal', [
-            'portal' => $portal->for($billable, $request),
+            'portal' => $this->portal->stateFor($billable, $request),
         ]);
     }
 }

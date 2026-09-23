@@ -6,16 +6,28 @@ use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Paddle\Events\SubscriptionCreated;
 use Laravel\Paddle\Events\TransactionCompleted;
-use Payable\Actions\GenerateCheckoutSession;
 use Payable\Billables\BillableRegistry;
 use Payable\Console\InstallCommand;
-use Payable\Contracts\Actions\GeneratesCheckoutSessions;
+use Payable\Contracts\Repositories\CustomerRepository;
+use Payable\Contracts\Repositories\SubscriptionRepository;
+use Payable\Contracts\Repositories\TransactionRepository;
+use Payable\Contracts\Services\CheckoutService;
+use Payable\Contracts\Services\PaymentMethodService;
+use Payable\Contracts\Services\PortalService;
+use Payable\Contracts\Services\SubscriptionService;
 use Payable\Http\Middleware\VerifyBillableIsSubscribed;
 use Payable\Listeners\SubscriptionCreatedListener;
 use Payable\Listeners\TransactionCompletedListener;
 use Payable\Paddle\CachingPaddleGateway;
 use Payable\Paddle\CashierPaddleGateway;
 use Payable\Paddle\PaddleGateway;
+use Payable\Repositories\EloquentCustomerRepository;
+use Payable\Repositories\EloquentSubscriptionRepository;
+use Payable\Repositories\EloquentTransactionRepository;
+use Payable\Services\CheckoutService as CheckoutServiceImplementation;
+use Payable\Services\PaymentMethodService as PaymentMethodServiceImplementation;
+use Payable\Services\PortalService as PortalServiceImplementation;
+use Payable\Services\SubscriptionService as SubscriptionServiceImplementation;
 
 class PayableServiceProvider extends ServiceProvider
 {
@@ -30,9 +42,11 @@ class PayableServiceProvider extends ServiceProvider
 
         $this->app->alias(BillableRegistry::class, 'payable');
 
-        $this->app->bind(GeneratesCheckoutSessions::class, GenerateCheckoutSession::class);
-
         $this->registerPaddleGateway();
+
+        $this->registerRepositories();
+
+        $this->registerServices();
     }
 
     /**
@@ -51,6 +65,35 @@ class PayableServiceProvider extends ServiceProvider
         $this->registerEvents();
 
         $this->registerPublishing();
+    }
+
+    /**
+     * Bind the repositories Payable reads its billing records through.
+     */
+    protected function registerRepositories(): void
+    {
+        $this->app->singleton(CustomerRepository::class, EloquentCustomerRepository::class);
+
+        $this->app->singleton(SubscriptionRepository::class, EloquentSubscriptionRepository::class);
+
+        $this->app->singleton(TransactionRepository::class, EloquentTransactionRepository::class);
+    }
+
+    /**
+     * Bind the services that carry out Payable's billing operations.
+     *
+     * Each is bound to its contract, so an application may swap in its own
+     * implementation without touching the controllers.
+     */
+    protected function registerServices(): void
+    {
+        $this->app->singleton(CheckoutService::class, CheckoutServiceImplementation::class);
+
+        $this->app->singleton(SubscriptionService::class, SubscriptionServiceImplementation::class);
+
+        $this->app->singleton(PaymentMethodService::class, PaymentMethodServiceImplementation::class);
+
+        $this->app->singleton(PortalService::class, PortalServiceImplementation::class);
     }
 
     /**

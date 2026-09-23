@@ -1,0 +1,50 @@
+<?php
+
+namespace Payable\Contracts\Services;
+
+use Payable\Contracts\Billable;
+use Payable\Exceptions\BillingException;
+use Payable\Plans\PlanOffering;
+
+/**
+ * The subscription operations the billing portal offers a customer.
+ */
+interface SubscriptionService
+{
+    /**
+     * Open a checkout for a billable's first subscription.
+     *
+     * @return array<string, mixed> The Paddle.js checkout configuration.
+     *
+     * @throws BillingException
+     */
+    public function subscribe(Billable $billable, PlanOffering $offering, int $seats = 1): array;
+
+    /**
+     * Move an existing subscription onto a different plan, interval or seat
+     * count, billing the difference according to the configured proration.
+     *
+     * @throws BillingException
+     */
+    public function changePlan(Billable $billable, PlanOffering $offering, ?int $seats = null): void;
+
+    /**
+     * Schedule the billable's subscription to end when its billing period does.
+     *
+     * @throws BillingException
+     */
+    public function cancel(Billable $billable): void;
+
+    /**
+     * Call off a cancelation that has not yet taken effect.
+     *
+     * @throws BillingException
+     */
+    public function resume(Billable $billable): void;
+
+    /**
+     * Settle a billable onto a newly confirmed subscription, cancelling any
+     * other subscription still billing it.
+     */
+    public function settleOnNewSubscription(Billable $billable, \Laravel\Paddle\Subscription $subscription): void;
+}

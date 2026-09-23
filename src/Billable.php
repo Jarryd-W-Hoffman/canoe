@@ -3,6 +3,7 @@
 namespace Payable;
 
 use Laravel\Paddle\Billable as CashierBillable;
+use Laravel\Paddle\Customer;
 use Laravel\Paddle\SubscriptionItem;
 use Payable\Plans\PlanInventory;
 use Payable\Plans\PlanOffering;
@@ -95,19 +96,11 @@ trait Billable
     }
 
     /**
-     * Determine if the billable has a Paddle customer to bill.
+     * The Paddle customer record billing this model, if it has one.
      */
-    public function hasBillingProfile(): bool
+    public function paddleCustomer(): ?Customer
     {
-        return $this->customer !== null;
-    }
-
-    /**
-     * Wait on the given checkout until Paddle confirms what came of it.
-     */
-    public function recordPendingCheckout(?string $checkoutId): void
-    {
-        $this->customer?->forceFill(['pending_checkout_id' => $checkoutId])->save();
+        return $this->customer;
     }
 
     /**

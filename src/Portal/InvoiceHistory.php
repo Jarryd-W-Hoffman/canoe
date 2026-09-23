@@ -7,6 +7,7 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Laravel\Paddle\Transaction;
 use Payable\Contracts\Billable;
+use Payable\Contracts\Repositories\TransactionRepository;
 
 /**
  * The billable's invoices, newest first.
@@ -18,6 +19,7 @@ use Payable\Contracts\Billable;
 class InvoiceHistory
 {
     public function __construct(
+        protected TransactionRepository $transactions,
         protected int $perPage = 5,
     ) {}
 
@@ -25,16 +27,16 @@ class InvoiceHistory
     {
         $page = Paginator::resolveCurrentPage();
 
-        $query = $this->query($billable);
-
-        $total = $query->count() + ($upcoming ? 1 : 0);
+        $total = $this->transactions->countInvoices($billable) + ($upcoming ? 1 : 0);
 
         $pinned = $upcoming && $page === 1;
 
-        $invoices = $query
-            ->offset(max(0, $this->offset($page, $upcoming !== null)))
-            ->limit($pinned ? $this->perPage - 1 : $this->perPage)
-            ->get()
+        $invoices = $this->transactions
+            ->invoices(
+                $billable,
+                $this->offset($page, $upcoming !== null),
+                $pinned ? $this->perPage - 1 : $this->perPage,
+            )
             ->map(fn (Transaction $transaction) => $this->toRow($transaction, $billable, $type))
             ->all();
 
@@ -46,19 +48,6 @@ class InvoiceHistory
             'path' => Paginator::resolveCurrentPath(),
             'pageName' => 'page',
         ]);
-    }
-
-    /**
-     * Only completed transactions that Paddle has issued an invoice for can
-     * be shown or downloaded.
-     */
-    protected function query(Billable $billable)
-    {
-        return $billable->transactions()
-            ->where('status', Transaction::STATUS_COMPLETED)
-            ->whereNotNull('invoice_number')
-            ->where('invoice_number', '<>', '')
-            ->orderByDesc('billed_at');
     }
 
     /**

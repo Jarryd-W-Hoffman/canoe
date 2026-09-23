@@ -61,17 +61,12 @@ interface Billable
     public function pendingCheckoutId(): ?string;
 
     /**
+     * The Paddle customer record billing this model, if it has one.
+     */
+    public function paddleCustomer(): ?\Laravel\Paddle\Customer;
+
+    /**
      * The Paddle customer ID for the billable.
      */
     public function paddleId(): ?string;
-
-    /**
-     * Determine if the billable has a Paddle customer to bill.
-     */
-    public function hasBillingProfile(): bool;
-
-    /**
-     * Wait on the given checkout until Paddle confirms what came of it.
-     */
-    public function recordPendingCheckout(?string $checkoutId): void;
 }
