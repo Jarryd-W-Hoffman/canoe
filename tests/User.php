@@ -3,12 +3,12 @@
 namespace Payable\Tests;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Payable\Billable;
-use Payable\Contracts\Billable as BillableContract;
+use Payable\Contracts\Billable;
+use Payable\HasBilling;
 
-class User extends Authenticatable implements BillableContract
+class User extends Authenticatable implements Billable
 {
-    use Billable;
+    use HasBilling;
 
     protected $guarded = [];
 

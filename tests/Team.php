@@ -3,12 +3,12 @@
 namespace Payable\Tests;
 
 use Illuminate\Database\Eloquent\Model;
-use Payable\Billable;
-use Payable\Contracts\Billable as BillableContract;
+use Payable\Contracts\Billable;
+use Payable\HasBilling;
 
-class Team extends Model implements BillableContract
+class Team extends Model implements Billable
 {
-    use Billable;
+    use HasBilling;
 
     protected $guarded = [];
 

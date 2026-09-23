@@ -4,8 +4,8 @@ namespace Payable\Billables;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
-use Payable\Billable as PayableBillable;
 use Payable\Contracts\Billable;
+use Payable\HasBilling;
 use Payable\Plans\PlanInventory;
 use RuntimeException;
 
@@ -61,9 +61,9 @@ class BillableRegistry
             $type,
             Billable::class,
             $this->usesBillableTrait($model)
-                ? 'It already uses the ['.PayableBillable::class.'] trait, so it only needs to declare the interface: '
+                ? 'It already uses the ['.HasBilling::class.'] trait, so it only needs to declare the interface: '
                     .'class '.class_basename($model).' extends ... implements \\'.Billable::class.'.'
-                : 'Add the ['.PayableBillable::class.'] trait to it and declare the interface.',
+                : 'Add the ['.HasBilling::class.'] trait to it and declare the interface.',
         ));
     }
 
@@ -73,7 +73,7 @@ class BillableRegistry
     protected function usesBillableTrait(string $model): bool
     {
         return class_exists($model)
-            && in_array(PayableBillable::class, class_uses_recursive($model), true);
+            && in_array(HasBilling::class, class_uses_recursive($model), true);
     }
 
     /**

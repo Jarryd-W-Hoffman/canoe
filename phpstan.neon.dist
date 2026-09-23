@@ -22,4 +22,4 @@ parameters:
 
         # The trait is applied by the applications that install Payable.
         - identifier: trait.unused
-          path: src/Billable.php
+          path: src/HasBilling.php

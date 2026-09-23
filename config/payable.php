@@ -110,7 +110,7 @@ return [
     | Each billable may be configured with:
     |
     |   model            - The Eloquent model that will be billed. It must
-    |                      use the Payable\Billable trait and implement the
+    |                      use the Payable\HasBilling trait and implement the
     |                      Payable\Contracts\Billable interface.
     |   resolver         - Resolves the billable from the incoming request.
     |   authorize        - Determines if the authenticated user may access

@@ -179,16 +179,16 @@ Plan keys:
 
 ### Add the Billable trait
 
-A billable model uses the `Payable\Billable` trait and declares that it
+A billable model uses the `Payable\HasBilling` trait and declares that it
 implements the `Payable\Contracts\Billable` contract:
 
 ```php
-use Payable\Billable;
-use Payable\Contracts\Billable as BillableContract;
+use Payable\Contracts\Billable;
+use Payable\HasBilling;
 
-class User extends Authenticatable implements BillableContract
+class User extends Authenticatable implements Billable
 {
-    use Billable;
+    use HasBilling;
 }
 ```
 
@@ -200,15 +200,11 @@ billable can do. A Paddle customer is created automatically when the model is.
 model already declares:
 
 ```php
-class User extends Authenticatable implements BillableContract, MustVerifyEmail
+class User extends Authenticatable implements Billable, MustVerifyEmail
 {
-    use HasFactory, Notifiable, Billable;
+    use HasFactory, Notifiable, HasBilling;
 }
 ```
-
-The `as BillableContract` alias is only needed because the trait and the
-interface share a short name, the same way Laravel's `MustVerifyEmail` trait
-and interface do.
 
 ### Access the billing portal
 

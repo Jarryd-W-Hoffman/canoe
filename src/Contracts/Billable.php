@@ -8,7 +8,7 @@ use Payable\Plans\PlanOffering;
 /**
  * A model Payable can bill.
  *
- * An implementation is an Eloquent model using the Payable\Billable
+ * An implementation is an Eloquent model using the Payable\HasBilling
  * trait, which brings both Cashier's billing behaviour and the plan
  * awareness declared here. The annotations below describe what the trait
  * inherits from Cashier, so that code holding a billable can rely on all

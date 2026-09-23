@@ -11,10 +11,11 @@ use Payable\Plans\PlanOffering;
 /**
  * Gives a model everything Payable needs to bill it.
  *
- * A model using this trait satisfies the Payable\Contracts\Billable
- * contract and should declare that it implements it.
+ * This trait supplies every method the Payable\Contracts\Billable
+ * contract requires, but PHP cannot infer that, so a model using it must
+ * also declare `implements \Payable\Contracts\Billable`.
  */
-trait Billable
+trait HasBilling
 {
     use CashierBillable;
 
