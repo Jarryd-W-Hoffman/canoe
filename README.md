@@ -293,6 +293,32 @@ A `PlanOffering` is a plan paired with one billing interval — the unit a
 customer actually subscribes to. It exposes `name()`, `interval`, `priceId`,
 `features()`, `incentive()` and `options()`.
 
+### Why the portal ships compiled
+
+Payable distributes `public/vendor/payable/payable.js` and `payable.css`
+already built. Installing the package and running `payable:install` is enough
+to serve the portal — the host needs no Node, no Vite, no React and no Inertia
+client setup of its own, and Payable works the same in an application whose
+frontend is Blade, Livewire, Vue or nothing at all.
+
+The alternative — publishing the raw components for the host's build to
+compile — would make the package depend on the host having React, the Inertia
+client, Tailwind and a page resolver already wired up. That is the right model
+for a scaffolding package like Breeze, which copies itself into your
+application and stops being a dependency. It is the wrong one here, where the
+point is that the portal arrives working.
+
+If you would rather build it yourself, the source is published separately and
+nothing stops you:
+
+```bash
+php artisan vendor:publish --tag="payable-source"
+```
+
+That drops the components into `resources/js/vendor/payable`, and you take on
+resolving and compiling them. Note this is a fork: later package updates will
+not reach the published copies.
+
 ### Customizing the portal
 
 The root template can be published and edited — it is where Paddle.js is

@@ -182,6 +182,15 @@ class PayableServiceProvider extends ServiceProvider
             __DIR__.'/../public/vendor/payable' => public_path('vendor/payable'),
         ], 'payable-assets');
 
+        // The compiled bundle above is all a host needs. The source is
+        // published separately for applications that would rather build the
+        // portal themselves, which requires a frontend stack Payable does
+        // not otherwise assume.
+        $this->publishes([
+            __DIR__.'/../resources/js' => resource_path('js/vendor/payable'),
+            __DIR__.'/../resources/css' => resource_path('css/vendor/payable'),
+        ], 'payable-source');
+
         $this->publishes([
             __DIR__.'/../stubs' => base_path('stubs/payable'),
         ], 'payable-stubs');
