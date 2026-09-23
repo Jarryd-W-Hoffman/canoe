@@ -4,6 +4,7 @@ namespace Payable;
 
 use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Support\ServiceProvider;
+use Inertia\ServiceProvider as InertiaServiceProvider;
 use Laravel\Paddle\Events\SubscriptionCreated;
 use Laravel\Paddle\Events\TransactionCompleted;
 use Payable\Billables\BillableRegistry;
@@ -44,6 +45,8 @@ class PayableServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/payable.php', 'payable');
 
+        $this->registerInertia();
+
         $this->app->singleton(BillableRegistry::class);
 
         $this->app->alias(BillableRegistry::class, 'payable');
@@ -71,6 +74,20 @@ class PayableServiceProvider extends ServiceProvider
         $this->registerEvents();
 
         $this->registerPublishing();
+    }
+
+    /**
+     * Make sure Inertia is registered.
+     *
+     * The portal is an Inertia page, so Payable cannot rely on the host
+     * application having discovered Inertia's provider — it may have
+     * package discovery turned off, or not use Inertia at all.
+     */
+    protected function registerInertia(): void
+    {
+        if (! $this->app->providerIsLoaded(InertiaServiceProvider::class)) {
+            $this->app->register(InertiaServiceProvider::class);
+        }
     }
 
     /**

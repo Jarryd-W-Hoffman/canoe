@@ -8,7 +8,7 @@ Payable gives your application a ready-made billing portal (Inertia + React +
 Tailwind) with plan cards, billing cycles, per-seat billing, trials, invoices,
 and payment method updates — for `User` **or** `Team` billables.
 
-The portal is a self-contained Inertia application: it ships its own root
+The portal is a self-contained Inertia 3 application: it ships its own root
 template, its own compiled bundle and its own Inertia middleware, applied only
 to Payable's own routes. Your application does not need to use Inertia, and if
 it already does, Payable leaves its root view, shared props and middleware
@@ -37,6 +37,10 @@ alone.
 - PHP ^8.3
 - Laravel ^12 | ^13
 - Laravel Cashier Paddle (`laravel/cashier-paddle`) with a Paddle Billing account
+
+Payable pulls in `inertiajs/inertia-laravel` and registers Inertia itself, so
+the package works whether or not the host application uses Inertia and whether
+or not it has package discovery enabled.
 
 ## Installation
 
