@@ -6,6 +6,7 @@ use Payable\Http\Controllers\PaymentMethodController;
 use Payable\Http\Controllers\PendingCheckoutController;
 use Payable\Http\Controllers\PortalController;
 use Payable\Http\Controllers\SubscriptionController;
+use Payable\Http\Middleware\HandlePayableInertiaRequests;
 use Payable\Payable;
 
 Route::middleware(Payable::middleware())->group(function () {
@@ -40,7 +41,11 @@ Route::middleware(Payable::middleware())->group(function () {
         Route::get('/{type}/{id}/invoices/{transaction}/download', [InvoiceController::class, 'download'])
             ->name('invoices.download');
 
-        Route::get('/{type?}/{id?}', [PortalController::class, 'show'])
+        // Only the portal page itself is an Inertia response; the endpoints
+        // above answer with JSON, because the frontend needs their payloads
+        // rather than a new page.
+        Route::middleware(HandlePayableInertiaRequests::class)
+            ->get('/{type?}/{id?}', [PortalController::class, 'show'])
             ->name('portal');
 
     });

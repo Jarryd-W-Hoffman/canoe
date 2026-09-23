@@ -8,15 +8,15 @@ beforeEach(function () {
 });
 
 it('renders the billing portal for the current billable', function () {
-    $this->actingAs($this->user)
-        ->get('/billing')
-        ->assertOk()
-        ->assertSee('payablePortal', false)
-        ->assertSee('Starter')
-        ->assertSee('Pro')
-        ->assertSee('Subscribe')
-        ->assertSee('$19.00', false)
-        ->assertSee('$29.00', false);
+    $response = $this->actingAs($this->user)->get('/billing')->assertOk();
+
+    expect(portalComponent($response))->toBe('Portal');
+
+    $payload = portalPayload($response);
+
+    expect(collect($payload['plans']['monthly'])->pluck('name')->all())->toBe(['Starter', 'Pro'])
+        ->and(collect($payload['plans']['monthly'])->pluck('price')->all())->toBe(['$19.00', '$29.00'])
+        ->and($payload['subscribed'])->toBeFalse();
 });
 
 it('redirects unauthenticated guests to the login page', function () {
@@ -35,12 +35,15 @@ it('forbids users from accessing another billable portal', function () {
 it('exposes the subscribed state and trial information in the portal', function () {
     $this->createSubscription($this->user);
 
-    $this->actingAs($this->user)
+    $response = $this->actingAs($this->user)
         ->get('/billing')
-        ->assertOk()
-        ->assertSee('Current plan')
-        ->assertSee('Change plan')
-        ->assertSee('"subscribed":true', false);
+        ->assertOk();
+
+    $payload = portalPayload($response);
+
+    expect($payload['subscribed'])->toBeTrue()
+        ->and($payload['currentPlan']['name'])->toBe('Starter')
+        ->and($payload['currentInterval'])->toBe('monthly');
 });
 
 it('offers a way to cancel while the subscription is on a trial', function () {
@@ -49,10 +52,9 @@ it('offers a way to cancel while the subscription is on a trial', function () {
         'trial_ends_at' => now()->addDays(5),
     ]);
 
-    $this->actingAs($this->user)
-        ->get('/billing')
-        ->assertOk()
-        ->assertSee('Cancel subscription');
+    $response = $this->actingAs($this->user)->get('/billing')->assertOk();
+
+    expect(portalPayload($response)['state'])->toBe('trialing');
 });
 
 it('renders the portal when the Paddle subscription reference is invalid', function () {
@@ -70,10 +72,9 @@ it('renders the portal when the Paddle subscription reference is invalid', funct
         ], 422),
     ], $this->paddleFakeTable()));
 
-    $this->actingAs($this->user)
-        ->get('/billing')
-        ->assertOk()
-        ->assertSee('payablePortal', false);
+    $response = $this->actingAs($this->user)->get('/billing')->assertOk();
+
+    expect(portalComponent($response))->toBe('Portal');
 });
 
 it('assigns a Paddle customer when a billable is created', function () {
@@ -84,8 +85,7 @@ it('assigns a Paddle customer when a billable is created', function () {
 it('does not claim a trial or pending state for a fresh billable', function () {
     $response = $this->actingAs($this->user)
         ->get('/billing')
-        ->assertOk()
-        ->assertSee('You are not subscribed yet.');
+        ->assertOk();
 
     $payload = portalPayload($response);
 
@@ -108,7 +108,6 @@ it('advertises a free trial on plan cards that have a Paddle trial period', func
     expect($starter['trial'])->toBe('7-day free trial')
         ->and($pro['trial'])->toBeNull();
 
-    $response->assertSee('7-day free trial');
 });
 
 it('shows the trial banner for a subscription that is trialing', function () {
@@ -127,7 +126,6 @@ it('shows the trial banner for a subscription that is trialing', function () {
         ->and($payload['trial']['onTrial'])->toBeTrue()
         ->and($payload['trial']['endsAt'])->not->toBeNull();
 
-    $response->assertSee('Your free trial ends on');
 });
 
 it('shows the saved card as the payment method on the portal', function () {
@@ -167,7 +165,6 @@ it('shows the saved card as the payment method on the portal', function () {
         'email' => null,
     ]);
 
-    $response->assertSee('Update payment method');
 });
 
 it('shows a paypal payment method on the portal', function () {
@@ -356,11 +353,16 @@ it('keeps the payment method after a plan change shadows the change transaction'
 it('prompts to add a payment method when none is saved', function () {
     $this->createSubscription($this->user);
 
-    $this->actingAs($this->user)
-        ->get('/billing')
-        ->assertOk()
-        ->assertSee('You do not have a payment method on file yet.')
-        ->assertSee('Add payment method');
+    $response = $this->actingAs($this->user)->get('/billing')->assertOk();
+
+    expect(portalPayload($response)['paymentMethod'])->toBe([
+        'hasPaymentMethod' => false,
+        'type' => null,
+        'description' => null,
+        'last4' => null,
+        'expiry' => null,
+        'email' => null,
+    ]);
 });
 
 it('shows the past-due banner, payment method, and recovery labels for a past-due subscription', function () {
@@ -395,21 +397,17 @@ it('shows the past-due banner, payment method, and recovery labels for a past-du
         ->and($payload['subscribed'])->toBeFalse()
         ->and($payload['paymentMethod']['description'])->toBe('PayPal (jarryd@example.com)');
 
-    $response->assertSee('Your most recent payment failed.')
-        ->assertSee('Update payment method')
-        ->assertSee("state === 'past_due' ? updatePaymentMethod() : select(plan.name)", false);
 });
 
 it('shows the terms and privacy policy links in the footer', function () {
     config(['payable.terms_url' => 'https://example.com/terms', 'payable.privacy_url' => 'https://example.com/privacy']);
 
-    $this->actingAs($this->user)
-        ->get('/billing')
-        ->assertOk()
-        ->assertSee('https://example.com/terms')
-        ->assertSee('Terms of Service')
-        ->assertSee('https://example.com/privacy')
-        ->assertSee('Privacy Policy');
+    $response = $this->actingAs($this->user)->get('/billing')->assertOk();
+
+    $payload = portalPayload($response);
+
+    expect($payload['termsUrl'])->toBe('https://example.com/terms')
+        ->and($payload['privacyUrl'])->toBe('https://example.com/privacy');
 });
 
 it('shows the upcoming invoice as the first row of the invoices table', function () {
@@ -432,12 +430,15 @@ it('shows the upcoming invoice as the first row of the invoices table', function
         ->get('/billing')
         ->assertOk();
 
-    $response->assertSee('Upcoming')
-        ->assertSee('Billing period 2026-10-08 — 2026-11-08')
-        ->assertSee('$9.99', false)
-        ->assertSee('Scheduled')
-        ->assertDontSee('You do not have any invoices yet.')
-        ->assertDontSee('Amount due');
+    $payload = portalPayload($response);
+
+    $first = $payload['invoices']['data'][0];
+
+    expect($first['upcoming'])->toBeTrue()
+        ->and($first['due'])->toBe('$9.99')
+        ->and($first['startsAt'])->toBe('2026-10-08T10:43:17.083Z')
+        ->and($first['endsAt'])->toBe('2026-11-08T10:43:17.083Z')
+        ->and($payload['upcomingInvoice']['due'])->toBe('$9.99');
 });
 
 it('keeps the upcoming invoice on the first page only', function () {
@@ -470,25 +471,17 @@ it('keeps the upcoming invoice on the first page only', function () {
         ],
     ];
 
-    $this->actingAs($this->user)->get('/billing')
-        ->assertOk()
-        ->assertSee('Upcoming')
-        ->assertSee('INV-1')
-        ->assertSee('INV-2')
-        ->assertSee('INV-3')
-        ->assertSee('INV-4')
-        ->assertDontSee('INV-5')
-        ->assertSeeText('Showing 1 to 5 of 8 results');
+    $first = portalPayload($this->actingAs($this->user)->get('/billing')->assertOk())['invoices'];
 
-    $this->actingAs($this->user)->get('/billing?page=2')
-        ->assertOk()
-        ->assertSee('INV-5')
-        ->assertSee('INV-6')
-        ->assertSee('INV-7')
-        ->assertDontSee('INV-4')
-        ->assertDontSee('Upcoming')
-        ->assertDontSee('Scheduled')
-        ->assertSeeText('Showing 6 to 8 of 8 results');
+    expect($first['data'][0]['upcoming'])->toBeTrue()
+        ->and(invoiceNumbers($first))->toBe(['INV-1', 'INV-2', 'INV-3', 'INV-4'])
+        ->and([$first['from'], $first['to'], $first['total']])->toBe([1, 5, 8]);
+
+    $second = portalPayload($this->actingAs($this->user)->get('/billing?page=2')->assertOk())['invoices'];
+
+    expect(collect($second['data'])->pluck('upcoming')->filter()->all())->toBe([])
+        ->and(invoiceNumbers($second))->toBe(['INV-5', 'INV-6', 'INV-7'])
+        ->and([$second['from'], $second['to'], $second['total']])->toBe([6, 8, 8]);
 });
 
 it('shifts the invoice offset when the upcoming invoice takes the first slot', function () {
@@ -521,15 +514,9 @@ it('shifts the invoice offset when the upcoming invoice takes the first slot', f
         ],
     ];
 
-    $this->actingAs($this->user)->get('/billing?page=2')
-        ->assertOk()
-        ->assertSee('INV-5')
-        ->assertSee('INV-6')
-        ->assertSee('INV-7')
-        ->assertSee('INV-8')
-        ->assertSee('INV-9')
-        ->assertDontSee('INV-4')
-        ->assertDontSee('INV-10')
-        ->assertSeeText('Showing 6 to 10 of 13 results')
-        ->assertDontSee('Upcoming');
+    $invoices = portalPayload($this->actingAs($this->user)->get('/billing?page=2')->assertOk())['invoices'];
+
+    expect(invoiceNumbers($invoices))->toBe(['INV-5', 'INV-6', 'INV-7', 'INV-8', 'INV-9'])
+        ->and([$invoices['from'], $invoices['to'], $invoices['total']])->toBe([6, 10, 13])
+        ->and(collect($invoices['data'])->pluck('upcoming')->filter()->all())->toBe([]);
 });

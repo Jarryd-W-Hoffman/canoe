@@ -1,0 +1,122 @@
+import Button from "./Button";
+import { CheckIcon, CrossIcon } from "./Icons";
+import { intervalNoun, plural } from "../lib/format";
+
+function Feature({ label, available }) {
+  const Icon = available ? CheckIcon : CrossIcon;
+
+  return (
+    <div
+      className={`flex items-start gap-2 text-sm ${
+        available ? "text-gray-700" : "text-gray-400"
+      }`}
+    >
+      <Icon
+        className={`mt-0.5 h-4 w-4 shrink-0 ${
+          available ? "text-[color:var(--payable-brand)]" : "text-gray-300"
+        }`}
+      />
+      <span className={available ? "" : "line-through"}>{label}</span>
+    </div>
+  );
+}
+
+export default function PlanCard({
+  plan,
+  isCurrent,
+  subscribed,
+  pastDue,
+  seat,
+  busy,
+  onSelect,
+}) {
+  const label = () => {
+    if (isCurrent && !pastDue) return "Current plan";
+    if (pastDue) return "Update payment method";
+    return subscribed ? "Change plan" : "Subscribe";
+  };
+
+  const locked = isCurrent && !pastDue;
+
+  const perUnit = seat.enabled
+    ? ` / ${plural(seat.count, seat.label)} / ${intervalNoun(plan.interval)}`
+    : ` / ${intervalNoun(plan.interval)}`;
+
+  return (
+    <div
+      className={[
+        "relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white p-6",
+        "shadow-sm transition-all duration-200 hover:shadow-md",
+        isCurrent
+          ? "border-[color:var(--payable-brand)] ring-2 ring-[color:var(--payable-brand)]"
+          : "border-gray-200 hover:-translate-y-0.5",
+      ].join(" ")}
+    >
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h3 className="text-lg font-semibold text-gray-900">{plan.name}</h3>
+          {plan.shortDescription && (
+            <p className="mt-1 text-sm text-gray-500">
+              {plan.shortDescription}
+            </p>
+          )}
+        </div>
+
+        {isCurrent && (
+          <span className="inline-flex shrink-0 items-center rounded-full bg-[color:var(--payable-brand)]/10 px-3 py-1 text-xs font-medium text-[color:var(--payable-brand)]">
+            Current
+          </span>
+        )}
+      </div>
+
+      <div className="mt-6 flex items-baseline gap-1">
+        {plan.price ? (
+          <div>
+            <span className="text-3xl font-bold tracking-tight text-gray-900">
+              {plan.price}
+            </span>
+            <span className="text-sm text-gray-500">{perUnit}</span>
+          </div>
+        ) : (
+          <span className="text-sm text-gray-400">Price unavailable</span>
+        )}
+      </div>
+
+      {(plan.trial || plan.incentive) && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {plan.trial && (
+            <span className="inline-flex w-fit items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+              {plan.trial}
+            </span>
+          )}
+          {plan.incentive && (
+            <span className="inline-flex w-fit items-center rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+              {plan.incentive}
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className="mt-6 flex-1 space-y-3">
+        {plan.features.map((feature) => (
+          <Feature key={feature} label={feature} available />
+        ))}
+        {plan.unavailableFeatures.map((feature) => (
+          <Feature key={feature} label={feature} available={false} />
+        ))}
+      </div>
+
+      <div className="mt-6">
+        <Button
+          variant={locked ? "muted" : "primary"}
+          disabled={locked}
+          busy={busy}
+          onClick={() => onSelect(plan)}
+          className="w-full"
+        >
+          {label()}
+        </Button>
+      </div>
+    </div>
+  );
+}

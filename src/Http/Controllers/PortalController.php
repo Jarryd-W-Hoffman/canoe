@@ -5,7 +5,7 @@ namespace Payable\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Illuminate\View\View;
+use Inertia\Response;
 use Payable\Contracts\Services\BillableResolver;
 use Payable\Contracts\Services\PortalService;
 
@@ -19,13 +19,11 @@ class PortalController extends Controller
     /**
      * Render the billing portal for the resolved billable.
      */
-    public function show(Request $request, ?string $type = null, int|string|null $id = null): View
+    public function show(Request $request, ?string $type = null, int|string|null $id = null): Response
     {
         $billable = $this->billables->resolve($request, $type, $id);
 
-        return view('payable::portal', [
-            'portal' => $this->portal->stateFor($billable, $request),
-        ]);
+        return inertia('Portal', $this->portal->stateFor($billable, $request));
     }
 
     /**

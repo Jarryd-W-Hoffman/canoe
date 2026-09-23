@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+
+    <title inertia>{{ config('app.name', 'Billing') }} &mdash; Billing</title>
+
+    <style>
+        :root { --payable-brand: {{ \Payable\Payable::brandColor() }}; }
+    </style>
+
+    <link rel="stylesheet" href="{{ asset('vendor/payable/payable.css') }}">
+
+    @inertiaHead
+</head>
+<body class="min-h-screen bg-gray-50 font-sans text-gray-900 antialiased">
+    @inertia
+
+    {{--
+        Paddle.js is initialized here rather than through Cashier's @paddleJS
+        directive, because the portal needs an event callback: Paddle reports
+        a completed checkout through it, and the page has to hear about that
+        to start waiting on the subscription webhook.
+    --}}
+    <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+    <script>
+        Paddle.Initialize({
+            token: @json(\Payable\Payable::paddleConfiguration()['token']),
+            environment: @json(\Payable\Payable::paddleConfiguration()['environment']),
+            eventCallback: function (event, data) {
+                window.dispatchEvent(
+                    new CustomEvent('paddle-event', { detail: { event, data } })
+                );
+            },
+        });
+    </script>
+
+    <script type="module" src="{{ asset('vendor/payable/payable.js') }}"></script>
+</body>
+</html>

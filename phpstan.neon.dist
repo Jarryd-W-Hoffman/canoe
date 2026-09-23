@@ -14,12 +14,6 @@ parameters:
         - vendor/laravel/cashier-paddle/database/migrations
 
     ignoreErrors:
-        # The portal's views ship with the package, so Larastan cannot
-        # resolve the "payable::" namespace to a file on disk.
-        - identifier: argument.type
-          path: src/Http/Controllers/PortalController.php
-          message: '#\$view of function view expects view-string#'
-
         # The trait is applied by the applications that install Payable.
         - identifier: trait.unused
           path: src/HasBilling.php

@@ -165,6 +165,19 @@ class Payable
     }
 
     /**
+     * The version of the portal's compiled assets.
+     *
+     * Inertia uses this to force a full page load when a deploy has
+     * replaced the bundle the open page was built against.
+     */
+    public static function assetVersion(): ?string
+    {
+        $manifest = public_path('vendor/payable/manifest.json');
+
+        return is_file($manifest) ? (string) filemtime($manifest) : null;
+    }
+
+    /**
      * The parameters Paddle.js is initialized with.
      *
      * @return array<string, mixed>

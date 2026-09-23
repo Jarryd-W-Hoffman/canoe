@@ -1,0 +1,467 @@
+import { router, usePage } from "@inertiajs/react";
+import { useCallback, useMemo, useState } from "react";
+
+import Banner from "../Components/Banner";
+import Button from "../Components/Button";
+import ConfirmDialog from "../Components/ConfirmDialog";
+import IntervalToggle from "../Components/IntervalToggle";
+import InvoiceTable from "../Components/InvoiceTable";
+import PlanCard from "../Components/PlanCard";
+import SeatManager from "../Components/SeatManager";
+import Toast from "../Components/Toast";
+import { request } from "../lib/api";
+import { formatDate } from "../lib/format";
+import { usePaddleCheckout } from "../lib/usePaddleCheckout";
+
+export default function Portal(props) {
+  const {
+    state,
+    subscribed,
+    currentPlan,
+    currentInterval,
+    defaultInterval,
+    plans,
+    trial,
+    customer,
+    seat,
+    invoices,
+    paymentMethod,
+    nextPayment,
+    lastPayment,
+    pendingCheckoutId,
+    portalPath,
+    dashboardUrl,
+    termsUrl,
+    privacyUrl,
+  } = props;
+
+  const { brand, appName, flash } = usePage().props;
+
+  const [interval, setInterval] = useState(defaultInterval);
+  const [error, setError] = useState(flash?.error ?? null);
+  const [busy, setBusy] = useState(null);
+  const [confirming, setConfirming] = useState(null);
+
+  const onError = useCallback(
+    (thrown) => setError(thrown?.message ?? "Something went wrong."),
+    []
+  );
+
+  const { pending, open } = usePaddleCheckout({
+    portalPath,
+    initiallyPending: Boolean(pendingCheckoutId),
+    onError,
+  });
+
+  const availableIntervals = useMemo(
+    () => Object.keys(plans).filter((key) => plans[key].length > 0),
+    [plans]
+  );
+
+  const visiblePlans = plans[interval] ?? [];
+
+  const pastDue = state === "past_due";
+
+  const isCurrent = (plan) =>
+    Boolean(currentPlan) &&
+    currentPlan.name === plan.name &&
+    currentInterval === plan.interval;
+
+  /** Run a mutation, surfacing any failure as a toast. */
+  const perform = async (key, callback) => {
+    setError(null);
+    setBusy(key);
+
+    try {
+      await callback();
+    } catch (thrown) {
+      onError(thrown);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const subscribe = (plan) =>
+    perform(`plan:${plan.name}`, async () => {
+      const { checkout } = await request(`/${portalPath}/subscription`, {
+        method: "POST",
+        body: {
+          plan: plan.name,
+          interval,
+          seats: seat.enabled ? seat.count : 1,
+        },
+      });
+
+      if (checkout) {
+        await open(checkout);
+      }
+    });
+
+  const changePlan = (plan, seats = null) =>
+    perform(`plan:${plan.name}`, async () => {
+      await request(`/${portalPath}/subscription`, {
+        method: "PUT",
+        body: { plan: plan.name, interval, seats },
+      });
+
+      router.reload();
+    });
+
+  const updateSeats = (seats) =>
+    perform("seats", async () => {
+      await request(`/${portalPath}/subscription`, {
+        method: "PUT",
+        body: {
+          plan: currentPlan.name,
+          interval: currentInterval ?? interval,
+          seats,
+        },
+      });
+
+      router.reload();
+    });
+
+  const cancelSubscription = () =>
+    perform("cancel", async () => {
+      await request(`/${portalPath}/subscription/cancel`, { method: "PUT" });
+
+      setConfirming(null);
+      router.reload();
+    });
+
+  const resumeSubscription = () =>
+    perform("resume", async () => {
+      await request(`/${portalPath}/subscription/resume`, { method: "PUT" });
+
+      router.reload();
+    });
+
+  const updatePaymentMethod = () =>
+    perform("payment-method", async () => {
+      const { checkout } = await request(
+        `/${portalPath}/subscription/payment-method`,
+        { method: "PUT" }
+      );
+
+      await open(checkout, { isPaymentMethodUpdate: true });
+    });
+
+  const selectPlan = (plan) => {
+    if (pastDue) {
+      return updatePaymentMethod();
+    }
+
+    if (isCurrent(plan)) {
+      return;
+    }
+
+    return subscribed
+      ? setConfirming({ kind: "change", plan })
+      : subscribe(plan);
+  };
+
+  return (
+    <div className="min-h-screen">
+      <Toast message={error} onDismiss={() => setError(null)} />
+
+      {pending && (
+        <div className="border-b border-amber-200 bg-amber-50">
+          <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-4 text-sm text-amber-800 sm:px-6 lg:px-8">
+            <Banner tone="amber" spinning>
+              We are confirming your payment. Your subscription will appear
+              here shortly.
+            </Banner>
+          </div>
+        </div>
+      )}
+
+      <header className="border-b border-gray-200 bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6 lg:px-8">
+          <a
+            href={dashboardUrl}
+            className="flex items-center gap-3 text-base font-semibold text-gray-900"
+          >
+            {brand?.logo && <img src={brand.logo} alt="" className="h-7 w-7" />}
+            <span>{appName}</span>
+          </a>
+
+          <nav className="flex items-center gap-2 text-sm">
+            <a href={dashboardUrl} className="text-gray-500 transition-colors hover:text-gray-900">
+              Dashboard
+            </a>
+            <span className="text-gray-300">/</span>
+            <span className="font-medium text-gray-900">Billing</span>
+          </nav>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6 lg:px-8">
+        <h1 className="text-2xl font-bold tracking-tight text-gray-900">
+          Billing
+        </h1>
+        <p className="mt-2 text-sm text-gray-500">
+          Manage your subscription and payment information.
+        </p>
+
+        <div className="mt-8 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm">
+          <div className="px-6 py-6 sm:px-8">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-500">Current plan</p>
+
+                {currentPlan ? (
+                  <div className="mt-2">
+                    <span className="text-2xl font-bold text-gray-900">
+                      {currentPlan.name}
+                    </span>
+                    <span className="ml-2 text-sm text-gray-500">
+                      ({currentInterval})
+                    </span>
+                  </div>
+                ) : (
+                  <p className="mt-2 text-base text-gray-700">
+                    {state === "pending"
+                      ? "Your subscription is being activated."
+                      : "You are not subscribed yet."}
+                  </p>
+                )}
+
+                <div className="mt-4 space-y-2 text-sm text-gray-600">
+                  {nextPayment && (
+                    <p>
+                      Next payment:{" "}
+                      <span className="font-medium text-gray-900">
+                        {nextPayment.amount}
+                      </span>{" "}
+                      {formatDate(nextPayment.date)}
+                    </p>
+                  )}
+                  {lastPayment && !nextPayment && (
+                    <p>
+                      Last payment:{" "}
+                      <span className="font-medium text-gray-900">
+                        {lastPayment.amount}
+                      </span>{" "}
+                      {formatDate(lastPayment.date)}
+                    </p>
+                  )}
+                  {seat.enabled && currentPlan && (
+                    <p>
+                      <span className="font-medium text-gray-900">
+                        {seat.count}
+                      </span>{" "}
+                      {seat.label}
+                      {seat.count === 1 ? "" : "s"}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-col items-start gap-3 sm:items-end">
+                {currentPlan && (state === "active" || state === "trialing") && (
+                  <Button
+                    variant="outlineDanger"
+                    onClick={() => setConfirming({ kind: "cancel" })}
+                  >
+                    Cancel subscription
+                  </Button>
+                )}
+
+                {currentPlan && state === "onGracePeriod" && (
+                  <Button
+                    variant="secondary"
+                    busy={busy === "resume"}
+                    onClick={resumeSubscription}
+                  >
+                    Resume subscription
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-6 space-y-4 empty:mt-0">
+              {trial.onTrial && (
+                <Banner tone="emerald">
+                  {trial.endsAt ? (
+                    <p>
+                      Your free trial ends on{" "}
+                      <span className="font-semibold">
+                        {formatDate(trial.endsAt)}
+                      </span>
+                      .
+                    </p>
+                  ) : (
+                    <p>You are currently on a free trial.</p>
+                  )}
+                </Banner>
+              )}
+
+              {pastDue && (
+                <Banner tone="red">
+                  <p>
+                    Your most recent payment failed. Update your payment method
+                    to avoid losing access.
+                  </p>
+                </Banner>
+              )}
+
+              {state === "onGracePeriod" && (
+                <Banner tone="amber">
+                  {customer.cancelsAt ? (
+                    <p>
+                      Your subscription has been canceled and will end on{" "}
+                      <span className="font-semibold">
+                        {formatDate(customer.cancelsAt)}
+                      </span>
+                      .
+                    </p>
+                  ) : (
+                    <p>Your subscription has been canceled.</p>
+                  )}
+                </Banner>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <section className="mt-12">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-gray-900">
+                Choose your plan
+              </h2>
+              <p className="mt-1 text-sm text-gray-500">
+                Switch plans at any time; we will prorate the difference.
+              </p>
+            </div>
+
+            <IntervalToggle
+              value={interval}
+              onChange={setInterval}
+              available={availableIntervals}
+            />
+          </div>
+
+          <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {visiblePlans.map((plan) => (
+              <PlanCard
+                key={`${plan.name}-${plan.interval}`}
+                plan={plan}
+                seat={seat}
+                subscribed={subscribed}
+                pastDue={pastDue}
+                isCurrent={isCurrent(plan)}
+                busy={busy === `plan:${plan.name}`}
+                onSelect={selectPlan}
+              />
+            ))}
+          </div>
+        </section>
+
+        {seat.enabled && currentPlan && (
+          <SeatManager
+            seat={seat}
+            busy={busy === "seats"}
+            onUpdate={updateSeats}
+          />
+        )}
+
+        {(currentPlan || pastDue) && (
+          <section className="mt-12">
+            <h2 className="text-lg font-semibold text-gray-900">
+              Payment method
+            </h2>
+            <p className="mt-1 text-sm text-gray-500">
+              The payment method used to bill your subscription.
+            </p>
+
+            <div className="mt-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+              <p className="text-sm text-gray-700">
+                {paymentMethod.hasPaymentMethod
+                  ? `Your current payment method is ${paymentMethod.description}.`
+                  : "You do not have a payment method on file yet. Add one to make sure future payments go through."}
+              </p>
+
+              <div className="mt-4">
+                <Button
+                  busy={busy === "payment-method"}
+                  onClick={updatePaymentMethod}
+                >
+                  {paymentMethod.hasPaymentMethod
+                    ? "Update payment method"
+                    : "Add payment method"}
+                </Button>
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section className="mt-12">
+          <h2 className="text-lg font-semibold text-gray-900">Invoices</h2>
+          <InvoiceTable invoices={invoices} />
+        </section>
+
+        <footer className="mt-12 flex flex-col items-start justify-between gap-2 border-t border-gray-200 py-6 text-sm text-gray-500 sm:flex-row sm:items-center">
+          <span>Manage your subscription from this page at any time.</span>
+
+          {(termsUrl || privacyUrl) && (
+            <div className="flex items-center gap-2">
+              {termsUrl && (
+                <a href={termsUrl} className="transition-colors hover:text-gray-900">
+                  Terms of Service
+                </a>
+              )}
+              {termsUrl && privacyUrl && <span className="text-gray-300">·</span>}
+              {privacyUrl && (
+                <a href={privacyUrl} className="transition-colors hover:text-gray-900">
+                  Privacy Policy
+                </a>
+              )}
+            </div>
+          )}
+        </footer>
+      </main>
+
+      <ConfirmDialog
+        open={confirming?.kind === "cancel"}
+        title={state === "trialing" ? "Cancel your trial?" : "Cancel subscription?"}
+        confirmLabel="Cancel subscription"
+        variant="danger"
+        busy={busy === "cancel"}
+        onConfirm={cancelSubscription}
+        onClose={() => setConfirming(null)}
+      >
+        <p>
+          {state === "trialing"
+            ? "Your free trial will end immediately and you will not be charged when it expires."
+            : "You will keep access until the end of your current billing period, after which your subscription will be canceled."}
+        </p>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={confirming?.kind === "change"}
+        title="Change your plan?"
+        confirmLabel="Change plan"
+        busy={busy?.startsWith("plan:")}
+        onConfirm={() => {
+          const plan = confirming.plan;
+          setConfirming(null);
+          changePlan(plan, seat.enabled ? seat.count : null);
+        }}
+        onClose={() => setConfirming(null)}
+      >
+        <p>
+          You will be charged a prorated amount immediately when you change
+          plans.
+        </p>
+        <p>
+          New plan:{" "}
+          <span className="font-semibold text-gray-900">
+            {confirming?.plan?.name}
+          </span>{" "}
+          <span className="text-gray-400">({interval})</span>
+        </p>
+      </ConfirmDialog>
+    </div>
+  );
+}

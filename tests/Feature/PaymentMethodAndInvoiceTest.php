@@ -82,9 +82,9 @@ it('lists completed transactions as invoices on the portal', function () {
         'billed_at' => now(),
     ]);
 
-    $this->actingAs($user)->get('/billing')
-        ->assertOk()
-        ->assertSee('INV-1');
+    $invoices = portalPayload($this->actingAs($user)->get('/billing')->assertOk())['invoices'];
+
+    expect(invoiceNumbers($invoices))->toBe(['INV-1']);
 });
 
 it('does not list completed transactions without an issued invoice', function () {
@@ -113,10 +113,9 @@ it('does not list completed transactions without an issued invoice', function ()
         'billed_at' => now(),
     ]);
 
-    $this->actingAs($user)->get('/billing')
-        ->assertOk()
-        ->assertSee('INV-2')
-        ->assertDontSee('txn_without_invoice');
+    $invoices = portalPayload($this->actingAs($user)->get('/billing')->assertOk())['invoices'];
+
+    expect(invoiceNumbers($invoices))->toBe(['INV-2']);
 });
 
 it('paginates invoices five per page with adjacent page links', function () {
@@ -136,42 +135,26 @@ it('paginates invoices five per page with adjacent page links', function () {
         ]);
     }
 
-    $this->actingAs($user)->get('/billing')
-        ->assertOk()
-        ->assertSee('INV-1')
-        ->assertSee('INV-2')
-        ->assertSee('INV-3')
-        ->assertSee('INV-4')
-        ->assertSee('INV-5')
-        ->assertDontSee('INV-6')
-        ->assertSeeText('Showing 1 to 5 of 12 results')
-        ->assertSee('aria-current', false)
-        ->assertSee('?page=2');
+    $page = fn (string $url) => portalPayload($this->actingAs($user)->get($url)->assertOk())['invoices'];
 
-    $this->actingAs($user)->get('/billing?page=2')
-        ->assertOk()
-        ->assertSee('INV-6')
-        ->assertSee('INV-7')
-        ->assertSee('INV-8')
-        ->assertSee('INV-9')
-        ->assertSee('INV-10')
-        ->assertDontSee('INV-11')
-        ->assertSeeText('Showing 6 to 10 of 12 results')
-        ->assertSee('?page=1')
-        ->assertSee('?page=3')
-        ->assertDontSee('?page=4');
+    $first = $page('/billing');
 
-    $this->actingAs($user)->get('/billing?page=3')
-        ->assertOk()
-        ->assertSee('INV-11')
-        ->assertSee('INV-12')
-        ->assertDontSee('INV-10')
-        ->assertSeeText('Showing 11 to 12 of 12 results')
-        ->assertSee('?page=2')
-        ->assertDontSee('?page=4');
+    expect(invoiceNumbers($first))->toBe(['INV-1', 'INV-2', 'INV-3', 'INV-4', 'INV-5'])
+        ->and([$first['current_page'], $first['from'], $first['to'], $first['total'], $first['last_page']])
+        ->toBe([1, 1, 5, 12, 3]);
+
+    $second = $page('/billing?page=2');
+
+    expect(invoiceNumbers($second))->toBe(['INV-6', 'INV-7', 'INV-8', 'INV-9', 'INV-10'])
+        ->and([$second['current_page'], $second['from'], $second['to']])->toBe([2, 6, 10]);
+
+    $third = $page('/billing?page=3');
+
+    expect(invoiceNumbers($third))->toBe(['INV-11', 'INV-12'])
+        ->and([$third['current_page'], $third['from'], $third['to']])->toBe([3, 11, 12]);
 });
 
-it('shows ellipses around the pagination window on larger datasets', function () {
+it('reports the page window metadata the paginator is drawn from', function () {
     $user = $this->createBillableUser();
 
     for ($i = 1; $i <= 30; $i++) {
@@ -188,22 +171,14 @@ it('shows ellipses around the pagination window on larger datasets', function ()
         ]);
     }
 
-    $html = $this->actingAs($user)->get('/billing?page=3')->getContent();
+    $invoices = portalPayload($this->actingAs($user)->get('/billing?page=3')->assertOk())['invoices'];
 
-    preg_match('/aria-label="Pagination".*?<\/nav>/s', $html, $m);
-    $nav = $m[0];
-
-    expect($nav)->toContain('?page=1')
-        ->toContain('?page=2')
-        ->toContain('?page=4')
-        ->toContain('?page=6')
-        ->toContain('&hellip;')
-        ->not->toContain('?page=5')
-        ->not->toContain('?page=7');
-
-    $this->actingAs($user)->get('/billing?page=3')
-        ->assertOk()
-        ->assertSeeText('Showing 11 to 15 of 30 results');
+    // Which page links and ellipses this produces is the paginator
+    // component's job, covered in tests/js/Pagination.test.jsx.
+    expect($invoices['current_page'])->toBe(3)
+        ->and($invoices['last_page'])->toBe(6)
+        ->and($invoices['total'])->toBe(30)
+        ->and($invoices['path'])->toContain('/billing');
 });
 
 it('redirects back to the portal when an invoice PDF is not available yet', function () {

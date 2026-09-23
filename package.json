@@ -3,14 +3,25 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "npm run build:css && npm run build:js",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "build": "npm run build:css && npm run build:js && npm run build:manifest",
         "build:css": "npx @tailwindcss/cli -i resources/css/payable.css -o public/vendor/payable/payable.css --minify",
-        "build:js": "npx esbuild resources/js/app.js --bundle --minify --outfile=public/vendor/payable/payable.js"
+        "build:js": "npx esbuild resources/js/app.jsx --bundle --minify --format=esm --jsx=automatic --target=es2020 --outfile=public/vendor/payable/payable.js",
+        "build:manifest": "node -e \"require('fs').mkdirSync('public/vendor/payable',{recursive:true});require('fs').writeFileSync('public/vendor/payable/manifest.json', JSON.stringify({built: new Date().toISOString()}))\"",
+        "dev": "npx esbuild resources/js/app.jsx --bundle --format=esm --jsx=automatic --target=es2020 --outfile=public/vendor/payable/payable.js --watch"
     },
     "devDependencies": {
+        "@inertiajs/react": "^3.7.1",
         "@tailwindcss/cli": "^4.0.0",
-        "alpinejs": "^3.14.0",
-        "esbuild": "^0.25.0",
-        "tailwindcss": "^4.0.0"
+        "@testing-library/jest-dom": "^7.0.1",
+        "@testing-library/react": "^16.3.3",
+        "@testing-library/user-event": "^14.6.7",
+        "esbuild": "^0.28.2",
+        "jsdom": "^30.1.1",
+        "react": "^19.3.0",
+        "react-dom": "^19.3.0",
+        "tailwindcss": "^4.0.0",
+        "vitest": "^5.0.1"
     }
 }

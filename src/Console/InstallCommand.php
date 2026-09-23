@@ -15,7 +15,7 @@ class InstallCommand extends Command
      *
      * @var string
      */
-    protected $signature = 'payable:install {--views : Publish the Payable portal views}';
+    protected $signature = 'payable:install {--views : Publish the Payable root template}';
 
     /**
      * The console command description.
@@ -41,7 +41,7 @@ class InstallCommand extends Command
         $this->callSilently('vendor:publish', ['--tag' => 'payable-assets']);
 
         if ($this->option('views')) {
-            $this->comment('Publishing Payable portal views...');
+            $this->comment('Publishing the Payable root template...');
             $this->callSilently('vendor:publish', ['--tag' => 'payable-views']);
         }
 
@@ -58,6 +58,13 @@ class InstallCommand extends Command
         $this->line('  3. Configure your Paddle credentials in your .env file.');
         $this->line('  4. Add the Payable\\Billable trait to your billable model(s).');
         $this->line('  5. Configure your plans in [config/payable.php] and visit ['.url(Payable::path()).'].');
+
+        if (! is_file(public_path('vendor/payable/payable.js'))) {
+            $this->newLine();
+            $this->warn('The portal assets are not in place yet.');
+            $this->line('Publish them again once the package ships them, or build them from source:');
+            $this->line('    npm install && npm run build');
+        }
     }
 
     /**

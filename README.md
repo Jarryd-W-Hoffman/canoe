@@ -4,14 +4,19 @@ A self-contained subscription billing portal for Laravel, powered by
 [Paddle Billing](https://paddle.com) through
 [Laravel Cashier Paddle](https://github.com/laravel/cashier-paddle).
 
-Payable gives your application a ready-made, server-rendered billing portal
-(Blade + Tailwind + Alpine) with plan cards, billing cycles, per-seat billing,
-trials, invoices, and payment method updates — for `User` **or** `Team`
-billables.
+Payable gives your application a ready-made billing portal (Inertia + React +
+Tailwind) with plan cards, billing cycles, per-seat billing, trials, invoices,
+and payment method updates — for `User` **or** `Team` billables.
+
+The portal is a self-contained Inertia application: it ships its own root
+template, its own compiled bundle and its own Inertia middleware, applied only
+to Payable's own routes. Your application does not need to use Inertia, and if
+it already does, Payable leaves its root view, shared props and middleware
+alone.
 
 ## Features
 
-- Self-contained billing portal rendered as a Blade + Tailwind + Alpine app.
+- Self-contained billing portal rendered as an Inertia + React + Tailwind app.
 - Monthly / yearly plans with configurable "Save X%" incentives.
 - Disabled features (`--`-prefixed) rendered as unavailable in the portal.
 - Per-seat billing (`charge_per_seat`) with seat quantity controls.
@@ -288,25 +293,40 @@ A `PlanOffering` is a plan paired with one billing interval — the unit a
 customer actually subscribes to. It exposes `name()`, `interval`, `priceId`,
 `features()`, `incentive()` and `options()`.
 
-### Publishing the views
+### Customizing the portal
 
-To customize the portal views:
+The root template can be published and edited — it is where Paddle.js is
+initialized and where the bundle is loaded:
 
 ```bash
-php artisan payable:install --views
 php artisan vendor:publish --tag="payable-views"
 ```
 
-Published views live in `resources/views/vendor/payable`.
+The published template lives at `resources/views/vendor/payable/app.blade.php`.
 
-### Rebuilding the published assets
+To change the portal itself, edit the React components under `resources/js`
+and rebuild:
 
 ```bash
-composer build
+npm install
+npm run build
 ```
 
-This compiles the Tailwind CSS and Alpine JS into `public/vendor/payable/` and
-requires Node/npm. Rebuild after modifying `resources/css` or `resources/js`.
+This compiles the Tailwind CSS and the React bundle into
+`public/vendor/payable/` and requires Node. `npm run dev` rebuilds on change.
+
+### How the frontend is wired
+
+The portal page is the only Inertia response. `PortalController@show` returns
+`inertia('Portal', ...)` behind `HandlePayableInertiaRequests`, which sets
+Payable's own root view and asset version for that route alone.
+
+Everything else answers with JSON, because the frontend needs the payload
+rather than a new page — the checkout configuration handed to
+`Paddle.Checkout.open()`, and the status the page polls while a webhook is in
+flight. Those are called with `fetch` from React; plan changes and
+cancelations finish with `router.reload()`, and paging the invoice table is an
+Inertia partial visit that replaces only the `invoices` prop.
 
 ### Caching Paddle's answers
 
@@ -394,6 +414,15 @@ composer test      # Pest + Testbench, in-memory SQLite, all Paddle calls faked
 composer lint      # Pint
 composer analyse   # PHPStan (Larastan) at level 5
 composer check     # all three
+
+npm test           # Vitest + Testing Library, for the React components
+npm run build      # compile the portal bundle into public/vendor/payable
+npm run dev        # rebuild the bundle on change
 ```
+
+The PHP tests assert the props the portal is rendered with, since that is what
+the server is responsible for. What the portal does with those props — the
+page window on the invoice paginator, the state of a plan card's button — is
+covered by the component tests.
 
 [paddle-dashboard]: https://vendor.paddle.com
