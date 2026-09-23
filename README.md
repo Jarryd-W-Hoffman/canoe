@@ -339,6 +339,7 @@ the method they just added. A TTL of `0`, the default, disables caching.
 
 | Namespace | Responsibility |
 | --- | --- |
+| `Payable\Http\Controllers` | Five controllers grouped by resource: subscriptions, payment methods, pending checkouts, the portal and invoices. |
 | `Payable\Contracts` | The interfaces everything else is written against: `Billable`, plus the service and repository contracts. |
 | `Payable\Services` | The billing operations, grouped by concept: `SubscriptionService`, `CheckoutService`, `PaymentMethodService`, `PortalService`. |
 | `Payable\Repositories` | Data access. Eloquent implementations of the customer, subscription and transaction repositories. |
@@ -349,8 +350,8 @@ the method they just added. A TTL of `0`, the default, disables caching.
 | `Payable\Billables` | `BillableRegistry` holds the configured billable types; `BillableResolver` finds and authorizes the billable a request acts on. |
 | `Payable\Exceptions` | `BillingException` renders an expected billing failure as a message the portal shows. |
 
-Controllers do no work of their own: each resolves a billable, hands it to a
-service, and returns the result. Services hold the business rules and read
+Controllers do no work of their own: each action resolves a billable, hands it
+to a service, and returns the result. Services hold the business rules and read
 through repositories rather than building queries themselves.
 
 ### Replacing a service or repository

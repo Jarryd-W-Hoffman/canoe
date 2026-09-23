@@ -8,7 +8,7 @@ use Illuminate\Routing\Controller;
 use Payable\Billables\BillableResolver;
 use Payable\Contracts\Services\PaymentMethodService;
 
-class UpdatePaymentMethodController extends Controller
+class PaymentMethodController extends Controller
 {
     public function __construct(
         protected BillableResolver $billables,

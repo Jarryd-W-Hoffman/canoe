@@ -7,7 +7,7 @@ use Illuminate\Routing\Controller;
 use Payable\Contracts\Services\CheckoutService;
 use Payable\Http\Requests\PendingCheckoutRequest;
 
-class NewPendingCheckoutController extends Controller
+class PendingCheckoutController extends Controller
 {
     public function __construct(
         protected CheckoutService $checkout,

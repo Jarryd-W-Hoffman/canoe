@@ -1,46 +1,48 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Payable\Http\Controllers\BillingPortalController;
-use Payable\Http\Controllers\CancelSubscriptionController;
-use Payable\Http\Controllers\DownloadInvoiceController;
-use Payable\Http\Controllers\NewPendingCheckoutController;
-use Payable\Http\Controllers\NewSubscriptionController;
-use Payable\Http\Controllers\PortalStatusController;
-use Payable\Http\Controllers\ResumeSubscriptionController;
-use Payable\Http\Controllers\UpdatePaymentMethodController;
-use Payable\Http\Controllers\UpdateSubscriptionController;
+use Payable\Http\Controllers\InvoiceController;
+use Payable\Http\Controllers\PaymentMethodController;
+use Payable\Http\Controllers\PendingCheckoutController;
+use Payable\Http\Controllers\PortalController;
+use Payable\Http\Controllers\SubscriptionController;
 use Payable\Payable;
 
 Route::middleware(Payable::middleware())->group(function () {
 
     Route::prefix(Payable::path())->name('payable.')->group(function () {
 
-        Route::get('/status', [PortalStatusController::class, 'show'])
+        Route::get('/status', [PortalController::class, 'status'])
             ->name('status');
 
         Route::prefix('subscription')->name('subscription.')->group(function () {
 
-            Route::post('/', [NewSubscriptionController::class, 'store'])
+            Route::post('/', [SubscriptionController::class, 'store'])
                 ->name('store');
 
-            Route::put('/', [UpdateSubscriptionController::class, 'update'])
+            Route::put('/', [SubscriptionController::class, 'update'])
                 ->name('update');
 
-            Route::put('/cancel', [CancelSubscriptionController::class, 'update'])
+            Route::put('/cancel', [SubscriptionController::class, 'cancel'])
                 ->name('cancel');
 
-            Route::put('/resume', [ResumeSubscriptionController::class, 'update'])
+            Route::put('/resume', [SubscriptionController::class, 'resume'])
                 ->name('resume');
 
-            Route::put('/payment-method', [UpdatePaymentMethodController::class, 'update'])
+            Route::put('/payment-method', [PaymentMethodController::class, 'update'])
                 ->name('payment-method.update');
 
         });
 
-        Route::post('/pending-checkout', [NewPendingCheckoutController::class, 'store'])->name('pending-checkout.store');
-        Route::get('/{type}/{id}/invoices/{transaction}/download', [DownloadInvoiceController::class, 'show'])->name('invoices.download');
-        Route::get('/{type?}/{id?}', [BillingPortalController::class, 'show'])->name('portal');
+        Route::post('/pending-checkout', [PendingCheckoutController::class, 'store'])
+            ->name('pending-checkout.store');
+
+        Route::get('/{type}/{id}/invoices/{transaction}/download', [InvoiceController::class, 'download'])
+            ->name('invoices.download');
+
+        Route::get('/{type?}/{id?}', [PortalController::class, 'show'])
+            ->name('portal');
+
     });
 
 });

@@ -9,7 +9,7 @@ use LogicException;
 use Payable\Billables\BillableResolver;
 use Payable\Contracts\Repositories\TransactionRepository;
 
-class DownloadInvoiceController extends Controller
+class InvoiceController extends Controller
 {
     public function __construct(
         protected BillableResolver $billables,
@@ -19,7 +19,7 @@ class DownloadInvoiceController extends Controller
     /**
      * Redirect the customer to the Paddle-hosted invoice PDF.
      */
-    public function show(
+    public function download(
         Request $request,
         ?string $type = null,
         int|string|null $id = null,
