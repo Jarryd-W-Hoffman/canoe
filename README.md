@@ -196,6 +196,20 @@ The trait supplies everything the contract requires, so implementing it costs
 one word and lets Payable — and your editor and static analysis — know what a
 billable can do. A Paddle customer is created automatically when the model is.
 
+`implements` takes a list, so the contract sits alongside anything else your
+model already declares:
+
+```php
+class User extends Authenticatable implements BillableContract, MustVerifyEmail
+{
+    use HasFactory, Notifiable, Billable;
+}
+```
+
+The `as BillableContract` alias is only needed because the trait and the
+interface share a short name, the same way Laravel's `MustVerifyEmail` trait
+and interface do.
+
 ### Access the billing portal
 
 Visit `https://your-app.com/billing`. From your application, link to it with:

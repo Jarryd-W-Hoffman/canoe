@@ -4,6 +4,7 @@ namespace Payable\Billables;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
+use Payable\Billable as PayableBillable;
 use Payable\Contracts\Billable;
 use Payable\Plans\PlanInventory;
 use RuntimeException;
@@ -50,12 +51,29 @@ class BillableRegistry
      */
     protected function assertBillable(string $model, string $type): void
     {
-        if (! is_subclass_of($model, Billable::class)) {
-            throw new RuntimeException(sprintf(
-                'The billable [%s] configured for [payable.billables.%s] must implement [%s]. Add the [%s] trait to it.',
-                $model, $type, Billable::class, \Payable\Billable::class,
-            ));
+        if (is_subclass_of($model, Billable::class)) {
+            return;
         }
+
+        throw new RuntimeException(sprintf(
+            'The billable [%s] configured for [payable.billables.%s] must implement [%s]. %s',
+            $model,
+            $type,
+            Billable::class,
+            $this->usesBillableTrait($model)
+                ? 'It already uses the ['.PayableBillable::class.'] trait, so it only needs to declare the interface: '
+                    .'class '.class_basename($model).' extends ... implements \\'.Billable::class.'.'
+                : 'Add the ['.PayableBillable::class.'] trait to it and declare the interface.',
+        ));
+    }
+
+    /**
+     * Determine if the model already has the behaviour the contract names.
+     */
+    protected function usesBillableTrait(string $model): bool
+    {
+        return class_exists($model)
+            && in_array(PayableBillable::class, class_uses_recursive($model), true);
     }
 
     /**
