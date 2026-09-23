@@ -1,12 +1,12 @@
 <?php
 
-namespace Payable;
+namespace Payable\Plans;
 
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Payable\Contracts\Billable;
 use Payable\Enums\BillingInterval;
-use Payable\Plans\PlanOffering;
+use Payable\Payable;
 
 /**
  * Validates that a plan name names an offering the billable may subscribe

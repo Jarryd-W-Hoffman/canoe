@@ -7,7 +7,7 @@ use Payable\Billables\BillableResolver;
 use Payable\Contracts\Billable;
 use Payable\Enums\BillingInterval;
 use Payable\Plans\PlanOffering;
-use Payable\ValidPlan;
+use Payable\Plans\ValidPlan;
 
 /**
  * A request naming the plan, interval and seat count a customer wants.
