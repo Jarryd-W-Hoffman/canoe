@@ -1,11 +1,12 @@
 <?php
 
-namespace Payable\Billables;
+namespace Payable\Services;
 
 use Illuminate\Http\Request;
 use Payable\Contracts\Billable;
+use Payable\Contracts\Repositories\BillableRepository;
+use Payable\Contracts\Services\BillableResolver as BillableResolverContract;
 use Payable\Payable;
-use RuntimeException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
@@ -15,13 +16,14 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  * billable type's configured resolver. Either way the request must be
  * allowed to reach it before any billing detail is exposed.
  */
-class BillableResolver
+class BillableResolver implements BillableResolverContract
 {
+    public function __construct(
+        protected BillableRepository $billables,
+    ) {}
+
     /**
-     * Resolve the billable the given request acts on.
-     *
      * @throws HttpException
-     * @throws RuntimeException
      */
     public function resolve(Request $request, ?string $type = null, int|string|null $id = null): Billable
     {
@@ -30,17 +32,10 @@ class BillableResolver
         abort_if(is_null($configuration), 404);
 
         $billable = $type && $id
-            ? $configuration->model()::findOrFail($id)
+            ? $this->billables->find($configuration->model(), $id)
             : $configuration->resolve($request);
 
         abort_if(is_null($billable), 404);
-
-        if (! $billable instanceof Billable) {
-            throw new RuntimeException(sprintf(
-                'The billable [%s] must implement [%s]. Add the [%s] trait to it.',
-                $billable::class, Billable::class, \Payable\Billable::class,
-            ));
-        }
 
         abort_unless($configuration->canAccess($request, $billable), 403);
 

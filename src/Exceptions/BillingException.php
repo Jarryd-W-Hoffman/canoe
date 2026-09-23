@@ -57,6 +57,11 @@ class BillingException extends RuntimeException
         return new self('You do not have a billing profile.');
     }
 
+    public static function invoiceNotAvailable(): self
+    {
+        return new self('Your invoice is not available for download yet. Please try again shortly.');
+    }
+
     public static function paymentMethodRequiresSubscription(): self
     {
         return new self('Payment methods can only be updated for active subscriptions.');

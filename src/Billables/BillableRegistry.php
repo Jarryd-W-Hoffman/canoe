@@ -31,12 +31,31 @@ class BillableRegistry
     protected function discover(): Collection
     {
         return collect(config('payable.billables', []))
+            ->each(fn (array $configuration, string $type) => $this->assertBillable($configuration['model'], $type))
             ->map(fn (array $configuration, string $type) => new BillableConfiguration(
                 type: $type,
                 model: $configuration['model'],
                 plans: PlanInventory::fromConfig($configuration['model'], $configuration['plans'] ?? []),
                 configuration: $configuration,
             ));
+    }
+
+    /**
+     * Fail loudly when a configured model cannot actually be billed.
+     *
+     * Catching this at boot beats letting it surface as an undefined
+     * method call on the first request that touches the portal.
+     *
+     * @throws RuntimeException
+     */
+    protected function assertBillable(string $model, string $type): void
+    {
+        if (! is_subclass_of($model, Billable::class)) {
+            throw new RuntimeException(sprintf(
+                'The billable [%s] configured for [payable.billables.%s] must implement [%s]. Add the [%s] trait to it.',
+                $model, $type, Billable::class, \Payable\Billable::class,
+            ));
+        }
     }
 
     /**

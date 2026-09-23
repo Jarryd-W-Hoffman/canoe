@@ -4,11 +4,16 @@ namespace Payable\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Payable\Contracts\Services\SubscriptionService;
 use Payable\Payable;
 use RuntimeException;
 
 class VerifyBillableIsSubscribed
 {
+    public function __construct(
+        protected SubscriptionService $subscriptions,
+    ) {}
+
     /**
      * Handle an incoming request.
      *
@@ -31,7 +36,7 @@ class VerifyBillableIsSubscribed
 
         $billable = $configuration->resolve($request);
 
-        if (! $billable?->subscribed()) {
+        if (! $billable || ! $this->subscriptions->isSubscribed($billable)) {
             return $request->expectsJson()
                 ? response()->json(['message' => 'You are not subscribed.'], 402)
                 : redirect()->guest(Payable::pathUrl());

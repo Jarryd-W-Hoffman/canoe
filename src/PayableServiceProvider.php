@@ -8,10 +8,13 @@ use Laravel\Paddle\Events\SubscriptionCreated;
 use Laravel\Paddle\Events\TransactionCompleted;
 use Payable\Billables\BillableRegistry;
 use Payable\Console\InstallCommand;
+use Payable\Contracts\Repositories\BillableRepository;
 use Payable\Contracts\Repositories\CustomerRepository;
 use Payable\Contracts\Repositories\SubscriptionRepository;
 use Payable\Contracts\Repositories\TransactionRepository;
+use Payable\Contracts\Services\BillableResolver;
 use Payable\Contracts\Services\CheckoutService;
+use Payable\Contracts\Services\InvoiceService;
 use Payable\Contracts\Services\PaymentMethodService;
 use Payable\Contracts\Services\PortalService;
 use Payable\Contracts\Services\SubscriptionService;
@@ -21,10 +24,13 @@ use Payable\Listeners\TransactionCompletedListener;
 use Payable\Paddle\CachingPaddleGateway;
 use Payable\Paddle\CashierPaddleGateway;
 use Payable\Paddle\PaddleGateway;
+use Payable\Repositories\EloquentBillableRepository;
 use Payable\Repositories\EloquentCustomerRepository;
 use Payable\Repositories\EloquentSubscriptionRepository;
 use Payable\Repositories\EloquentTransactionRepository;
+use Payable\Services\BillableResolver as BillableResolverImplementation;
 use Payable\Services\CheckoutService as CheckoutServiceImplementation;
+use Payable\Services\InvoiceService as InvoiceServiceImplementation;
 use Payable\Services\PaymentMethodService as PaymentMethodServiceImplementation;
 use Payable\Services\PortalService as PortalServiceImplementation;
 use Payable\Services\SubscriptionService as SubscriptionServiceImplementation;
@@ -72,6 +78,8 @@ class PayableServiceProvider extends ServiceProvider
      */
     protected function registerRepositories(): void
     {
+        $this->app->singleton(BillableRepository::class, EloquentBillableRepository::class);
+
         $this->app->singleton(CustomerRepository::class, EloquentCustomerRepository::class);
 
         $this->app->singleton(SubscriptionRepository::class, EloquentSubscriptionRepository::class);
@@ -87,7 +95,11 @@ class PayableServiceProvider extends ServiceProvider
      */
     protected function registerServices(): void
     {
+        $this->app->singleton(BillableResolver::class, BillableResolverImplementation::class);
+
         $this->app->singleton(CheckoutService::class, CheckoutServiceImplementation::class);
+
+        $this->app->singleton(InvoiceService::class, InvoiceServiceImplementation::class);
 
         $this->app->singleton(SubscriptionService::class, SubscriptionServiceImplementation::class);
 

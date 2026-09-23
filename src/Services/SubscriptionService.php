@@ -20,6 +20,11 @@ class SubscriptionService implements SubscriptionServiceContract
         protected CheckoutService $checkout,
     ) {}
 
+    public function isSubscribed(Billable $billable): bool
+    {
+        return (bool) $billable->subscribed();
+    }
+
     /**
      * @return array<string, mixed>
      *

@@ -6,7 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\View\View;
-use Payable\Billables\BillableResolver;
+use Payable\Contracts\Services\BillableResolver;
 use Payable\Contracts\Services\PortalService;
 
 class PortalController extends Controller

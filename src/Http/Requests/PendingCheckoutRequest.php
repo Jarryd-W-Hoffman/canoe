@@ -3,8 +3,8 @@
 namespace Payable\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Payable\Billables\BillableResolver;
 use Payable\Contracts\Billable;
+use Payable\Contracts\Services\BillableResolver;
 
 /**
  * A request recording the checkout a customer has just completed.

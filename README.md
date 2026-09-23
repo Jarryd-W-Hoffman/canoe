@@ -340,19 +340,28 @@ the method they just added. A TTL of `0`, the default, disables caching.
 | Namespace | Responsibility |
 | --- | --- |
 | `Payable\Http\Controllers` | Five controllers grouped by resource: subscriptions, payment methods, pending checkouts, the portal and invoices. |
+| `Payable\Services` | `SubscriptionService`, `CheckoutService`, `PaymentMethodService`, `InvoiceService`, `PortalService` and `BillableResolver`. |
 | `Payable\Contracts` | The interfaces everything else is written against: `Billable`, plus the service and repository contracts. |
-| `Payable\Services` | The billing operations, grouped by concept: `SubscriptionService`, `CheckoutService`, `PaymentMethodService`, `PortalService`. |
-| `Payable\Repositories` | Data access. Eloquent implementations of the customer, subscription and transaction repositories. |
+| `Payable\Repositories` | Data access. Eloquent implementations of the billable, customer, subscription and transaction repositories. |
 | `Payable\Plans` | `Plan` describes a product; `PlanOffering` pairs it with one interval and is what a customer subscribes to. `PlanInventory` holds the plans a billable may buy. |
 | `Payable\Enums` | `BillingInterval`, `PortalState` and `ProrationBehavior`. |
-| `Payable\Portal` | Presentation for what the portal renders: `InvoiceHistory`, `PaymentMethod`, `UpcomingInvoice`, `PricePreviews`, `OfferingPresenter`. |
+| `Payable\Portal` | Presentation for what the portal renders: `PaymentMethod`, `UpcomingInvoice`, `PricePreviews`, `OfferingPresenter`, `InvoicePresenter`. |
 | `Payable\Paddle` | `PaddleGateway` is the single seam through which Payable reaches Paddle, with a caching decorator. |
-| `Payable\Billables` | `BillableRegistry` holds the configured billable types; `BillableResolver` finds and authorizes the billable a request acts on. |
+| `Payable\Billables` | `BillableRegistry` holds the configured billable types and the configuration for each. |
 | `Payable\Exceptions` | `BillingException` renders an expected billing failure as a message the portal shows. |
 
-Controllers do no work of their own: each action resolves a billable, hands it
-to a service, and returns the result. Services hold the business rules and read
-through repositories rather than building queries themselves.
+The dependency direction is one way:
+
+```
+controller  ->  service  ->  repository
+ (HTTP)      (orchestration)  (persistence)
+```
+
+Controllers read the request, call exactly one service, and shape the response.
+They never inject a repository or touch a model. Services hold the business
+rules and coordinate repositories and the Paddle gateway. Repositories are the
+only place that builds a query. `tests/Unit/LayeringTest.php` pins this, so a
+controller that reaches past the service layer fails the suite.
 
 ### Replacing a service or repository
 

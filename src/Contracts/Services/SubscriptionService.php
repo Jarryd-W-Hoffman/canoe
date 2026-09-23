@@ -12,6 +12,11 @@ use Payable\Plans\PlanOffering;
 interface SubscriptionService
 {
     /**
+     * Determine if the billable currently holds a valid subscription.
+     */
+    public function isSubscribed(Billable $billable): bool;
+
+    /**
      * Open a checkout for a billable's first subscription.
      *
      * @return array<string, mixed> The Paddle.js checkout configuration.

@@ -3,8 +3,8 @@
 namespace Payable\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Payable\Billables\BillableResolver;
 use Payable\Contracts\Billable;
+use Payable\Contracts\Services\BillableResolver;
 use Payable\Enums\BillingInterval;
 use Payable\Plans\PlanOffering;
 use Payable\Plans\ValidPlan;

@@ -5,7 +5,7 @@ namespace Payable\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Payable\Billables\BillableResolver;
+use Payable\Contracts\Services\BillableResolver;
 use Payable\Contracts\Services\SubscriptionService;
 use Payable\Http\Requests\ChangePlanRequest;
 use Payable\Http\Requests\SubscribeRequest;

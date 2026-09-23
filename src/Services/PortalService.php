@@ -8,14 +8,15 @@ use Payable\Billables\BillableConfiguration;
 use Payable\Contracts\Billable;
 use Payable\Contracts\Repositories\SubscriptionRepository;
 use Payable\Contracts\Services\CheckoutService;
+use Payable\Contracts\Services\InvoiceService;
 use Payable\Contracts\Services\PaymentMethodService;
 use Payable\Contracts\Services\PortalService as PortalServiceContract;
+use Payable\Contracts\Services\SubscriptionService;
 use Payable\Enums\BillingInterval;
 use Payable\Enums\PortalState;
 use Payable\Paddle\PaddleGateway;
 use Payable\Payable;
 use Payable\Plans\PlanOffering;
-use Payable\Portal\InvoiceHistory;
 use Payable\Portal\OfferingPresenter;
 use Payable\Portal\PricePreviews;
 use Payable\Portal\UpcomingInvoice;
@@ -27,7 +28,8 @@ class PortalService implements PortalServiceContract
         protected SubscriptionRepository $subscriptions,
         protected PaymentMethodService $paymentMethods,
         protected CheckoutService $checkout,
-        protected InvoiceHistory $invoices,
+        protected InvoiceService $invoices,
+        protected SubscriptionService $subscriptionService,
     ) {}
 
     /**
@@ -57,7 +59,7 @@ class PortalService implements PortalServiceContract
 
         return [
             'state' => PortalState::for($subscription, (bool) $pendingCheckoutId)->value,
-            'subscribed' => (bool) $billable->subscribed(),
+            'subscribed' => $this->subscriptionService->isSubscribed($billable),
             'currentPlan' => $current ? $cards->present($current) : null,
             'currentInterval' => $interval?->value,
             'defaultInterval' => ($interval ?? BillingInterval::Monthly)->value,
@@ -75,7 +77,7 @@ class PortalService implements PortalServiceContract
                 'count' => $billable->seatCount(),
                 'label' => $billable->seatName(),
             ],
-            'invoices' => $this->invoices->for($billable, $type, $upcoming),
+            'invoices' => $this->invoices->historyFor($billable, $type, $upcoming),
             'paymentMethod' => $this->paymentMethods->currentFor($billable)->toArray(),
             'lastPayment' => $this->payment($subscription?->lastPayment()),
             'nextPayment' => $this->payment($subscription ? $this->paddle->nextPayment($subscription) : null),
@@ -98,7 +100,7 @@ class PortalService implements PortalServiceContract
     {
         return [
             'pending' => (bool) $this->checkout->pendingFor($billable),
-            'subscribed' => (bool) $billable->subscribed(),
+            'subscribed' => $this->subscriptionService->isSubscribed($billable),
         ];
     }
 
