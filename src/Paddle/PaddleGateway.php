@@ -26,12 +26,11 @@ interface PaddleGateway
     public function previewPrices(Billable $billable, array $priceIds, ?string $ip = null): Collection;
 
     /**
-     * The completed transactions that changed the subscription's payment
-     * method, most recent first.
+     * The subscription's completed transactions, most recent first.
      *
      * @return array<int, array<string, mixed>>
      */
-    public function paymentMethodChanges(Subscription $subscription): array;
+    public function completedTransactions(Subscription $subscription): array;
 
     /**
      * The payment methods saved against the Paddle customer.

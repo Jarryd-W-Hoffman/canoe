@@ -21,11 +21,12 @@ class PaymentMethodService implements PaymentMethodServiceContract
     /**
      * The payment method the billable's subscription will be billed on.
      *
-     * Paddle does not surface a method captured by a payment method update
-     * against the customer's saved methods, so the subscription's most
-     * recent completed payment method change is the authoritative answer.
-     * Only a subscription that has never changed its method falls back to
-     * the saved list.
+     * The authoritative answer is the most recent completed transaction
+     * that actually took a payment: the original checkout for a new
+     * subscription, a renewal after that, or a payment method change once
+     * the customer makes one. Paddle surfaces none of those through the
+     * customer's saved methods — that list is empty for a customer who has
+     * only ever subscribed — so it is a last resort rather than the source.
      */
     public function currentFor(Billable $billable): PaymentMethod
     {
@@ -38,7 +39,7 @@ class PaymentMethodService implements PaymentMethodServiceContract
         $subscription = $this->subscriptions->for($billable);
 
         return PaymentMethod::fromPaddle(
-            $this->fromLatestChange($subscription) ?? $this->fromSavedMethods($customerId)
+            $this->fromLatestTransaction($subscription) ?? $this->fromSavedMethods($customerId)
         );
     }
 
@@ -72,21 +73,33 @@ class PaymentMethodService implements PaymentMethodServiceContract
     }
 
     /**
-     * The method captured by the subscription's last payment method change.
+     * The method behind the subscription's most recent payment.
+     *
+     * Transactions arrive newest first. A transaction can complete without
+     * taking a payment — a fully discounted renewal, or a method change
+     * still awaiting authorization — so the first one carrying payment
+     * details is the answer rather than simply the first one.
      *
      * @return array<string, mixed>|null
      */
-    protected function fromLatestChange(?Subscription $subscription): ?array
+    protected function fromLatestTransaction(?Subscription $subscription): ?array
     {
         if (! $subscription) {
             return null;
         }
 
-        $latest = $this->paddle->paymentMethodChanges($subscription)[0] ?? null;
+        foreach ($this->paddle->completedTransactions($subscription) as $transaction) {
+            $details = collect($transaction['payments'] ?? [])
+                ->pluck('method_details')
+                ->filter()
+                ->last();
 
-        $payments = $latest['payments'] ?? [];
+            if ($details) {
+                return $details;
+            }
+        }
 
-        return $payments === [] ? null : collect($payments)->last()['method_details'] ?? null;
+        return null;
     }
 
     /**

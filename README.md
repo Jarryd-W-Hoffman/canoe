@@ -422,10 +422,12 @@ wait indefinitely.
    subscription; Payable clears the pending checkout id (and cancels any
    sibling active subscriptions) and the page reloads into the subscribed
    state.
-5. The portal shows the payment method recorded on the subscription's latest
-   completed `subscription_payment_method_change` transaction — Paddle does not
-   expose these in the customer's saved payment methods list — falling back to
-   the saved methods for subscriptions that never changed their method.
+5. The portal reads the payment method from the subscription's most recent
+   completed transaction that actually took a payment: the original checkout,
+   a renewal, or a payment method change once one is made. Paddle exposes none
+   of these through the customer's saved payment methods — that list stays
+   empty for a customer who has only ever subscribed — so it is a last resort
+   rather than the source.
 6. Past-due subscriptions can update their payment method from the portal to
    retry a failed payment; the update checkout collects the past-due balance
    alongside the new method.

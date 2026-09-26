@@ -37,7 +37,7 @@ class CashierPaddleGateway implements PaddleGateway
     /**
      * @return array<int, array<string, mixed>>
      */
-    public function paymentMethodChanges(Subscription $subscription): array
+    public function completedTransactions(Subscription $subscription): array
     {
         if (! $subscription->paddle_id) {
             return [];
@@ -46,7 +46,6 @@ class CashierPaddleGateway implements PaddleGateway
         $transactions = $this->attempt(fn () => Cashier::api('GET', 'transactions', [
             'subscription_id' => $subscription->paddle_id,
             'status' => 'completed',
-            'origin' => 'subscription_payment_method_change',
         ])['data'] ?? []);
 
         return collect($transactions ?? [])->sortByDesc('created_at')->values()->all();

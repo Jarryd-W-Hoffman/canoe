@@ -44,9 +44,9 @@ class CachingPaddleGateway implements PaddleGateway
     /**
      * @return array<int, array<string, mixed>>
      */
-    public function paymentMethodChanges(Subscription $subscription): array
+    public function completedTransactions(Subscription $subscription): array
     {
-        return $this->gateway->paymentMethodChanges($subscription);
+        return $this->gateway->completedTransactions($subscription);
     }
 
     /**
