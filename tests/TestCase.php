@@ -213,6 +213,7 @@ abstract class TestCase extends Orchestra
                     'status' => 'active',
                     'next_billed_at' => now()->addMonth()->toRfc3339String(),
                     'scheduled_change' => $request['scheduled_change'] ?? null,
+                    'paused_at' => null,
                     'next_transaction' => $this->nextTransaction,
                     'items' => array_map(fn ($item) => [
                         'status' => 'active',

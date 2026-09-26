@@ -5,6 +5,7 @@ namespace Payable;
 use Laravel\Paddle\Billable as CashierBillable;
 use Laravel\Paddle\Customer;
 use Laravel\Paddle\SubscriptionItem;
+use Payable\Enums\SubscriptionStatus;
 use Payable\Plans\PlanInventory;
 use Payable\Plans\PlanOffering;
 
@@ -37,10 +38,15 @@ trait HasBilling
 
     /**
      * The plan and interval the billable is currently subscribed to.
+     *
+     * A paused subscription is not "subscribed" as far as Cashier is
+     * concerned, but the customer is still on a plan and the portal has to
+     * say which one. A cancelled subscription is genuinely over, so it
+     * reports nothing.
      */
     public function currentOffering(): ?PlanOffering
     {
-        return $this->subscribed()
+        return SubscriptionStatus::isLiveSubscription($this->subscription())
             ? $this->planInventory()->findByPriceId($this->currentPriceId())
             : null;
     }

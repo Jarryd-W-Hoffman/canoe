@@ -26,17 +26,19 @@ export default function PlanCard({
   isCurrent,
   subscribed,
   pastDue,
+  paused = false,
   seat,
   busy,
   onSelect,
 }) {
   const label = () => {
+    if (paused) return isCurrent ? "Current plan" : "Resume to change plan";
     if (isCurrent && !pastDue) return "Current plan";
     if (pastDue) return "Update payment method";
     return subscribed ? "Change plan" : "Subscribe";
   };
 
-  const locked = isCurrent && !pastDue;
+  const locked = paused || (isCurrent && !pastDue);
 
   const perUnit = seat.enabled
     ? ` / ${plural(seat.count, seat.label)} / ${intervalNoun(plan.interval)}`

@@ -8,6 +8,7 @@ use Payable\Contracts\Billable;
 use Payable\Contracts\Repositories\SubscriptionRepository;
 use Payable\Contracts\Services\CheckoutService;
 use Payable\Contracts\Services\SubscriptionService as SubscriptionServiceContract;
+use Payable\Enums\SubscriptionStatus;
 use Payable\Exceptions\BillingException;
 use Payable\Exceptions\PaddleRequestFailed;
 use Payable\Payable;
@@ -32,7 +33,10 @@ class SubscriptionService implements SubscriptionServiceContract
      */
     public function subscribe(Billable $billable, PlanOffering $offering, int $seats = 1): array
     {
-        if ($billable->subscribed()) {
+        // Not just a billing subscription: a paused one still belongs to the
+        // customer, and selling them a second alongside it would leave two
+        // subscriptions at Paddle for one customer.
+        if (SubscriptionStatus::isLiveSubscription($this->subscriptions->for($billable))) {
             throw BillingException::alreadySubscribed();
         }
 
@@ -95,9 +99,28 @@ class SubscriptionService implements SubscriptionServiceContract
     /**
      * @throws BillingException
      */
+    /**
+     * Put a subscription back the way it was.
+     *
+     * That means two different things. A subscription scheduled to cancel
+     * has the cancellation called off; a paused one is started again. Both
+     * read as "resume" to the customer, and a subscription that is neither
+     * has nothing to resume.
+     *
+     * @throws BillingException
+     */
     public function resume(Billable $billable): void
     {
         $subscription = $this->subscriptions->for($billable);
+
+        if ($subscription?->paused() || $subscription?->onPausedGracePeriod()) {
+            PaddleRequestFailed::translating(
+                'We are unable to resume your subscription right now.',
+                fn () => $subscription->resume(),
+            );
+
+            return;
+        }
 
         if (! $subscription?->onGracePeriod()) {
             throw BillingException::nothingToResume();

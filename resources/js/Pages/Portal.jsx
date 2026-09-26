@@ -67,6 +67,10 @@ export default function Portal(props) {
 
   const pastDue = state === "past_due";
 
+  // A paused subscription still belongs to the customer, but nothing can be
+  // changed on it until it is running again.
+  const paused = state === "paused";
+
   const isCurrent = (plan) =>
     Boolean(currentPlan) &&
     currentPlan.name === plan.name &&
@@ -152,6 +156,10 @@ export default function Portal(props) {
     });
 
   const selectPlan = (plan) => {
+    if (paused) {
+      return;
+    }
+
     if (pastDue) {
       return updatePaymentMethod();
     }
@@ -272,9 +280,9 @@ export default function Portal(props) {
                   </Button>
                 )}
 
-                {currentPlan && state === "onGracePeriod" && (
+                {currentPlan && (state === "onGracePeriod" || paused) && (
                   <Button
-                    variant="secondary"
+                    variant={paused ? "primary" : "secondary"}
                     busy={busy === "resume"}
                     onClick={resumeSubscription}
                   >
@@ -306,6 +314,15 @@ export default function Portal(props) {
                   <p>
                     Your most recent payment failed. Update your payment method
                     to avoid losing access.
+                  </p>
+                </Banner>
+              )}
+
+              {paused && (
+                <Banner tone="amber">
+                  <p>
+                    Your subscription is paused. Resume it to start billing
+                    again and to make any changes to your plan.
                   </p>
                 </Banner>
               )}
@@ -355,6 +372,7 @@ export default function Portal(props) {
                 seat={seat}
                 subscribed={subscribed}
                 pastDue={pastDue}
+                paused={paused}
                 isCurrent={isCurrent(plan)}
                 busy={busy === `plan:${plan.name}`}
                 onSelect={selectPlan}

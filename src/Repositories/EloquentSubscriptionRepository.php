@@ -6,18 +6,10 @@ use Illuminate\Support\Collection;
 use Laravel\Paddle\Subscription;
 use Payable\Contracts\Billable;
 use Payable\Contracts\Repositories\SubscriptionRepository;
+use Payable\Enums\SubscriptionStatus;
 
 class EloquentSubscriptionRepository implements SubscriptionRepository
 {
-    /**
-     * The statuses under which a subscription is still being billed.
-     */
-    protected const BILLING_STATUSES = [
-        Subscription::STATUS_ACTIVE,
-        Subscription::STATUS_TRIALING,
-        Subscription::STATUS_PAST_DUE,
-    ];
-
     public function for(Billable $billable): ?Subscription
     {
         return $billable->subscription();
@@ -30,7 +22,7 @@ class EloquentSubscriptionRepository implements SubscriptionRepository
     {
         return $billable->subscriptions()
             ->whereKeyNot($subscription->getKey())
-            ->whereIn('status', static::BILLING_STATUSES)
+            ->whereIn('status', SubscriptionStatus::live())
             ->get();
     }
 }
