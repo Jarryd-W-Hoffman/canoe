@@ -108,3 +108,36 @@ it('shows the subscription rather than the wait once one exists', function () {
     expect(portalPayload($this->actingAs($this->user)->get('/billing'))['state'])
         ->toBe('active');
 });
+
+it('ignores a checkout reported after the webhook already landed', function () {
+    // Paddle's webhook can beat the browser to the punch.
+    $this->createSubscription($this->user);
+
+    $this->actingAs($this->user)
+        ->postJson('/'.Payable::path().'/pending-checkout', ['checkout_id' => 'chk_late'])
+        ->assertOk();
+
+    expect($this->user->customer->fresh()->pending_checkout_id)->toBeNull();
+});
+
+it('stops waiting once the subscription exists, even with a checkout on file', function () {
+    waitOnCheckout($this->user);
+
+    $this->createSubscription($this->user);
+
+    $response = $this->actingAs($this->user)->get('/billing')->assertOk();
+
+    expect(portalPayload($response)['pendingCheckoutId'])->toBeNull()
+        ->and(portalPayload($response)['state'])->toBe('active');
+});
+
+it('reports the wait as over to a polling portal once subscribed', function () {
+    waitOnCheckout($this->user);
+
+    $this->createSubscription($this->user);
+
+    $this->actingAs($this->user)->getJson('/'.Payable::path().'/status')
+        ->assertOk()
+        ->assertJsonPath('pending', false)
+        ->assertJsonPath('subscribed', true);
+});

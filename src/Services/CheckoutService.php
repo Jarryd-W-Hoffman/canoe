@@ -59,6 +59,14 @@ class CheckoutService implements CheckoutServiceContract
             throw BillingException::withoutBillingProfile();
         }
 
+        // Paddle's webhook can beat the browser here: the subscription is
+        // already in place by the time the overlay closes and the portal
+        // reports the checkout. Recording a wait now would be a wait for
+        // something that has already happened, and nothing would clear it.
+        if ($billable->subscribed()) {
+            return;
+        }
+
         $this->customers->setPendingCheckout($billable, $checkoutId);
     }
 
@@ -70,13 +78,18 @@ class CheckoutService implements CheckoutServiceContract
     /**
      * The checkout the billable is waiting on, if it is still worth waiting.
      *
-     * The wait ends when Paddle confirms the checkout by webhook. A webhook
-     * that never arrives would otherwise leave the customer watching a
-     * spinner forever, so the wait expires and the portal falls back to the
-     * subscription state it can actually see.
+     * The wait ends when the subscription turns up, or when it is clear it
+     * never will. Paddle confirms a checkout by webhook, and a webhook that
+     * is lost would otherwise leave the customer watching a spinner forever,
+     * so the wait also expires on its own.
      */
     public function pendingFor(Billable $billable): ?string
     {
+        // Whatever the customer was waiting for has arrived.
+        if ($billable->subscribed()) {
+            return null;
+        }
+
         $customer = $this->customers->for($billable);
 
         $checkoutId = $customer?->pending_checkout_id;

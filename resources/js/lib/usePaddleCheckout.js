@@ -70,25 +70,30 @@ export function usePaddleCheckout({ portalPath, initiallyPending, onError }) {
     polling.current = true;
     setPending(true);
 
-    for (let attempt = 0; attempt < POLL_ATTEMPTS; attempt++) {
-      await sleep(POLL_INTERVAL);
+    try {
+      for (let attempt = 0; attempt < POLL_ATTEMPTS; attempt++) {
+        await sleep(POLL_INTERVAL);
 
-      try {
-        const status = await request(`/${portalPath}/status`);
+        try {
+          const status = await request(`/${portalPath}/status`);
 
-        if (!status.pending && status.subscribed) {
-          polling.current = false;
-          router.reload();
-
-          return;
+          if (!status.pending && status.subscribed) {
+            return;
+          }
+        } catch {
+          // Keep polling; the checkout may not have synced yet.
         }
-      } catch {
-        // Keep polling; the checkout may not have synced yet.
       }
-    }
+    } finally {
+      polling.current = false;
 
-    polling.current = false;
-    router.reload();
+      // The banner is local state, and reloading props does not remount the
+      // portal, so the wait has to be called off here or it would outlive
+      // the thing it was waiting for.
+      setPending(false);
+
+      router.reload();
+    }
   }, [portalPath]);
 
   const open = useCallback(

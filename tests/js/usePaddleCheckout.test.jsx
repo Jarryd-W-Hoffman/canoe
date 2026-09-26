@@ -190,6 +190,31 @@ describe("usePaddleCheckout", () => {
     expect(router.reload).not.toHaveBeenCalled();
   });
 
+  it("calls off the wait when polling finishes", async () => {
+    vi.useFakeTimers();
+
+    global.fetch = vi.fn(() =>
+      Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ pending: false, subscribed: true }),
+      })
+    );
+
+    const { result } = setup({ initiallyPending: true });
+
+    expect(result.current.pending).toBe(true);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3500);
+    });
+
+    // The banner must not outlive the thing it was waiting for.
+    expect(result.current.pending).toBe(false);
+    expect(router.reload).toHaveBeenCalled();
+
+    vi.useRealTimers();
+  });
+
   it("stops listening once the portal unmounts", async () => {
     const { unmount } = setup();
 
