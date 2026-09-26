@@ -1,0 +1,152 @@
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { router } from "@inertiajs/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { usePaddleCheckout } from "../../resources/js/lib/usePaddleCheckout";
+
+/** Fire a Paddle event exactly as the root template forwards it. */
+const paddle = async (name, data) =>
+  act(async () => {
+    window.dispatchEvent(
+      new CustomEvent("paddle-event", { detail: { name, data } })
+    );
+
+    // Let the listener's own awaits settle.
+    await Promise.resolve();
+  });
+
+const setup = (overrides = {}) =>
+  renderHook(() =>
+    usePaddleCheckout({
+      portalPath: "billing",
+      initiallyPending: false,
+      onError: () => {},
+      ...overrides,
+    })
+  );
+
+describe("usePaddleCheckout", () => {
+  beforeEach(() => {
+    router.reload = vi.fn();
+    global.fetch = vi.fn(() =>
+      Promise.resolve({ ok: true, json: () => Promise.resolve({ status: "ok" }) })
+    );
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it("ignores a checkout the customer abandoned", async () => {
+    setup();
+
+    // Closed with nothing completed beforehand.
+    await paddle("checkout.closed", {});
+
+    expect(router.reload).not.toHaveBeenCalled();
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it("waits for the overlay to close before reacting", async () => {
+    setup();
+
+    await paddle("checkout.completed", { id: "che_1" });
+
+    expect(router.reload).not.toHaveBeenCalled();
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it("refreshes only the payment method section after updating one", async () => {
+    const { result } = setup();
+
+    await act(async () => {
+      await result.current.open({}, { isPaymentMethodUpdate: true });
+    });
+
+    await paddle("checkout.completed", { transaction_id: "txn_1" });
+    await paddle("checkout.closed", {});
+
+    expect(router.reload).toHaveBeenCalledWith({
+      only: ["paymentMethod", "state", "subscribed"],
+    });
+  });
+
+  it("records the checkout a new subscription came from", async () => {
+    setup();
+
+    await paddle("checkout.completed", { id: "che_9" });
+    await paddle("checkout.closed", {});
+
+    await waitFor(() =>
+      expect(global.fetch).toHaveBeenCalledWith(
+        "/billing/pending-checkout",
+        expect.objectContaining({
+          method: "POST",
+          body: JSON.stringify({ checkout_id: "che_9" }),
+        })
+      )
+    );
+  });
+
+  it("falls back to the transaction id when no checkout id is given", async () => {
+    setup();
+
+    await paddle("checkout.completed", { transaction_id: "txn_7" });
+    await paddle("checkout.closed", {});
+
+    await waitFor(() =>
+      expect(global.fetch).toHaveBeenCalledWith(
+        "/billing/pending-checkout",
+        expect.objectContaining({
+          body: JSON.stringify({ checkout_id: "txn_7" }),
+        })
+      )
+    );
+  });
+
+  it("marks the portal pending once a subscription checkout completes", async () => {
+    const { result } = setup();
+
+    expect(result.current.pending).toBe(false);
+
+    await paddle("checkout.completed", { id: "che_2" });
+    await paddle("checkout.closed", {});
+
+    await waitFor(() => expect(result.current.pending).toBe(true));
+  });
+
+  it("does not treat a payment method update as a new subscription", async () => {
+    const { result } = setup();
+
+    await act(async () => {
+      await result.current.open({}, { isPaymentMethodUpdate: true });
+    });
+
+    await paddle("checkout.completed", { id: "che_3" });
+    await paddle("checkout.closed", {});
+
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+
+  it("forgets a completed checkout once it has acted on it", async () => {
+    setup();
+
+    await paddle("checkout.completed", { id: "che_4" });
+    await paddle("checkout.closed", {});
+    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
+
+    // A second close with nothing completed must not replay the first.
+    await paddle("checkout.closed", {});
+
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("stops listening once the portal unmounts", async () => {
+    const { unmount } = setup();
+
+    unmount();
+
+    await paddle("checkout.completed", { id: "che_5" });
+    await paddle("checkout.closed", {});
+
+    expect(global.fetch).not.toHaveBeenCalled();
+  });
+});

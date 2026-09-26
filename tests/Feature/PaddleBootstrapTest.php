@@ -47,6 +47,18 @@ it('forwards Paddle events to the portal', function () {
         ->toContain("new CustomEvent('paddle-event'");
 });
 
+it('forwards the whole Paddle event object', function () {
+    $html = $this->actingAs($this->user)->get('/billing')->assertOk()->getContent();
+
+    // Paddle calls eventCallback with one { name, data } argument. Declaring
+    // two parameters leaves the second undefined, and the portal then never
+    // hears that a checkout finished.
+    expect($html)->toContain('eventCallback: function (event)')
+        ->not->toContain('eventCallback: function (event, data)');
+
+    expect($html)->toContain('detail: event');
+});
+
 it('loads Paddle.js before the portal bundle', function () {
     $html = $this->actingAs($this->user)->get('/billing')->assertOk()->getContent();
 

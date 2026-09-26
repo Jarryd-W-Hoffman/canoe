@@ -37,9 +37,10 @@
 
         Paddle.Initialize({
             token: @json(\Payable\Payable::paddleConfiguration()['token']),
-            eventCallback: function (event, data) {
+            // Paddle calls this with a single { name, data } object.
+            eventCallback: function (event) {
                 window.dispatchEvent(
-                    new CustomEvent('paddle-event', { detail: { event, data } })
+                    new CustomEvent('paddle-event', { detail: event })
                 );
             },
         });

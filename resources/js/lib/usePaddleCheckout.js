@@ -7,20 +7,30 @@ const POLL_ATTEMPTS = 20;
 const POLL_INTERVAL = 3000;
 
 /**
- * Drives the Paddle overlay checkout and the sync that follows it.
+ * The props worth refetching once a payment method has been captured.
+ * Paddle confirms the rest of the subscription by webhook.
+ */
+const PAYMENT_METHOD_PROPS = ["paymentMethod", "state", "subscribed"];
+
+/**
+ * Drives the Paddle overlay checkout and whatever has to happen after it.
  *
- * A completed checkout does not mean the subscription exists yet: Paddle
- * confirms it by webhook. The portal records the checkout id, then polls
- * until the subscription lands, so the page never claims a plan the
- * backend has not seen.
+ * Paddle reports two events worth listening to. "checkout.completed"
+ * carries the payload and says the customer paid; "checkout.closed" is
+ * empty and only says the overlay went away. Waiting for the second
+ * before reacting means the portal updates as the overlay disappears
+ * rather than behind it.
+ *
+ * A completed subscription checkout does not mean the subscription
+ * exists yet — Paddle confirms that by webhook — so the portal records
+ * the checkout and polls until the backend has seen it. A payment method
+ * update creates no subscription, so it only needs its own section back.
  */
 export function usePaddleCheckout({ portalPath, initiallyPending, onError }) {
   const [pending, setPending] = useState(initiallyPending);
 
-  // A payment-method update never creates a subscription, so there is
-  // nothing to sync afterwards — only a reload once Paddle has saved it.
   const updatingPaymentMethod = useRef(false);
-
+  const completed = useRef(null);
   const polling = useRef(false);
 
   const poll = useCallback(async () => {
@@ -40,6 +50,7 @@ export function usePaddleCheckout({ portalPath, initiallyPending, onError }) {
         if (!status.pending && status.subscribed) {
           polling.current = false;
           router.reload();
+
           return;
         }
       } catch {
@@ -54,6 +65,7 @@ export function usePaddleCheckout({ portalPath, initiallyPending, onError }) {
   const open = useCallback(
     async (checkout, { isPaymentMethodUpdate = false } = {}) => {
       updatingPaymentMethod.current = isPaymentMethodUpdate;
+      completed.current = null;
 
       const paddle = await waitForPaddle();
 
@@ -69,30 +81,43 @@ export function usePaddleCheckout({ portalPath, initiallyPending, onError }) {
   }, [initiallyPending, poll]);
 
   useEffect(() => {
-    const handler = async (event) => {
-      const { event: name, data } = event.detail ?? {};
+    const onPaddleEvent = async (event) => {
+      const { name, data } = event.detail ?? {};
 
-      if (name !== "checkout.closed" || !data) {
+      if (name === "checkout.completed") {
+        completed.current = data ?? {};
+
+        return;
+      }
+
+      if (name !== "checkout.closed") {
+        return;
+      }
+
+      const payload = completed.current;
+
+      completed.current = null;
+
+      // Closed without completing: the customer changed their mind.
+      if (!payload) {
+        updatingPaymentMethod.current = false;
+
         return;
       }
 
       if (updatingPaymentMethod.current) {
         updatingPaymentMethod.current = false;
 
-        if (data.completed) {
-          router.reload();
-        }
+        router.reload({ only: PAYMENT_METHOD_PROPS });
 
         return;
       }
 
-      if (!data.completed) {
-        return;
-      }
-
-      const checkoutId = data.checkout?.id;
+      const checkoutId = payload.id ?? payload.transaction_id;
 
       if (!checkoutId) {
+        router.reload();
+
         return;
       }
 
@@ -101,7 +126,7 @@ export function usePaddleCheckout({ portalPath, initiallyPending, onError }) {
       try {
         await request(`/${portalPath}/pending-checkout`, {
           method: "POST",
-          body: { checkout_id: checkoutId },
+          body: { checkout_id: String(checkoutId) },
         });
 
         poll();
@@ -110,9 +135,9 @@ export function usePaddleCheckout({ portalPath, initiallyPending, onError }) {
       }
     };
 
-    window.addEventListener("paddle-event", handler);
+    window.addEventListener("paddle-event", onPaddleEvent);
 
-    return () => window.removeEventListener("paddle-event", handler);
+    return () => window.removeEventListener("paddle-event", onPaddleEvent);
   }, [portalPath, poll, onError]);
 
   return { pending, open };
