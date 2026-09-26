@@ -108,6 +108,14 @@ class Payable
     }
 
     /**
+     * How long the portal waits on a checkout Paddle has not confirmed.
+     */
+    public static function pendingCheckoutTtl(): int
+    {
+        return (int) config('payable.pending_checkout_ttl', 600);
+    }
+
+    /**
      * The cache store used to remember Paddle's answers.
      */
     public static function cacheStore(): ?string

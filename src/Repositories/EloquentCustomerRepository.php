@@ -25,6 +25,9 @@ class EloquentCustomerRepository implements CustomerRepository
 
     public function setPendingCheckout(Billable $billable, ?string $checkoutId): void
     {
-        $billable->paddleCustomer()?->forceFill(['pending_checkout_id' => $checkoutId])->save();
+        $billable->paddleCustomer()?->forceFill([
+            'pending_checkout_id' => $checkoutId,
+            'pending_checkout_at' => $checkoutId === null ? null : now(),
+        ])->save();
     }
 }

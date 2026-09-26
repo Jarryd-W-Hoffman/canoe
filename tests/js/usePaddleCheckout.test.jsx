@@ -139,6 +139,57 @@ describe("usePaddleCheckout", () => {
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 
+  it("surfaces a checkout error the customer would otherwise never see", async () => {
+    const onError = vi.fn();
+
+    setup({ onError });
+
+    await paddle("checkout.error", "Prefetch API error: 403");
+
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Prefetch API error: 403" })
+    );
+  });
+
+  it("reads the wording out of an object shaped failure", async () => {
+    const onError = vi.fn();
+
+    setup({ onError });
+
+    await paddle("checkout.failed", { message: "Your card was declined." });
+
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({ message: "Your card was declined." })
+    );
+  });
+
+  it("falls back to plain wording when Paddle gives none", async () => {
+    const onError = vi.fn();
+
+    setup({ onError });
+
+    await paddle("checkout.payment.error", {});
+
+    expect(onError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: "Your payment could not be completed. Please try again.",
+      })
+    );
+  });
+
+  it("does not treat a failed checkout as completed", async () => {
+    const onError = vi.fn();
+
+    setup({ onError });
+
+    await paddle("checkout.completed", { id: "che_8" });
+    await paddle("checkout.error", "Something went wrong");
+    await paddle("checkout.closed", {});
+
+    expect(global.fetch).not.toHaveBeenCalled();
+    expect(router.reload).not.toHaveBeenCalled();
+  });
+
   it("stops listening once the portal unmounts", async () => {
     const { unmount } = setup();
 

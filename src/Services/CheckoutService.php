@@ -2,11 +2,13 @@
 
 namespace Payable\Services;
 
+use Illuminate\Support\Carbon;
 use Laravel\Paddle\Subscription;
 use Payable\Contracts\Billable;
 use Payable\Contracts\Repositories\CustomerRepository;
 use Payable\Contracts\Services\CheckoutService as CheckoutServiceContract;
 use Payable\Exceptions\BillingException;
+use Payable\Payable;
 use Payable\Plans\PlanOffering;
 
 class CheckoutService implements CheckoutServiceContract
@@ -65,8 +67,39 @@ class CheckoutService implements CheckoutServiceContract
         $this->customers->setPendingCheckout($billable, null);
     }
 
+    /**
+     * The checkout the billable is waiting on, if it is still worth waiting.
+     *
+     * The wait ends when Paddle confirms the checkout by webhook. A webhook
+     * that never arrives would otherwise leave the customer watching a
+     * spinner forever, so the wait expires and the portal falls back to the
+     * subscription state it can actually see.
+     */
     public function pendingFor(Billable $billable): ?string
     {
-        return $this->customers->for($billable)?->pending_checkout_id;
+        $customer = $this->customers->for($billable);
+
+        $checkoutId = $customer?->pending_checkout_id;
+
+        if (! $checkoutId) {
+            return null;
+        }
+
+        $ttl = Payable::pendingCheckoutTtl();
+
+        if ($ttl < 1) {
+            return $checkoutId;
+        }
+
+        $startedAt = $customer->pending_checkout_at;
+
+        // A wait recorded before this column existed is, by definition, old.
+        if (! $startedAt) {
+            return null;
+        }
+
+        return Carbon::parse($startedAt)->addSeconds($ttl)->isFuture()
+            ? $checkoutId
+            : null;
     }
 }

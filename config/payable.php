@@ -66,6 +66,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Pending Checkout Expiry
+    |--------------------------------------------------------------------------
+    |
+    | After a customer completes a checkout the portal waits for Paddle to
+    | confirm it by webhook. If that webhook never arrives the customer
+    | would wait forever, so the wait expires after this many seconds and
+    | the portal falls back to the subscription state it can actually see.
+    | Set it to zero to wait indefinitely.
+    |
+    */
+
+    'pending_checkout_ttl' => (int) env('PAYABLE_PENDING_CHECKOUT_TTL', 600),
+
+    /*
+    |--------------------------------------------------------------------------
     | Branding
     |--------------------------------------------------------------------------
     |

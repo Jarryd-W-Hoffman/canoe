@@ -119,6 +119,8 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
     'ttl' => (int) env('PAYABLE_CACHE_TTL', 0),
 ],
 
+'pending_checkout_ttl' => (int) env('PAYABLE_PENDING_CHECKOUT_TTL', 600),
+
 'brand' => [
     'color' => env('PAYABLE_BRAND_COLOR', '#10b981'),
     'logo' => null,
@@ -385,6 +387,25 @@ the method they just added. A TTL of `0`, the default, disables caching.
 `prorates` accepts any case of `Payable\Enums\ProrationBehavior`:
 `prorated_immediately` (the default), `prorated_next_billing_period`,
 `full_immediately`, `full_next_billing_period` and `do_not_bill`.
+
+### Waiting on a checkout
+
+A completed checkout does not mean the subscription exists: Paddle confirms
+it by webhook. The portal records the checkout, shows it as pending and polls
+until the backend has seen it.
+
+A webhook that never arrives would leave a customer watching that spinner on
+every page load forever, so the wait expires after
+`PAYABLE_PENDING_CHECKOUT_TTL` seconds (ten minutes by default) and the portal
+falls back to the subscription state it can actually see. Set it to `0` to
+wait indefinitely.
+
+> **Local development:** Paddle cannot reach `127.0.0.1`, so subscription
+> webhooks never arrive and a subscribe will always expire rather than
+> complete. Expose your application with a tunnel — ngrok, Expose, Cloudflare
+> Tunnel — and point both `APP_URL` and the Paddle webhook destination at it
+> to exercise the full flow. Plan changes, cancellations and payment method
+> updates do not depend on webhooks and work locally as they are.
 
 ## How it works
 

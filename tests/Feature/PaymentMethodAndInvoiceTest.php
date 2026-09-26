@@ -59,7 +59,10 @@ it('records the pending checkout id for the billable', function () {
 it('reports pending and subscribed status', function () {
     $user = $this->createBillableUser();
 
-    $user->customer->forceFill(['pending_checkout_id' => 'chk_123'])->save();
+    $user->customer->forceFill([
+        'pending_checkout_id' => 'chk_123',
+        'pending_checkout_at' => now(),
+    ])->save();
 
     $this->actingAs($user)->getJson('/'.Payable::path().'/status')
         ->assertOk()

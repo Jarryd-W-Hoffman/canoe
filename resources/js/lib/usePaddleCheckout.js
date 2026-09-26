@@ -13,6 +13,35 @@ const POLL_INTERVAL = 3000;
 const PAYMENT_METHOD_PROPS = ["paymentMethod", "state", "subscribed"];
 
 /**
+ * Events Paddle raises when a checkout goes wrong. Without these the
+ * overlay closes and the page looks exactly as it did before, leaving a
+ * declined card indistinguishable from a customer changing their mind.
+ */
+const FAILURE_EVENTS = [
+  "checkout.error",
+  "checkout.failed",
+  "checkout.payment.error",
+  "checkout.warning",
+];
+
+/**
+ * Paddle reports failures as a string on some events and an object on
+ * others, so take whichever wording is there.
+ */
+function failureMessage(data) {
+  if (typeof data === "string" && data.trim() !== "") {
+    return data;
+  }
+
+  const detail =
+    data?.message ?? data?.detail ?? data?.error ?? data?.reason ?? null;
+
+  return typeof detail === "string" && detail.trim() !== ""
+    ? detail
+    : "Your payment could not be completed. Please try again.";
+}
+
+/**
  * Drives the Paddle overlay checkout and whatever has to happen after it.
  *
  * Paddle reports two events worth listening to. "checkout.completed"
@@ -83,6 +112,15 @@ export function usePaddleCheckout({ portalPath, initiallyPending, onError }) {
   useEffect(() => {
     const onPaddleEvent = async (event) => {
       const { name, data } = event.detail ?? {};
+
+      if (FAILURE_EVENTS.includes(name)) {
+        // A failed attempt is not a completed one, whatever follows.
+        completed.current = null;
+
+        onError(new Error(failureMessage(data)));
+
+        return;
+      }
 
       if (name === "checkout.completed") {
         completed.current = data ?? {};
