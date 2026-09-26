@@ -140,13 +140,14 @@ named in the URL.
 
 ### Billables
 
+The `billables` section is plain data, so `php artisan config:cache` keeps
+working. Anything needing a closure is registered in a service provider
+instead.
+
 ```php
 'billables' => [
     'user' => [
         'model' => App\Models\User::class,
-        'resolver' => fn ($request) => $request->user(),
-        'authorize' => fn ($request, $billable) =>
-            $request->user()?->getKey() === $billable->getKey(),
         'dashboard_url' => '/dashboard',
         'seat_name' => 'seat',
         'charge_per_seat' => false,
@@ -170,6 +171,10 @@ named in the URL.
     ],
 ],
 ```
+
+Billing a `User` needs nothing beyond `model` and `plans`: the billable is
+resolved as the authenticated user, and a request may only reach the billable
+its own resolver returns.
 
 Plan keys:
 
@@ -249,20 +254,29 @@ Route::middleware(['subscribed:team'])->group(function () {
 ### Protecting routes for Team billing
 
 For a `Team` billable, the resolver and authorize callbacks let you resolve the
-team from the request and verify the acting user has access:
+team from the request and verify the acting user has access. They are closures,
+so they live in `App\Providers\PayableServiceProvider` rather than in the
+config file:
 
 ```php
+// config/payable.php — the data
 'team' => [
     'model' => App\Models\Team::class,
-    'resolver' => fn ($request) =>
-        $request->user()?->currentTeam ?? $request->route('team'),
-    'authorize' => fn ($request, $team) =>
-        $request->user() && ($request->user()->ownsTeam($team) ||
-                             $request->user()->belongsToTeam($team)),
-    // ...
     'charge_per_seat' => true,
     'seat_name' => 'member',
+    'plans' => [/* ... */],
 ],
+```
+
+```php
+// App\Providers\PayableServiceProvider — the behaviour
+use Payable\Contracts\Billable;
+
+Payable::billable(Team::class)
+    ->resolveUsing(fn (Request $request) =>
+        $request->user()?->currentTeam ?? $request->route('team'))
+    ->authorizeUsing(fn (Request $request, Billable $team) =>
+        $request->user()?->ownsTeam($team) || $request->user()?->belongsToTeam($team));
 ```
 
 You can scope the portal to a specific billable with the route parameters:

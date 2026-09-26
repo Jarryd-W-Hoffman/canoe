@@ -1,7 +1,6 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Http\Request;
 
 return [
 
@@ -104,33 +103,33 @@ return [
     |--------------------------------------------------------------------------
     |
     | Here you may define the "billable" models that will be able to receive
-    | subscriptions. A billable is typically a User or a Team. Payable
-    | supports a single active billable type at a time.
+    | subscriptions. A billable is typically a User or a Team.
+    |
+    | This section is plain data so that it survives "php artisan
+    | config:cache". Anything that needs a closure — resolving the billable
+    | from a request, authorizing access to it, vetoing a plan — is
+    | registered in a service provider instead. See the published
+    | App\Providers\PayableServiceProvider.
     |
     | Each billable may be configured with:
     |
     |   model            - The Eloquent model that will be billed. It must
     |                      use the Payable\HasBilling trait and implement the
     |                      Payable\Contracts\Billable interface.
-    |   resolver         - Resolves the billable from the incoming request.
-    |   authorize        - Determines if the authenticated user may access
-    |                      the given billable. Without one, a request may
-    |                      only reach the billable its resolver returns.
+    |   dashboard_url    - Where the portal sends the customer when done.
     |   seat_name        - The label used when billing per seat.
     |   charge_per_seat  - Determine if the plans support per-seat billing.
     |   plans            - The subscription plans offered to this billable.
+    |
+    | By default a billable is resolved as the authenticated user, and a
+    | request may only reach the billable its own resolver returns. Billing
+    | a User needs nothing more than that.
     |
     */
 
     'billables' => [
         'user' => [
             'model' => User::class,
-            'resolver' => function (Request $request) {
-                return $request->user();
-            },
-            'authorize' => function (Request $request, $billable) {
-                return $request->user() && $request->user()->getKey() === $billable->getKey();
-            },
             'dashboard_url' => '/dashboard',
             'seat_name' => 'seat',
             'charge_per_seat' => false,
