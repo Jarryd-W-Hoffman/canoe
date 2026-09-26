@@ -12,6 +12,7 @@ import Toast from "../Components/Toast";
 import { request } from "../lib/api";
 import { formatDate } from "../lib/format";
 import { usePaddleCheckout } from "../lib/usePaddleCheckout";
+import { useRetainedValue } from "../lib/useMountTransition";
 
 export default function Portal(props) {
   const {
@@ -41,6 +42,10 @@ export default function Portal(props) {
   const [error, setError] = useState(flash?.error ?? null);
   const [busy, setBusy] = useState(null);
   const [confirming, setConfirming] = useState(null);
+
+  // The dialog is closed by taking its subject away, but it is still on
+  // screen while it fades, so it keeps rendering what it last asked about.
+  const dialog = useRetainedValue(confirming);
 
   const onError = useCallback(
     (thrown) => setError(thrown?.message ?? "Something went wrong."),
@@ -444,7 +449,7 @@ export default function Portal(props) {
         confirmLabel="Change plan"
         busy={busy?.startsWith("plan:")}
         onConfirm={() => {
-          const plan = confirming.plan;
+          const plan = dialog.plan;
           setConfirming(null);
           changePlan(plan, seat.enabled ? seat.count : null);
         }}
@@ -457,7 +462,7 @@ export default function Portal(props) {
         <p>
           New plan:{" "}
           <span className="font-semibold text-gray-900">
-            {confirming?.plan?.name}
+            {dialog?.plan?.name}
           </span>{" "}
           <span className="text-gray-400">({interval})</span>
         </p>

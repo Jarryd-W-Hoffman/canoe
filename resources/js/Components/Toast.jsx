@@ -1,24 +1,15 @@
-import { useEffect, useState } from "react";
-
 import { AlertIcon } from "./Icons";
+import { useMountTransition, useRetainedValue } from "../lib/useMountTransition";
+
+const DURATION = 200;
 
 export default function Toast({ message, onDismiss }) {
-  const [visible, setVisible] = useState(false);
+  const { mounted, visible } = useMountTransition(Boolean(message), DURATION);
 
-  useEffect(() => {
-    if (!message) {
-      setVisible(false);
+  // Keep the wording on screen while the toast fades back out.
+  const shown = useRetainedValue(message);
 
-      return;
-    }
-
-    // Mount hidden, then transition in on the next frame.
-    const frame = requestAnimationFrame(() => setVisible(true));
-
-    return () => cancelAnimationFrame(frame);
-  }, [message]);
-
-  if (!message) {
+  if (!mounted) {
     return null;
   }
 
@@ -30,12 +21,13 @@ export default function Toast({ message, onDismiss }) {
       <div
         className={[
           "pointer-events-auto mx-auto flex max-w-md items-start gap-3 rounded-xl border border-red-200",
-          "bg-red-50 px-4 py-3 text-sm text-red-700 shadow-lg transition-all duration-200",
+          "bg-red-50 px-4 py-3 text-sm text-red-700 shadow-lg",
+          "transition duration-200 ease-out motion-reduce:transition-none",
           visible ? "translate-y-0 opacity-100" : "-translate-y-3 opacity-0",
         ].join(" ")}
       >
         <AlertIcon className="mt-0.5 h-5 w-5 shrink-0 text-red-500" />
-        <span className="flex-1">{message}</span>
+        <span className="flex-1">{shown}</span>
         <button
           type="button"
           aria-label="Dismiss"
