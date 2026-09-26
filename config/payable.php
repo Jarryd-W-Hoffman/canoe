@@ -121,6 +121,9 @@ return [
     |   charge_per_seat  - Determine if the plans support per-seat billing.
     |   plans            - The subscription plans offered to this billable.
     |
+    | Paddle price IDs differ between sandbox and production, so read them
+    | from the environment rather than hard coding them here.
+    |
     | By default a billable is resolved as the authenticated user, and a
     | request may only reach the billable its own resolver returns. Billing
     | a User needs nothing more than that.
@@ -137,8 +140,8 @@ return [
                 [
                     'name' => 'Starter',
                     'short_description' => null,
-                    'monthly_id' => 'pri_monthly_starter',
-                    'yearly_id' => 'pri_yearly_starter',
+                    'monthly_id' => env('PAYABLE_STARTER_MONTHLY', 'pri_monthly_starter'),
+                    'yearly_id' => env('PAYABLE_STARTER_YEARLY', 'pri_yearly_starter'),
                     'features' => [
                         '10 projects',
                         'Unlimited viewers',
@@ -152,8 +155,8 @@ return [
                 [
                     'name' => 'Pro',
                     'short_description' => 'Best for growing teams',
-                    'monthly_id' => 'pri_monthly_pro',
-                    'yearly_id' => 'pri_yearly_pro',
+                    'monthly_id' => env('PAYABLE_PRO_MONTHLY', 'pri_monthly_pro'),
+                    'yearly_id' => env('PAYABLE_PRO_YEARLY', 'pri_yearly_pro'),
                     'features' => [
                         'Unlimited projects',
                         'Priority support',

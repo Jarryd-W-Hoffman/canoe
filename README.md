@@ -155,8 +155,8 @@ instead.
             [
                 'name' => 'Pro',
                 'short_description' => 'Best for growing teams',
-                'monthly_id' => 'pri_monthly_pro',
-                'yearly_id' => 'pri_yearly_pro',
+                'monthly_id' => env('PAYABLE_PRO_MONTHLY'),
+                'yearly_id' => env('PAYABLE_PRO_YEARLY'),
                 'features' => [
                     'Unlimited projects',
                     'Priority support',
