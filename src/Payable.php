@@ -217,6 +217,23 @@ class Payable
     }
 
     /**
+     * The URL of one of the portal's compiled assets, stamped with the
+     * asset version.
+     *
+     * The files keep their names from one release to the next, so without
+     * the stamp a browser or CDN holding the old bundle would go on serving
+     * it — even to the full reload Inertia forces when the version changes.
+     */
+    public static function asset(string $path): string
+    {
+        $url = asset('vendor/payable/'.ltrim($path, '/'));
+
+        $version = static::assetVersion();
+
+        return $version === null ? $url : $url.'?id='.urlencode($version);
+    }
+
+    /**
      * The parameters Paddle.js is initialized with.
      *
      * @return array<string, mixed>

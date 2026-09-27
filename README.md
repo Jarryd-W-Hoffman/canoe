@@ -352,6 +352,28 @@ That drops the components into `resources/js/vendor/payable`, and you take on
 resolving and compiling them. Note this is a fork: later package updates will
 not reach the published copies.
 
+### Keeping the portal assets up to date
+
+The compiled bundle is copied into your `public` directory, so updating the
+package does not update the copy your application serves. Republish it after
+every update:
+
+```bash
+php artisan vendor:publish --tag="payable-assets" --force
+```
+
+To make that automatic, add it to the `post-update-cmd` scripts in your
+application's `composer.json`:
+
+```json
+"post-update-cmd": [
+    "@php artisan vendor:publish --tag=payable-assets --force"
+]
+```
+
+The asset URLs carry a hash of the bundle, so browsers and CDNs fetch the new
+files as soon as they are published.
+
 ### Customizing the portal
 
 The root template can be published and edited — it is where Paddle.js is

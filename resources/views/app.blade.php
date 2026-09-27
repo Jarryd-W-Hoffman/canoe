@@ -11,7 +11,7 @@
         :root { --payable-brand: {{ \Payable\Payable::brandColor() }}; }
     </style>
 
-    <link rel="stylesheet" href="{{ asset('vendor/payable/payable.css') }}">
+    <link rel="stylesheet" href="{{ \Payable\Payable::asset('payable.css') }}">
 
     @inertiaHead
 </head>
@@ -46,6 +46,6 @@
         });
     </script>
 
-    <script type="module" src="{{ asset('vendor/payable/payable.js') }}"></script>
+    <script type="module" src="{{ \Payable\Payable::asset('payable.js') }}"></script>
 </body>
 </html>

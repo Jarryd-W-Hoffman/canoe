@@ -78,3 +78,14 @@ it('falls back to the contents of a manifest it cannot read a version from', fun
 it('has no version when the assets have not been published', function () {
     expect(Payable::assetVersion())->toBeNull();
 });
+
+it('stamps the asset URLs with the version so caches let go of old bundles', function () {
+    writeManifest('{"version":"abc123"}');
+
+    expect(Payable::asset('payable.js'))->toBe(asset('vendor/payable/payable.js').'?id=abc123')
+        ->and(Payable::asset('payable.css'))->toBe(asset('vendor/payable/payable.css').'?id=abc123');
+});
+
+it('leaves the asset URLs unstamped when the assets have not been published', function () {
+    expect(Payable::asset('payable.js'))->toBe(asset('vendor/payable/payable.js'));
+});
