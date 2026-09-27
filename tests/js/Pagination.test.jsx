@@ -1,5 +1,17 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Component tests care about what is rendered and which visits are asked
+// for, not about Inertia itself. The smoke test uses the real thing.
+vi.mock("@inertiajs/react", () => ({
+  Link: ({ children, href, ...props }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+  router: { reload: vi.fn(), visit: vi.fn(), get: vi.fn() },
+  usePage: () => ({ props: { brand: {}, appName: "Acme", flash: {} } }),
+}));
 
 import Pagination from "../../resources/js/Components/Pagination";
 

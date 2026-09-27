@@ -506,6 +506,7 @@ composer analyse   # PHPStan (Larastan) at level 5
 composer check     # all three
 
 npm test           # Vitest + Testing Library, for the React components
+npm run test:smoke # the server-to-client seam, after `composer test`
 npm run build      # compile the portal bundle into public/vendor/payable
 npm run dev        # rebuild the bundle on change
 ```
@@ -514,5 +515,16 @@ The PHP tests assert the props the portal is rendered with, since that is what
 the server is responsible for. What the portal does with those props — the
 page window on the invoice paginator, the state of a plan card's button — is
 covered by the component tests.
+
+Neither sees the boundary between them, which is where this package has broken
+most often: a client reading the page object from somewhere the server never
+wrote it, a Paddle callback declared with the wrong number of parameters, an
+environment never set. Each left both suites green and the portal blank or
+inert.
+
+`npm run test:smoke` covers that boundary. The PHP suite writes a real portal
+render to `tests/js/__fixtures__/portal.html`, and the smoke test runs the real
+Inertia client and the real Paddle bootstrap against it — so it has to run
+after `composer test`, which is why CI gives it its own job.
 
 [paddle-dashboard]: https://vendor.paddle.com

@@ -10,3 +10,6 @@
 # serves it without needing Node or a build step, so the bundle is committed.
 /public/vendor/*
 !/public/vendor/payable/
+
+# Written by the PHP suite for the frontend smoke test.
+/tests/js/__fixtures__/

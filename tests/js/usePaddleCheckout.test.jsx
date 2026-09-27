@@ -2,6 +2,18 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { router } from "@inertiajs/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+// Component tests care about what is rendered and which visits are asked
+// for, not about Inertia itself. The smoke test uses the real thing.
+vi.mock("@inertiajs/react", () => ({
+  Link: ({ children, href, ...props }) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+  router: { reload: vi.fn(), visit: vi.fn(), get: vi.fn() },
+  usePage: () => ({ props: { brand: {}, appName: "Acme", flash: {} } }),
+}));
+
 import { usePaddleCheckout } from "../../resources/js/lib/usePaddleCheckout";
 
 /** Fire a Paddle event exactly as the root template forwards it. */
