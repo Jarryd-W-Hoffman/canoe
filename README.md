@@ -124,6 +124,9 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
 
 'cancellation' => env('PAYABLE_CANCELLATION', 'end_of_period'),
 
+// Null lets Paddle follow the customer's browser.
+'checkout_locale' => env('PAYABLE_CHECKOUT_LOCALE', 'en'),
+
 'brand' => [
     'color' => env('PAYABLE_BRAND_COLOR', '#10b981'),
     'logo' => null,
@@ -156,6 +159,7 @@ instead.
         'dashboard_url' => '/dashboard',
         'seat_name' => 'seat',
         'charge_per_seat' => false,
+        'max_seats' => 100,
         'plans' => [
             [
                 'name' => 'Pro',
@@ -213,7 +217,9 @@ class User extends Authenticatable implements Billable
 
 The trait supplies everything the contract requires, so implementing it costs
 one word and lets Payable — and your editor and static analysis — know what a
-billable can do. A Paddle customer is created automatically when the model is.
+billable can do. Its Paddle customer is created the first time it checks
+out, not when the model is created, so signing up never waits on Paddle or
+fails because Paddle is unreachable.
 
 `implements` takes a list, so the contract sits alongside anything else your
 model already declares:
@@ -298,6 +304,10 @@ the `authorize` callback.
 Set `charge_per_seat` to `true` on the billable. The portal shows seat
 quantity controls; the selected quantity is used as the checkout `quantity`
 and stored on the subscription item when swapping.
+
+A subscription may have up to `max_seats` seats, 100 by default. Paddle caps
+the quantity of each price at 100 too, unless the price is configured to
+allow more, so raise the limit on your Paddle prices when you raise it here.
 
 ### Customizing plan eligibility
 
@@ -434,14 +444,25 @@ wait indefinitely.
 ## How it works
 
 1. The portal page is server-rendered with the current state:
-   - plans + pricing previews (via `previewPrices`)
+   - plans + pricing previews (via `previewPrices`), the one Paddle call the
+     first render makes
    - the billable's subscription state and trial
-   - paginated invoices (the upcoming invoice pinned to the top counts as the first item on page 1) and last/next payment
    - the Paddle.js initialization (`environment` + `client_side_token`)
+
+   Everything else the portal needs from Paddle is an Inertia deferred prop,
+   so the page paints without waiting on it. The client then loads three
+   groups in parallel, showing a placeholder for each until it arrives:
+   the last and next payment, the payment method, and the paginated
+   invoices (the upcoming invoice pinned to the top counts as the first item
+   on page 1).
+   - the URLs of the endpoints below, scoped to the billable being shown
+     (`/billing/{type}/{id}/...`), so a team's portal acts on the team
 2. Subscribing or changing plans calls a JSON endpoint that returns a
    `Paddle.Checkout.open(...)` configuration for an overlay checkout.
 3. On checkout completion, the frontend records the returned `checkout_id`
-   via `POST /payable/pending-checkout` and polls `GET /payable/status`.
+   via `POST /billing/{type}/{id}/pending-checkout` and polls
+   `GET /billing/{type}/{id}/status`. Each endpoint is also available
+   unscoped (`/billing/status`, etc.), acting on the default billable.
 4. When Paddle delivers the subscription webhook, Cashier creates the local
    subscription; Payable clears the pending checkout id (and cancels any
    sibling active subscriptions) and the page reloads into the subscribed

@@ -2,7 +2,9 @@
 
 namespace Payable\Services;
 
+use Closure;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Laravel\Paddle\Payment;
 use Payable\Billables\BillableConfiguration;
 use Payable\Contracts\Billable;
@@ -50,21 +52,25 @@ class PortalService implements PortalServiceContract
 
         $interval = $current?->interval;
 
-        $prices = PricePreviews::fetch($this->paddle, $billable, $configuration->plans(), $request->ip());
+        // Each of these is a Paddle call, so they are made only when a prop
+        // that needs them is resolved, and at most once per request. The
+        // requests that load deferred props, and invoice pages, then skip
+        // the calls they have no use for.
+        $cards = $this->once(fn () => new OfferingPresenter(
+            PricePreviews::fetch($this->paddle, $billable, $configuration->plans(), $request->ip())
+        ));
 
-        $cards = new OfferingPresenter($prices);
-
-        $upcoming = UpcomingInvoice::fromPaddle(
+        $upcoming = $this->once(fn () => UpcomingInvoice::fromPaddle(
             $subscription ? $this->paddle->nextTransaction($subscription) : null
-        );
+        ));
 
         return [
             'state' => PortalState::for($subscription, (bool) $pendingCheckoutId)->value,
             'subscribed' => $this->subscriptionService->isSubscribed($billable),
-            'currentPlan' => $current ? $cards->present($current) : null,
+            'currentPlan' => fn () => $current ? $cards()->present($current) : null,
             'currentInterval' => $interval?->value,
             'defaultInterval' => ($interval ?? BillingInterval::Monthly)->value,
-            'plans' => $this->planCards($configuration, $cards),
+            'plans' => fn () => $this->planCards($configuration, $cards()),
             'trial' => [
                 'onTrial' => (bool) $subscription?->onTrial(),
                 'endsAt' => $subscription?->trial_ends_at?->toDateTimeString(),
@@ -84,15 +90,30 @@ class PortalService implements PortalServiceContract
                 'enabled' => $billable->chargePerSeat(),
                 'count' => $billable->seatCount(),
                 'label' => $billable->seatName(),
+                'max' => $configuration->maxSeats(),
             ],
-            'invoices' => $this->invoices->historyFor($billable, $type, $upcoming),
-            'paymentMethod' => $this->paymentMethods->currentFor($billable)->toArray(),
-            'lastPayment' => $this->payment($subscription?->lastPayment()),
-            'nextPayment' => $this->payment($subscription ? $this->paddle->nextPayment($subscription) : null),
-            'upcomingInvoice' => $upcoming?->toArray(),
+
+            // Everything else Paddle has to be asked for is deferred: the page
+            // paints without it, and the client loads each group in parallel.
+            'lastPayment' => Inertia::defer(
+                fn () => $this->payment($subscription?->lastPayment()), 'payments',
+            ),
+            'nextPayment' => Inertia::defer(
+                fn () => $this->payment($subscription ? $this->paddle->nextPayment($subscription) : null), 'payments',
+            ),
+            'paymentMethod' => Inertia::defer(
+                fn () => $this->paymentMethods->currentFor($billable)->toArray(), 'payment-method',
+            ),
+            'invoices' => Inertia::defer(
+                fn () => $this->invoices->historyFor($billable, $type, $upcoming()), 'invoices',
+            ),
+            'upcomingInvoice' => Inertia::defer(
+                fn () => $upcoming()?->toArray(), 'invoices',
+            ),
+
             'pendingCheckoutId' => $pendingCheckoutId,
             'paddle' => Payable::paddleConfiguration(),
-            'portalPath' => Payable::path(),
+            'routes' => $this->routesFor($billable, $type),
             'dashboardUrl' => $configuration->dashboardUrl(),
             'termsUrl' => Payable::termsUrl(),
             'privacyUrl' => Payable::privacyUrl(),
@@ -109,6 +130,29 @@ class PortalService implements PortalServiceContract
         return [
             'pending' => (bool) $this->checkout->pendingFor($billable),
             'subscribed' => $this->subscriptionService->isSubscribed($billable),
+        ];
+    }
+
+    /**
+     * The endpoints the portal calls, scoped to the billable it is showing.
+     *
+     * @return array<string, string>
+     */
+    protected function routesFor(Billable $billable, string $type): array
+    {
+        $route = fn (string $name) => route('payable.billable.'.$name, [
+            'type' => $type,
+            'id' => $billable->getKey(),
+        ]);
+
+        return [
+            'status' => $route('status'),
+            'subscribe' => $route('subscription.store'),
+            'changePlan' => $route('subscription.update'),
+            'cancel' => $route('subscription.cancel'),
+            'resume' => $route('subscription.resume'),
+            'paymentMethod' => $route('subscription.payment-method.update'),
+            'pendingCheckout' => $route('pending-checkout.store'),
         ];
     }
 
@@ -131,6 +175,31 @@ class PortalService implements PortalServiceContract
         }
 
         return $grouped;
+    }
+
+    /**
+     * Wrap a callback so it runs on first use and its answer is reused.
+     *
+     * @template TValue
+     *
+     * @param  callable(): TValue  $callback
+     * @return Closure(): TValue
+     */
+    protected function once(callable $callback): Closure
+    {
+        $resolved = false;
+
+        $value = null;
+
+        return function () use ($callback, &$resolved, &$value) {
+            if (! $resolved) {
+                $value = $callback();
+
+                $resolved = true;
+            }
+
+            return $value;
+        };
     }
 
     /**

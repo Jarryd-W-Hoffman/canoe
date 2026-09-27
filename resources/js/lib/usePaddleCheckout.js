@@ -54,8 +54,11 @@ function failureMessage(data) {
  * exists yet — Paddle confirms that by webhook — so the portal records
  * the checkout and polls until the backend has seen it. A payment method
  * update creates no subscription, so it only needs its own section back.
+ *
+ * The endpoints come from the server, scoped to the billable the portal is
+ * showing, so a team's checkout is recorded against the team.
  */
-export function usePaddleCheckout({ portalPath, initiallyPending, onError }) {
+export function usePaddleCheckout({ routes, initiallyPending, onError }) {
   const [pending, setPending] = useState(initiallyPending);
 
   const updatingPaymentMethod = useRef(false);
@@ -75,7 +78,7 @@ export function usePaddleCheckout({ portalPath, initiallyPending, onError }) {
         await sleep(POLL_INTERVAL);
 
         try {
-          const status = await request(`/${portalPath}/status`);
+          const status = await request(routes.status);
 
           if (!status.pending && status.subscribed) {
             return;
@@ -94,7 +97,7 @@ export function usePaddleCheckout({ portalPath, initiallyPending, onError }) {
 
       router.reload();
     }
-  }, [portalPath]);
+  }, [routes.status]);
 
   const open = useCallback(
     async (checkout, { isPaymentMethodUpdate = false } = {}) => {
@@ -167,7 +170,7 @@ export function usePaddleCheckout({ portalPath, initiallyPending, onError }) {
       setPending(true);
 
       try {
-        await request(`/${portalPath}/pending-checkout`, {
+        await request(routes.pendingCheckout, {
           method: "POST",
           body: { checkout_id: String(checkoutId) },
         });
@@ -181,7 +184,7 @@ export function usePaddleCheckout({ portalPath, initiallyPending, onError }) {
     window.addEventListener("paddle-event", onPaddleEvent);
 
     return () => window.removeEventListener("paddle-event", onPaddleEvent);
-  }, [portalPath, poll, onError]);
+  }, [routes.pendingCheckout, poll, onError]);
 
   return { pending, open };
 }

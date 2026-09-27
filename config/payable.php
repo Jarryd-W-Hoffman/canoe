@@ -10,8 +10,8 @@ return [
     |--------------------------------------------------------------------------
     |
     | This is the URI path where the billing portal will be available. The
-    | portal is a self-contained Blade application that is decoupled from
-    | the rest of your application's frontend.
+    | portal is a self-contained Inertia application with its own compiled
+    | assets, so your application needs no frontend setup of its own.
     |
     */
 
@@ -96,6 +96,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Checkout Language
+    |--------------------------------------------------------------------------
+    |
+    | The language Paddle's checkout opens in, as one of the locale codes
+    | Paddle supports. Set it to null to let Paddle follow the customer's
+    | browser instead.
+    |
+    */
+
+    'checkout_locale' => env('PAYABLE_CHECKOUT_LOCALE', 'en'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Branding
     |--------------------------------------------------------------------------
     |
@@ -149,6 +162,9 @@ return [
     |   dashboard_url    - Where the portal sends the customer when done.
     |   seat_name        - The label used when billing per seat.
     |   charge_per_seat  - Determine if the plans support per-seat billing.
+    |   max_seats        - The most seats a subscription may be billed for.
+    |                      Paddle caps each price's quantity at 100 unless
+    |                      the price allows more, so raise both together.
     |   plans            - The subscription plans offered to this billable.
     |
     | Paddle price IDs differ between sandbox and production, so read them
@@ -166,6 +182,7 @@ return [
             'dashboard_url' => '/dashboard',
             'seat_name' => 'seat',
             'charge_per_seat' => false,
+            'max_seats' => 100,
             'plans' => [
                 [
                     'name' => 'Starter',

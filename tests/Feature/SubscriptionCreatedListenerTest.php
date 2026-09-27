@@ -6,7 +6,7 @@ use Laravel\Paddle\Events\SubscriptionCreated;
 it('clears the pending checkout id when a subscription is created', function () {
     $user = $this->createBillableUser();
 
-    $user->customer->forceFill(['pending_checkout_id' => 'chk_123'])->save();
+    $this->createCustomer($user)->forceFill(['pending_checkout_id' => 'chk_123'])->save();
 
     $subscription = $this->createSubscription($user, 'pri_starter_monthly', ['paddle_id' => 'sub_new']);
 

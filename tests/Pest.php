@@ -6,16 +6,60 @@ use Payable\Tests\TestCase;
 uses(TestCase::class)->in(__DIR__);
 
 /**
- * The props the portal page was rendered with.
+ * The props the portal page was first rendered with.
  *
  * The portal is an Inertia page, so its state travels as the page object
- * in the root view rather than as markup.
+ * in the root view rather than as markup. Anything slow to fetch from
+ * Paddle is deferred, so it is missing here.
+ *
+ * @return array<string, mixed>
+ */
+function initialPortalPayload(TestResponse $response): array
+{
+    return $response->viewData('page')['props'] ?? [];
+}
+
+/**
+ * The props the portal ends up with once its deferred props have loaded.
+ *
+ * Loads each deferred group with the partial request the client makes
+ * after the first render, so a test sees what the customer sees.
  *
  * @return array<string, mixed>
  */
 function portalPayload(TestResponse $response): array
 {
-    return $response->viewData('page')['props'] ?? [];
+    $page = $response->viewData('page');
+
+    $props = $page['props'] ?? [];
+
+    foreach ($page['deferredProps'] ?? [] as $group) {
+        $props = array_merge($props, deferredPortalProps($page, $group));
+    }
+
+    return $props;
+}
+
+/**
+ * Request the given deferred props the way the client does.
+ *
+ * @param  array<string, mixed>  $page
+ * @param  array<int, string>  $props
+ * @return array<string, mixed>
+ */
+function deferredPortalProps(array $page, array $props): array
+{
+    // Headers for this request only, so the test's next request is a
+    // plain page load again.
+    return test()
+        ->get($page['url'], [
+            'X-Inertia' => 'true',
+            'X-Inertia-Version' => (string) ($page['version'] ?? ''),
+            'X-Inertia-Partial-Component' => $page['component'],
+            'X-Inertia-Partial-Data' => implode(',', $props),
+        ])
+        ->assertOk()
+        ->json('props');
 }
 
 /**

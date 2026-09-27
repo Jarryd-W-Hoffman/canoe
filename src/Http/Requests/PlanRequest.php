@@ -6,6 +6,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Payable\Contracts\Billable;
 use Payable\Contracts\Services\BillableResolver;
 use Payable\Enums\BillingInterval;
+use Payable\Payable;
 use Payable\Plans\PlanOffering;
 use Payable\Plans\ValidPlan;
 
@@ -50,8 +51,16 @@ abstract class PlanRequest extends FormRequest
         return [
             'plan' => ['required', 'string', $this->rule],
             'interval' => ['required', BillingInterval::rule()],
-            'seats' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'seats' => ['nullable', 'integer', 'min:1', 'max:'.$this->maxSeats()],
         ];
+    }
+
+    /**
+     * The most seats the billable may be billed for.
+     */
+    protected function maxSeats(): int
+    {
+        return Payable::configurationFor($this->billable())?->maxSeats() ?? 100;
     }
 
     /**

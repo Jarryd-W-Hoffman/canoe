@@ -8,7 +8,7 @@ use Payable\Tests\User;
 it('clears the pending checkout id when a transaction completes', function () {
     $user = $this->createBillableUser();
 
-    $user->customer->forceFill(['pending_checkout_id' => 'chk_123'])->save();
+    $this->createCustomer($user)->forceFill(['pending_checkout_id' => 'chk_123'])->save();
 
     $transaction = Transaction::create([
         'billable_type' => User::class,

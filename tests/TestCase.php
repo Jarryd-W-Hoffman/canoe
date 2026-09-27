@@ -5,6 +5,7 @@ namespace Payable\Tests;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
+use Laravel\Paddle\Customer;
 use Laravel\Paddle\Subscription;
 use Laravel\Paddle\SubscriptionItem;
 use Orchestra\Testbench\TestCase as Orchestra;
@@ -250,8 +251,33 @@ abstract class TestCase extends Orchestra
         return $this->actingAs($user);
     }
 
+    /**
+     * Give the billable the Paddle customer a checkout would have created.
+     */
+    protected function createCustomer($billable): Customer
+    {
+        if ($billable->customer) {
+            return $billable->customer;
+        }
+
+        $this->customerCounter++;
+
+        $customer = $billable->customer()->create([
+            'paddle_id' => 'ctm_test_'.$this->customerCounter,
+            'name' => $billable->paddleName(),
+            'email' => $billable->paddleEmail(),
+        ]);
+
+        $billable->setRelation('customer', $customer);
+
+        return $customer;
+    }
+
     protected function createSubscription($user, string $priceId = 'pri_starter_monthly', array $overrides = [])
     {
+        // Subscribing went through a checkout, which made them a customer.
+        $this->createCustomer($user);
+
         $quantity = $overrides['quantity'] ?? 1;
 
         unset($overrides['quantity']);

@@ -1,10 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { waitFor } from "@testing-library/react";
+import { fireEvent, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const FIXTURE = resolve(process.cwd(), "tests/js/__fixtures__/portal.html");
+
+const DEFERRED = resolve(process.cwd(), "tests/js/__fixtures__/portal.deferred.json");
 
 /**
  * The seam between what the server renders and what the frontend expects
@@ -29,6 +31,50 @@ function fixture() {
   }
 
   return readFileSync(FIXTURE, "utf8");
+}
+
+/** The page object the server rendered into the fixture. */
+function renderedPage() {
+  return JSON.parse(
+    document.querySelector('script[data-page="app"]').textContent
+  );
+}
+
+/**
+ * Answer the client's requests for deferred props with what the server
+ * returned for them, recording which props each request asked for.
+ */
+async function serveDeferredProps() {
+  const answers = Object.assign({}, ...Object.values(JSON.parse(readFileSync(DEFERRED, "utf8"))));
+
+  const page = renderedPage();
+
+  const requested = [];
+
+  const { http } = await import("@inertiajs/core");
+
+  http.setClient({
+    request: async (config) => {
+      const only = (config.headers?.["X-Inertia-Partial-Data"] ?? "")
+        .split(",")
+        .filter(Boolean);
+
+      requested.push(only);
+
+      return {
+        status: 200,
+        headers: { "x-inertia": "true" },
+        data: JSON.stringify({
+          component: page.component,
+          url: page.url,
+          version: page.version,
+          props: Object.fromEntries(only.map((prop) => [prop, answers[prop]])),
+        }),
+      };
+    },
+  });
+
+  return requested;
 }
 
 /** The inline script the root template uses to start Paddle.js. */
@@ -91,7 +137,9 @@ describe("the portal bootstrap the server renders", () => {
 });
 
 describe("the portal the client mounts from it", () => {
-  beforeEach(() => {
+  let requested;
+
+  beforeEach(async () => {
     const html = fixture();
 
     document.documentElement.innerHTML = html
@@ -99,6 +147,9 @@ describe("the portal the client mounts from it", () => {
       .replace(/<\/body>[\s\S]*/, "");
 
     vi.resetModules();
+
+    // Every mount goes on to load its deferred props.
+    requested = await serveDeferredProps();
   });
 
   afterEach(() => {
@@ -133,5 +184,68 @@ describe("the portal the client mounts from it", () => {
       expect(text).toContain("Current plan");
       expect(text).not.toContain("You are not subscribed yet.");
     });
+  });
+
+  it("paints before Paddle has answered, then loads the rest", async () => {
+    const page = renderedPage();
+
+    await import("../../resources/js/app.jsx");
+
+    const app = within(document.getElementById("app"));
+
+    // The first paint has the plans, and placeholders for the rest.
+    await app.findByText("Choose your plan");
+
+    expect(app.getByRole("status", { name: "Loading your invoices" })).toBeInTheDocument();
+
+    await app.findByText(/You do not have a payment method on file yet/);
+
+    await waitFor(() =>
+      expect(app.queryByRole("status", { name: /Loading/ })).not.toBeInTheDocument()
+    );
+
+    // Every group the server deferred was asked for, and nothing else.
+    expect(requested.flat().sort()).toEqual(
+      Object.values(page.deferredProps).flat().sort()
+    );
+  });
+
+  it("calls the endpoints the server handed it rather than guessing them", async () => {
+    const page = renderedPage();
+
+    global.fetch = vi.fn(() =>
+      Promise.resolve({ ok: true, json: () => Promise.resolve({ status: "ok" }) })
+    );
+
+    await import("../../resources/js/app.jsx");
+
+    // The page reloads itself after the action; that is not under test.
+    const { router } = await import("@inertiajs/react");
+
+    vi.spyOn(router, "reload").mockImplementation(() => {});
+
+    // Mounting replaced the document's body, so query the app itself.
+    const app = within(document.getElementById("app"));
+
+    fireEvent.click(
+      await app.findByRole("button", { name: "Cancel subscription" })
+    );
+
+    const dialog = await app.findByRole("dialog");
+
+    fireEvent.click(
+      [...dialog.querySelectorAll("button")].find(
+        (button) => button.textContent === "Cancel subscription"
+      )
+    );
+
+    // A team's portal is only a team's portal if its actions say so: the
+    // client must use the billable-scoped url the server rendered.
+    await waitFor(() =>
+      expect(global.fetch).toHaveBeenCalledWith(
+        page.props.routes.cancel,
+        expect.objectContaining({ method: "PUT" })
+      )
+    );
   });
 });

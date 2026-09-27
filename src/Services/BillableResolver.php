@@ -13,7 +13,9 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
  * Resolves the billable a request is acting on and authorizes access to it.
  *
  * A request either names a billable in its URL or implies one through the
- * billable type's configured resolver. Either way the request must be
+ * billable type's configured resolver. A billable named in the route is
+ * honoured even when the caller does not pass it on, so every endpoint
+ * scoped to a billable acts on that billable and never the default one. Either way the request must be
  * allowed to reach it before any billing detail is exposed.
  */
 class BillableResolver implements BillableResolverContract
@@ -27,6 +29,10 @@ class BillableResolver implements BillableResolverContract
      */
     public function resolve(Request $request, ?string $type = null, int|string|null $id = null): Billable
     {
+        $type ??= $request->route('type');
+
+        $id ??= $request->route('id');
+
         $configuration = Payable::billable($type);
 
         abort_if(is_null($configuration), 404);

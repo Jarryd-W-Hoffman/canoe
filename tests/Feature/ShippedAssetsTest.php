@@ -31,7 +31,18 @@ it('ships a manifest so Inertia can version the assets', function () {
     expect(shippedAsset('manifest.json'))->toBeFile();
 
     expect(json_decode(file_get_contents(shippedAsset('manifest.json')), true))
-        ->toHaveKey('built');
+        ->toHaveKey('version');
+});
+
+it('versions the shipped assets by what they contain', function () {
+    // The same hash `npm run build` records, so a bundle rebuilt without
+    // its manifest, or a manifest edited by hand, fails here.
+    $hash = substr(hash('sha256',
+        file_get_contents(shippedAsset('payable.js')).file_get_contents(shippedAsset('payable.css'))
+    ), 0, 16);
+
+    expect(json_decode(file_get_contents(shippedAsset('manifest.json')), true)['version'])
+        ->toBe($hash);
 });
 
 it('bundles the portal page rather than expecting the host to build it', function () {
