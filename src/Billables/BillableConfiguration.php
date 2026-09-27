@@ -55,6 +55,11 @@ class BillableConfiguration
     protected int $maxSeats;
 
     /**
+     * Whether the plans' free trials are offered at all.
+     */
+    protected bool $allowTrials;
+
+    /**
      * Where the portal sends a customer when they are done.
      */
     protected ?string $dashboardUrl;
@@ -76,6 +81,7 @@ class BillableConfiguration
         $this->seatName = $configuration['seat_name'] ?? 'seat';
         $this->chargePerSeat = (bool) ($configuration['charge_per_seat'] ?? false);
         $this->maxSeats = max(1, (int) ($configuration['max_seats'] ?? 100));
+        $this->allowTrials = (bool) ($configuration['allow_trials'] ?? true);
         $this->dashboardUrl = $configuration['dashboard_url'] ?? null;
     }
 
@@ -130,6 +136,17 @@ class BillableConfiguration
     public function maxSeats(): int
     {
         return $this->maxSeats;
+    }
+
+    /**
+     * Determine if the plans' free trials are offered to this billable.
+     *
+     * Switching them off withholds every trial price, so each checkout
+     * bills from the first day whatever trial prices the plans name.
+     */
+    public function allowsTrials(): bool
+    {
+        return $this->allowTrials;
     }
 
     /**

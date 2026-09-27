@@ -62,3 +62,70 @@ it('rejects an invalid plan when swapping', function () {
         'interval' => 'monthly',
     ])->assertStatus(422);
 });
+
+/**
+ * Retire the Starter plan, as an application does when it stops selling a
+ * plan but keeps billing the customers already on it.
+ */
+function archiveStarter(): void
+{
+    config()->set('payable.billables.user.plans.0.archived', true);
+
+    app()->forgetInstance(Payable\Billables\BillableRegistry::class);
+}
+
+it('lets a customer on an archived plan change its seat count', function () {
+    archiveStarter();
+
+    $user = $this->createBillableUser();
+
+    $this->createSubscription($user);
+
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription', [
+        'plan' => 'Starter',
+        'interval' => 'monthly',
+        'seats' => 3,
+    ])->assertOk();
+
+    $item = $user->fresh()->subscription()->items->first();
+
+    expect($item->price_id)->toBe('pri_starter_monthly')
+        ->and((int) $item->quantity)->toBe(3);
+});
+
+it('does not let a customer move onto an archived plan', function () {
+    archiveStarter();
+
+    $user = $this->createBillableUser();
+
+    $this->createSubscription($user, 'pri_pro_monthly');
+
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription', [
+        'plan' => 'Starter',
+        'interval' => 'monthly',
+    ])->assertStatus(422)->assertJsonValidationErrors('plan');
+});
+
+it('does not let a customer onto the other interval of an archived plan they hold', function () {
+    archiveStarter();
+
+    $user = $this->createBillableUser();
+
+    $this->createSubscription($user);
+
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription', [
+        'plan' => 'Starter',
+        'interval' => 'yearly',
+    ])->assertStatus(422)->assertJsonValidationErrors('plan');
+});
+
+it('does not sell an archived plan to a new subscriber', function () {
+    archiveStarter();
+
+    $user = $this->createBillableUser();
+
+    $this->actingAs($user)->postJson('/'.Payable::path().'/subscription', [
+        'plan' => 'Starter',
+        'interval' => 'monthly',
+    ])->assertStatus(422)->assertJsonValidationErrors('plan');
+});

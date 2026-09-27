@@ -75,3 +75,18 @@ it('degrades to an empty answer when Paddle is unreachable', function () {
 
     expect(app(CashierPaddleGateway::class)->savedPaymentMethods('ctm_test_1'))->toBe([]);
 });
+
+it('does not remember a price preview that came back empty', function () {
+    $user = $this->createBillableUser();
+
+    // An empty answer is how the gateway reports that Paddle failed.
+    $inner = Mockery::mock(PaddleGateway::class);
+
+    $inner->shouldReceive('previewPrices')->twice()->andReturn(collect(), collect([(object) ['id' => 'preview']]));
+
+    $gateway = new CachingPaddleGateway($inner, cache()->store('array'), 60);
+
+    expect($gateway->previewPrices($user, ['pri_starter_monthly']))->toBeEmpty()
+        ->and($gateway->previewPrices($user, ['pri_starter_monthly']))->toHaveCount(1)
+        ->and($gateway->previewPrices($user, ['pri_starter_monthly']))->toHaveCount(1);
+});

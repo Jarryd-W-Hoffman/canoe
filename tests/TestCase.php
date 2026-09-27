@@ -68,6 +68,7 @@ abstract class TestCase extends Orchestra
                         'name' => 'Starter',
                         'short_description' => 'Everything you need to get started.',
                         'monthly_id' => 'pri_starter_monthly',
+                        'monthly_trial_id' => 'pri_starter_monthly_trial',
                         'yearly_id' => 'pri_starter_yearly',
                         'monthly_incentive' => '7-day free trial',
                         'yearly_incentive' => 'Save 20%',
@@ -151,7 +152,7 @@ abstract class TestCase extends Orchestra
                 return Http::response(['data' => [
                     'details' => [
                         'line_items' => array_map(function ($item) {
-                            $amount = $item['price_id'] === 'pri_starter_monthly' ? 1900 : (
+                            $amount = in_array($item['price_id'], ['pri_starter_monthly', 'pri_starter_monthly_trial'], true) ? 1900 : (
                                 $item['price_id'] === 'pri_starter_yearly' ? 18200 : (
                                     $item['price_id'] === 'pri_pro_monthly' ? 2900 : 27800
                                 )
@@ -162,7 +163,9 @@ abstract class TestCase extends Orchestra
                                     'id' => $item['price_id'],
                                     'unit_price' => ['amount' => (string) $amount, 'currency_code' => 'USD'],
                                     'billing_cycle' => ['interval' => 'month', 'frequency' => 1],
-                                    'trial_period' => $item['price_id'] === 'pri_starter_monthly'
+                                    // Only the trial price carries a trial, as Paddle
+                                    // would be set up for Payable to gate it.
+                                    'trial_period' => $item['price_id'] === 'pri_starter_monthly_trial'
                                         ? ['interval' => 'day', 'frequency' => 7, 'requires_payment_method' => true]
                                         : null,
                                 ],

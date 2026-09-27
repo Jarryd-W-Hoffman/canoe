@@ -27,6 +27,15 @@ class SubscriptionService implements SubscriptionServiceContract
         return (bool) $billable->subscribed();
     }
 
+    public function eligibleForTrial(Billable $billable): bool
+    {
+        if (! Payable::configurationFor($billable)?->allowsTrials()) {
+            return false;
+        }
+
+        return ! $this->subscriptions->hasEverSubscribed($billable);
+    }
+
     /**
      * @return array<string, mixed>
      *
@@ -45,7 +54,7 @@ class SubscriptionService implements SubscriptionServiceContract
 
         return PaddleRequestFailed::translating(
             'Unable to start the checkout session.',
-            fn () => $this->checkout->sessionFor($billable, $offering, $seats),
+            fn () => $this->checkout->sessionFor($billable, $offering, $seats, $this->eligibleForTrial($billable)),
         );
     }
 
@@ -62,16 +71,25 @@ class SubscriptionService implements SubscriptionServiceContract
 
         $this->assertEligible($billable, $offering);
 
-        if ($subscription->hasPrice($offering->priceId) && $seats === null) {
+        $currentPriceId = $billable->currentPriceId();
+
+        $staying = $offering->billedUnder($currentPriceId);
+
+        if ($staying && $seats === null) {
             throw BillingException::alreadyOnPlan();
         }
+
+        // Changing seats keeps the price the subscription is on, which may be
+        // the trial price; a new plan is always sold at its regular price, as
+        // a trial is never granted by a swap.
+        $priceId = $staying ? $currentPriceId : $offering->priceId;
 
         $subscription->setProrationBehavior(Payable::prorates()->value);
 
         PaddleRequestFailed::translating(
             'We are unable to update your plan right now.',
             fn () => $subscription->swap(
-                $seats === null ? [$offering->priceId] : [$offering->priceId => max(1, $seats)]
+                $seats === null ? [$priceId] : [$priceId => max(1, $seats)]
             ),
         );
     }

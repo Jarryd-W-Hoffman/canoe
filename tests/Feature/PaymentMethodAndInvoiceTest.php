@@ -210,3 +210,41 @@ it('redirects back to the portal when an invoice PDF is not available yet', func
         ->assertRedirect(route('payable.portal', ['type' => 'user', 'id' => $user->getKey()]))
         ->assertSessionHas('payable_error', 'Your invoice is not available for download yet. Please try again shortly.');
 });
+
+it('still reports a Paddle failure it turns into a message on the portal', function () {
+    $user = $this->createBillableUser();
+
+    $transaction = Transaction::create([
+        'billable_type' => User::class,
+        'billable_id' => $user->getKey(),
+        'paddle_id' => 'txn_paddle_down',
+        'invoice_number' => 'INV-1',
+        'status' => Transaction::STATUS_COMPLETED,
+        'currency' => 'USD',
+        'total' => 1900,
+        'tax' => 0,
+        'billed_at' => now(),
+    ]);
+
+    Illuminate\Support\Facades\Http::swap(new Illuminate\Http\Client\Factory(app('events')));
+
+    Illuminate\Support\Facades\Http::fake(array_merge($this->paddleFakeTable(), [
+        'sandbox-api.paddle.com/transactions*' => Illuminate\Support\Facades\Http::response(
+            ['error' => ['type' => 'api_error', 'code' => 'internal_error', 'detail' => 'Paddle fell over.']], 500,
+        ),
+    ]));
+
+    Illuminate\Support\Facades\Log::spy();
+
+    $this->actingAs($user)->get(
+        route('payable.invoices.download', [
+            'type' => 'user',
+            'id' => $user->getKey(),
+            'transaction' => $transaction->getKey(),
+        ])
+    )->assertSessionHas('payable_error', 'Your invoice is not available for download yet. Please try again shortly.');
+
+    Illuminate\Support\Facades\Log::shouldHaveReceived('error')
+        ->once()
+        ->withArgs(fn ($message) => str_contains($message, 'Paddle fell over.'));
+});

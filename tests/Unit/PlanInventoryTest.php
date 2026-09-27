@@ -71,3 +71,12 @@ it('is empty when nothing is configured', function () {
     expect(PlanInventory::empty(User::class)->isEmpty())->toBeTrue()
         ->and(inventory([['name' => 'Pro', 'monthly_id' => 'pri_pro']])->isNotEmpty())->toBeTrue();
 });
+
+it('previews trial prices along with the regular ones', function () {
+    $inventory = PlanInventory::fromConfig('App\\Models\\User', [
+        ['name' => 'Starter', 'monthly_id' => 'pri_m', 'monthly_trial_id' => 'pri_m_trial'],
+    ]);
+
+    expect($inventory->priceIds())->toBe(['pri_m', 'pri_m_trial'])
+        ->and($inventory->findByPriceId('pri_m_trial')?->name())->toBe('Starter');
+});

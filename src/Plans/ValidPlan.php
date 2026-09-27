@@ -35,7 +35,11 @@ class ValidPlan implements ValidationRule
     }
 
     /**
-     * Resolve the named plan to an offering open to new subscriptions.
+     * Resolve the named plan to an offering the billable may be on.
+     *
+     * An archived plan is closed to new subscriptions, but a customer
+     * already holding it is grandfathered in: they may stay on it and
+     * change its seat count, just not move onto it from elsewhere.
      */
     protected function resolve(mixed $name): bool
     {
@@ -45,7 +49,7 @@ class ValidPlan implements ValidationRule
 
         $offering = $configuration->plans()->find($this->interval, $name);
 
-        if (! $offering || $offering->archived()) {
+        if (! $offering || ($offering->archived() && ! $offering->is($this->billable->currentOffering()))) {
             return false;
         }
 

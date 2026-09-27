@@ -16,6 +16,7 @@ final class Plan
 {
     /**
      * @param  array<string, string>  $prices  Paddle price IDs keyed by interval.
+     * @param  array<string, string>  $trialPrices  Paddle price IDs carrying a free trial, keyed by interval.
      * @param  array<string, string|null>  $incentives  Incentive copy keyed by interval.
      * @param  array<string, mixed>  $options
      */
@@ -27,6 +28,7 @@ final class Plan
         private readonly array $incentives = [],
         private readonly array $options = [],
         public readonly bool $archived = false,
+        private readonly array $trialPrices = [],
     ) {}
 
     /**
@@ -40,11 +42,18 @@ final class Plan
     public static function fromConfig(array $config): ?self
     {
         $prices = [];
+        $trialPrices = [];
         $incentives = [];
 
         foreach (BillingInterval::cases() as $interval) {
             if ($priceId = $config[$interval->priceKey()] ?? null) {
                 $prices[$interval->value] = $priceId;
+
+                // A trial price is only a variant of the regular one, so it
+                // means nothing on an interval the plan is not sold on.
+                if ($trialPriceId = $config[$interval->trialPriceKey()] ?? null) {
+                    $trialPrices[$interval->value] = $trialPriceId;
+                }
             }
 
             $incentives[$interval->value] = $config[$interval->incentiveKey()] ?? null;
@@ -62,6 +71,7 @@ final class Plan
             incentives: $incentives,
             options: $config['options'] ?? [],
             archived: (bool) ($config['archived'] ?? false),
+            trialPrices: $trialPrices,
         );
     }
 
@@ -71,6 +81,14 @@ final class Plan
     public function priceId(BillingInterval $interval): ?string
     {
         return $this->prices[$interval->value] ?? null;
+    }
+
+    /**
+     * The Paddle price ID carrying a free trial for the given interval.
+     */
+    public function trialPriceId(BillingInterval $interval): ?string
+    {
+        return $this->trialPrices[$interval->value] ?? null;
     }
 
     /**
@@ -96,7 +114,9 @@ final class Plan
     {
         $priceId = $this->priceId($interval);
 
-        return $priceId === null ? null : new PlanOffering($this, $interval, $priceId);
+        return $priceId === null
+            ? null
+            : new PlanOffering($this, $interval, $priceId, $this->trialPriceId($interval));
     }
 
     /**
@@ -114,10 +134,17 @@ final class Plan
 
     /**
      * The interval the given Paddle price ID is billed on, if it is ours.
+     *
+     * A subscription that began on the trial price stays on it, so both
+     * prices identify the interval.
      */
     public function intervalFor(string $priceId): ?BillingInterval
     {
         $interval = array_search($priceId, $this->prices, strict: true);
+
+        if ($interval === false) {
+            $interval = array_search($priceId, $this->trialPrices, strict: true);
+        }
 
         return $interval === false ? null : BillingInterval::from($interval);
     }
@@ -127,7 +154,7 @@ final class Plan
      */
     public function hasPriceId(string $priceId): bool
     {
-        return in_array($priceId, $this->prices, strict: true);
+        return $this->intervalFor($priceId) !== null;
     }
 
     /**

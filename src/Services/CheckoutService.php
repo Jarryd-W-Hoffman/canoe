@@ -20,7 +20,7 @@ class CheckoutService implements CheckoutServiceContract
     /**
      * @return array<string, mixed>
      */
-    public function sessionFor(Billable $billable, PlanOffering $offering, int $seats = 1): array
+    public function sessionFor(Billable $billable, PlanOffering $offering, int $seats = 1, bool $withTrial = false): array
     {
         $customer = $this->customers->ensureExistsFor($billable);
 
@@ -39,7 +39,7 @@ class CheckoutService implements CheckoutServiceContract
                 ],
                 'items' => [
                     (object) [
-                        'priceId' => $offering->priceId,
+                        'priceId' => $offering->checkoutPriceId($withTrial),
                         'quantity' => max(1, $seats),
                     ],
                 ],

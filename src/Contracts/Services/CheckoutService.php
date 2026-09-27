@@ -15,9 +15,12 @@ interface CheckoutService
     /**
      * The Paddle.js configuration for a checkout onto the given offering.
      *
+     * The checkout sells the offering's trial price only when asked to;
+     * deciding whether the billable has earned a trial is not its call.
+     *
      * @return array<string, mixed>
      */
-    public function sessionFor(Billable $billable, PlanOffering $offering, int $seats = 1): array;
+    public function sessionFor(Billable $billable, PlanOffering $offering, int $seats = 1, bool $withTrial = false): array;
 
     /**
      * Wait on the given checkout until Paddle confirms what came of it.
