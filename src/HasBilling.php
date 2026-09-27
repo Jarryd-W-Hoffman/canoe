@@ -15,26 +15,14 @@ use Payable\Plans\PlanOffering;
  * This trait supplies every method the Payable\Contracts\Billable
  * contract requires, but PHP cannot infer that, so a model using it must
  * also declare `implements \Payable\Contracts\Billable`.
+ *
+ * Creating a model does not create its Paddle customer. That happens when
+ * the model first checks out, so signing up never waits on Paddle, and
+ * never fails because Paddle is unreachable.
  */
 trait HasBilling
 {
     use CashierBillable;
-
-    /**
-     * Boot the billable trait.
-     */
-    public static function bootBillable(): void
-    {
-        static::created(function ($billable) {
-            if ($billable->customer) {
-                return;
-            }
-
-            if ($billable->planInventory()->isNotEmpty()) {
-                $billable->createAsCustomer();
-            }
-        });
-    }
 
     /**
      * The plan and interval the billable is currently subscribed to.

@@ -213,7 +213,9 @@ class User extends Authenticatable implements Billable
 
 The trait supplies everything the contract requires, so implementing it costs
 one word and lets Payable — and your editor and static analysis — know what a
-billable can do. A Paddle customer is created automatically when the model is.
+billable can do. Its Paddle customer is created the first time it checks
+out, not when the model is created, so signing up never waits on Paddle or
+fails because Paddle is unreachable.
 
 `implements` takes a list, so the contract sits alongside anything else your
 model already declares:

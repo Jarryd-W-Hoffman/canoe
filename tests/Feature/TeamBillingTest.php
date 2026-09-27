@@ -121,6 +121,8 @@ it('updates the team payment method', function () {
 });
 
 it('records and reports the pending checkout against the team', function () {
+    $this->createCustomer($this->team);
+
     $this->actingAs($this->user)->postJson($this->teamUrl.'/pending-checkout', [
         'checkout_id' => 'chk_team',
     ])->assertOk();

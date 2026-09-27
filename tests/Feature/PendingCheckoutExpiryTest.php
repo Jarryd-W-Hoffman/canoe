@@ -10,6 +10,9 @@ use Payable\Payable;
  */
 beforeEach(function () {
     $this->user = $this->createBillableUser();
+
+    // Only a customer who has been through a checkout can be waiting on one.
+    $this->createCustomer($this->user);
 });
 
 function waitOnCheckout($user, ?string $at = 'now'): void

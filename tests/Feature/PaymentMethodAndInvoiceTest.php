@@ -49,6 +49,8 @@ it('rejects payment method updates without an active subscription', function () 
 it('records the pending checkout id for the billable', function () {
     $user = $this->createBillableUser();
 
+    $this->createCustomer($user);
+
     $this->actingAs($user)->postJson('/'.Payable::path().'/pending-checkout', [
         'checkout_id' => 'chk_123',
     ])->assertOk();
@@ -59,7 +61,7 @@ it('records the pending checkout id for the billable', function () {
 it('reports pending and subscribed status', function () {
     $user = $this->createBillableUser();
 
-    $user->customer->forceFill([
+    $this->createCustomer($user)->forceFill([
         'pending_checkout_id' => 'chk_123',
         'pending_checkout_at' => now(),
     ])->save();

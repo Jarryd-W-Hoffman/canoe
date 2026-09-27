@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Http;
 use Laravel\Paddle\Transaction;
 use Payable\Tests\User;
 
@@ -77,9 +78,30 @@ it('renders the portal when the Paddle subscription reference is invalid', funct
     expect(portalComponent($response))->toBe('Portal');
 });
 
-it('assigns a Paddle customer when a billable is created', function () {
-    expect($this->user->paddleId())->toBe('ctm_test_1')
-        ->and($this->user->customer->trial_ends_at)->toBeNull();
+it('leaves Paddle alone when a billable is created', function () {
+    // Signing up must not depend on Paddle being reachable. The customer is
+    // created when there is something to bill them for.
+    Http::assertNothingSent();
+
+    expect($this->user->paddleId())->toBeNull();
+});
+
+it('still creates a billable when Paddle is down', function () {
+    Http::fake(['*' => Http::response(null, 503)]);
+
+    $user = $this->createBillableUser(['email' => 'down@example.com']);
+
+    expect($user->exists)->toBeTrue()
+        ->and($user->paddleId())->toBeNull();
+});
+
+it('creates the Paddle customer when the billable first checks out', function () {
+    $this->actingAs($this->user)->postJson('/billing/subscription', [
+        'plan' => 'Pro',
+        'interval' => 'monthly',
+    ])->assertOk();
+
+    expect($this->user->fresh()->paddleId())->toBe('ctm_test_1');
 });
 
 it('does not claim a trial or pending state for a fresh billable', function () {
