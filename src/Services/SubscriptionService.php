@@ -137,9 +137,6 @@ class SubscriptionService implements SubscriptionServiceContract
     }
 
     /**
-     * @throws BillingException
-     */
-    /**
      * Put a subscription back the way it was.
      *
      * That means two different things. A subscription scheduled to cancel

@@ -49,12 +49,7 @@
             "@analyse",
             "@test"
         ],
-        "build:css": "npx @tailwindcss/cli -i resources/css/payable.css -o public/vendor/payable/payable.css --minify",
-        "build:js": "npx esbuild resources/js/app.js --bundle --minify --outfile=public/vendor/payable/payable.js",
-        "build": [
-            "@build:css",
-            "@build:js"
-        ]
+        "build": "npm run build"
     },
     "config": {
         "sort-packages": true,

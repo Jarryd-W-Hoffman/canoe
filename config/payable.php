@@ -10,8 +10,8 @@ return [
     |--------------------------------------------------------------------------
     |
     | This is the URI path where the billing portal will be available. The
-    | portal is a self-contained Blade application that is decoupled from
-    | the rest of your application's frontend.
+    | portal is a self-contained Inertia application with its own compiled
+    | assets, so your application needs no frontend setup of its own.
     |
     */
 

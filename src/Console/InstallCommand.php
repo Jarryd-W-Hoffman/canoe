@@ -56,7 +56,7 @@ class InstallCommand extends Command
         $this->line('  1. Verify the [cashier-migrations] have been published and run [php artisan migrate].');
         $this->line('  2. Add Cashier::routes() to register the Paddle webhook endpoint.');
         $this->line('  3. Configure your Paddle credentials in your .env file.');
-        $this->line('  4. Add the Payable\\Billable trait to your billable model(s).');
+        $this->line('  4. Add the Payable\\HasBilling trait to your billable model(s) and declare them as implementing Payable\\Contracts\\Billable.');
         $this->line('  5. Configure your plans in [config/payable.php] and visit ['.url(Payable::path()).'].');
 
         if (! is_file(public_path('vendor/payable/payable.js'))) {
