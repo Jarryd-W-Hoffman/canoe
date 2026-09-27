@@ -185,13 +185,26 @@ class Payable
      * The version of the portal's compiled assets.
      *
      * Inertia uses this to force a full page load when a deploy has
-     * replaced the bundle the open page was built against.
+     * replaced the bundle the open page was built against. It is the hash
+     * the build recorded, never the file's modification time, which
+     * differs between servers that published the same bundle and would
+     * bounce customers into a full reload behind a load balancer.
      */
     public static function assetVersion(): ?string
     {
         $manifest = public_path('vendor/payable/manifest.json');
 
-        return is_file($manifest) ? (string) filemtime($manifest) : null;
+        if (! is_file($manifest)) {
+            return null;
+        }
+
+        $contents = (string) file_get_contents($manifest);
+
+        $version = json_decode($contents, true)['version'] ?? null;
+
+        // A manifest published before the build recorded a hash is still
+        // the same file on every server, so its contents stand in for one.
+        return is_string($version) && $version !== '' ? $version : md5($contents);
     }
 
     /**
