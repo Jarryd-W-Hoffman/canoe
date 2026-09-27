@@ -35,10 +35,22 @@ class CachingPaddleGateway implements PaddleGateway
             return collect();
         }
 
-        return $this->remember(
-            ['prices', $billable->paddleId(), $ip, ...$priceIds],
-            fn () => $this->gateway->previewPrices($billable, $priceIds, $ip),
-        );
+        $key = $this->key(['prices', $billable->paddleId(), $ip, ...$priceIds]);
+
+        if (($cached = $this->cache->get($key)) !== null) {
+            return $cached;
+        }
+
+        $prices = $this->gateway->previewPrices($billable, $priceIds, $ip);
+
+        // Paddle prices every price it is asked about, so nothing back means
+        // the call failed. Remembering that would strip the prices from every
+        // plan card until the cache expired.
+        if ($prices->isNotEmpty()) {
+            $this->cache->put($key, $prices, $this->seconds);
+        }
+
+        return $prices;
     }
 
     /**
@@ -83,8 +95,16 @@ class CachingPaddleGateway implements PaddleGateway
      */
     protected function remember(array $parts, callable $callback): mixed
     {
-        $key = 'payable:'.sha1(implode('|', array_map(strval(...), $parts)));
+        return $this->cache->remember($this->key($parts), $this->seconds, $callback);
+    }
 
-        return $this->cache->remember($key, $this->seconds, $callback);
+    /**
+     * The cache key for the given parts.
+     *
+     * @param  array<int, string|null>  $parts
+     */
+    protected function key(array $parts): string
+    {
+        return 'payable:'.sha1(implode('|', array_map(strval(...), $parts)));
     }
 }
