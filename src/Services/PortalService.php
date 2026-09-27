@@ -92,7 +92,7 @@ class PortalService implements PortalServiceContract
             'upcomingInvoice' => $upcoming?->toArray(),
             'pendingCheckoutId' => $pendingCheckoutId,
             'paddle' => Payable::paddleConfiguration(),
-            'portalPath' => Payable::path(),
+            'routes' => $this->routesFor($billable, $type),
             'dashboardUrl' => $configuration->dashboardUrl(),
             'termsUrl' => Payable::termsUrl(),
             'privacyUrl' => Payable::privacyUrl(),
@@ -109,6 +109,29 @@ class PortalService implements PortalServiceContract
         return [
             'pending' => (bool) $this->checkout->pendingFor($billable),
             'subscribed' => $this->subscriptionService->isSubscribed($billable),
+        ];
+    }
+
+    /**
+     * The endpoints the portal calls, scoped to the billable it is showing.
+     *
+     * @return array<string, string>
+     */
+    protected function routesFor(Billable $billable, string $type): array
+    {
+        $route = fn (string $name) => route('payable.billable.'.$name, [
+            'type' => $type,
+            'id' => $billable->getKey(),
+        ]);
+
+        return [
+            'status' => $route('status'),
+            'subscribe' => $route('subscription.store'),
+            'changePlan' => $route('subscription.update'),
+            'cancel' => $route('subscription.cancel'),
+            'resume' => $route('subscription.resume'),
+            'paymentMethod' => $route('subscription.payment-method.update'),
+            'pendingCheckout' => $route('pending-checkout.store'),
         ];
     }
 

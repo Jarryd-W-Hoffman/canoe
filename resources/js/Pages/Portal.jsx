@@ -31,7 +31,7 @@ export default function Portal(props) {
     nextPayment,
     lastPayment,
     pendingCheckoutId,
-    portalPath,
+    routes,
     dashboardUrl,
     termsUrl,
     privacyUrl,
@@ -54,7 +54,7 @@ export default function Portal(props) {
   );
 
   const { pending, open } = usePaddleCheckout({
-    portalPath,
+    routes,
     initiallyPending: Boolean(pendingCheckoutId),
     onError,
   });
@@ -100,7 +100,7 @@ export default function Portal(props) {
 
   const subscribe = (plan) =>
     perform(`plan:${plan.name}`, async () => {
-      const { checkout } = await request(`/${portalPath}/subscription`, {
+      const { checkout } = await request(routes.subscribe, {
         method: "POST",
         body: {
           plan: plan.name,
@@ -116,7 +116,7 @@ export default function Portal(props) {
 
   const changePlan = (plan, seats = null) =>
     perform(`plan:${plan.name}`, async () => {
-      await request(`/${portalPath}/subscription`, {
+      await request(routes.changePlan, {
         method: "PUT",
         body: { plan: plan.name, interval, seats },
       });
@@ -126,7 +126,7 @@ export default function Portal(props) {
 
   const updateSeats = (seats) =>
     perform("seats", async () => {
-      await request(`/${portalPath}/subscription`, {
+      await request(routes.changePlan, {
         method: "PUT",
         body: {
           plan: currentPlan.name,
@@ -140,7 +140,7 @@ export default function Portal(props) {
 
   const cancelSubscription = (timing) =>
     perform("cancel", async () => {
-      await request(`/${portalPath}/subscription/cancel`, {
+      await request(routes.cancel, {
         method: "PUT",
         body: { timing },
       });
@@ -151,7 +151,7 @@ export default function Portal(props) {
 
   const resumeSubscription = () =>
     perform("resume", async () => {
-      await request(`/${portalPath}/subscription/resume`, { method: "PUT" });
+      await request(routes.resume, { method: "PUT" });
 
       router.reload();
     });
@@ -159,7 +159,7 @@ export default function Portal(props) {
   const updatePaymentMethod = () =>
     perform("payment-method", async () => {
       const { checkout } = await request(
-        `/${portalPath}/subscription/payment-method`,
+        routes.paymentMethod,
         { method: "PUT" }
       );
 

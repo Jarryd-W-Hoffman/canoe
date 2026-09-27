@@ -30,7 +30,10 @@ const paddle = async (name, data) =>
 const setup = (overrides = {}) =>
   renderHook(() =>
     usePaddleCheckout({
-      portalPath: "billing",
+      routes: {
+        status: "/billing/team/7/status",
+        pendingCheckout: "/billing/team/7/pending-checkout",
+      },
       initiallyPending: false,
       onError: () => {},
       ...overrides,
@@ -89,7 +92,7 @@ describe("usePaddleCheckout", () => {
 
     await waitFor(() =>
       expect(global.fetch).toHaveBeenCalledWith(
-        "/billing/pending-checkout",
+        "/billing/team/7/pending-checkout",
         expect.objectContaining({
           method: "POST",
           body: JSON.stringify({ checkout_id: "che_9" }),
@@ -106,7 +109,7 @@ describe("usePaddleCheckout", () => {
 
     await waitFor(() =>
       expect(global.fetch).toHaveBeenCalledWith(
-        "/billing/pending-checkout",
+        "/billing/team/7/pending-checkout",
         expect.objectContaining({
           body: JSON.stringify({ checkout_id: "txn_7" }),
         })

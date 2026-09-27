@@ -438,10 +438,14 @@ wait indefinitely.
    - the billable's subscription state and trial
    - paginated invoices (the upcoming invoice pinned to the top counts as the first item on page 1) and last/next payment
    - the Paddle.js initialization (`environment` + `client_side_token`)
+   - the URLs of the endpoints below, scoped to the billable being shown
+     (`/billing/{type}/{id}/...`), so a team's portal acts on the team
 2. Subscribing or changing plans calls a JSON endpoint that returns a
    `Paddle.Checkout.open(...)` configuration for an overlay checkout.
 3. On checkout completion, the frontend records the returned `checkout_id`
-   via `POST /payable/pending-checkout` and polls `GET /payable/status`.
+   via `POST /billing/{type}/{id}/pending-checkout` and polls
+   `GET /billing/{type}/{id}/status`. Each endpoint is also available
+   unscoped (`/billing/status`, etc.), acting on the default billable.
 4. When Paddle delivers the subscription webhook, Cashier creates the local
    subscription; Payable clears the pending checkout id (and cancels any
    sibling active subscriptions) and the page reloads into the subscribed

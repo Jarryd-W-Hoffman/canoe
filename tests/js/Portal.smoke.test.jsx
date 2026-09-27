@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { waitFor } from "@testing-library/react";
+import { fireEvent, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const FIXTURE = resolve(process.cwd(), "tests/js/__fixtures__/portal.html");
@@ -133,5 +133,46 @@ describe("the portal the client mounts from it", () => {
       expect(text).toContain("Current plan");
       expect(text).not.toContain("You are not subscribed yet.");
     });
+  });
+
+  it("calls the endpoints the server handed it rather than guessing them", async () => {
+    const page = JSON.parse(
+      document.querySelector('script[data-page="app"]').textContent
+    );
+
+    global.fetch = vi.fn(() =>
+      Promise.resolve({ ok: true, json: () => Promise.resolve({ status: "ok" }) })
+    );
+
+    await import("../../resources/js/app.jsx");
+
+    // The page reloads itself after the action; that is not under test.
+    const { router } = await import("@inertiajs/react");
+
+    vi.spyOn(router, "reload").mockImplementation(() => {});
+
+    // Mounting replaced the document's body, so query the app itself.
+    const app = within(document.getElementById("app"));
+
+    fireEvent.click(
+      await app.findByRole("button", { name: "Cancel subscription" })
+    );
+
+    const dialog = await app.findByRole("dialog");
+
+    fireEvent.click(
+      [...dialog.querySelectorAll("button")].find(
+        (button) => button.textContent === "Cancel subscription"
+      )
+    );
+
+    // A team's portal is only a team's portal if its actions say so: the
+    // client must use the billable-scoped url the server rendered.
+    await waitFor(() =>
+      expect(global.fetch).toHaveBeenCalledWith(
+        page.props.routes.cancel,
+        expect.objectContaining({ method: "PUT" })
+      )
+    );
   });
 });
