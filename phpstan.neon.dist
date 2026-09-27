@@ -4,6 +4,13 @@ includes:
 parameters:
     level: 5
 
+    # Pest 5 needs PHP 8.4, so the test suite cannot run on 8.3. The package
+    # itself supports 8.3, and analysing across the whole supported range is
+    # what holds that claim up.
+    phpVersion:
+        min: 80300
+        max: 80400
+
     paths:
         - src
 

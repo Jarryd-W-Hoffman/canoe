@@ -34,7 +34,8 @@ alone.
 
 ## Requirements
 
-- PHP ^8.3
+- PHP ^8.3 (the test suite itself needs 8.4, as Pest 5 does; the package runs
+  on 8.3 and static analysis is run against the whole range)
 - Laravel ^13
 - Laravel Cashier Paddle (`laravel/cashier-paddle`) with a Paddle Billing account
 
@@ -502,7 +503,7 @@ subscriptions are swapped, or where billing records are read from.
 ```bash
 composer test      # Pest + Testbench, in-memory SQLite, all Paddle calls faked
 composer lint      # Pint
-composer analyse   # PHPStan (Larastan) at level 5
+composer analyse   # PHPStan (Larastan) at level 5, across PHP 8.3-8.4
 composer check     # all three
 
 npm test           # Vitest + Testing Library, for the React components
