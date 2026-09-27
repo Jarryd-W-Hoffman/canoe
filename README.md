@@ -35,7 +35,7 @@ alone.
 ## Requirements
 
 - PHP ^8.3
-- Laravel ^12 | ^13
+- Laravel ^13
 - Laravel Cashier Paddle (`laravel/cashier-paddle`) with a Paddle Billing account
 
 Payable pulls in `inertiajs/inertia-laravel` and registers Inertia itself, so
