@@ -161,6 +161,7 @@ instead.
         'seat_name' => 'seat',
         'charge_per_seat' => false,
         'max_seats' => 100,
+        'allow_trials' => true,
         'plans' => [
             [
                 'name' => 'Pro',
@@ -217,6 +218,20 @@ one:
     'monthly_id' => env('PAYABLE_STARTER_MONTHLY'),             // no trial
     'monthly_trial_id' => env('PAYABLE_STARTER_MONTHLY_TRIAL'), // 14-day trial
     'yearly_id' => env('PAYABLE_STARTER_YEARLY'),
+],
+```
+
+To stop offering trials to a billable altogether, set `allow_trials` to
+`false` on it. Every customer is then sold the regular price and no plan card
+advertises a trial, without having to remove the trial prices from each plan:
+
+```php
+'billables' => [
+    'user' => [
+        'model' => App\Models\User::class,
+        'allow_trials' => false,
+        'plans' => [/* ... */],
+    ],
 ],
 ```
 

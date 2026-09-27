@@ -139,3 +139,35 @@ it('treats the trial price as the plan the customer is already on', function () 
         ->assertStatus(422)
         ->assertJsonPath('message', 'You are already subscribed to this plan.');
 });
+
+/**
+ * Switch trials off for the user billable, as an application does to bill
+ * every customer from the first day.
+ */
+function disallowTrials(): void
+{
+    config()->set('payable.billables.user.allow_trials', false);
+
+    app()->forgetInstance(Payable\Billables\BillableRegistry::class);
+}
+
+it('bills a first-time customer from the first day when trials are switched off', function () {
+    disallowTrials();
+
+    $user = $this->createBillableUser();
+
+    subscribeTo($this, $user, 'Starter')
+        ->assertOk()
+        ->assertJsonPath('checkout.items.0.priceId', 'pri_starter_monthly');
+});
+
+it('advertises no trial when trials are switched off', function () {
+    disallowTrials();
+
+    $user = $this->createBillableUser();
+
+    $payload = portalPayload($this->actingAs($user)->get('/billing')->assertOk());
+
+    expect(starterCard($payload)['trial'])->toBeNull()
+        ->and(starterCard($payload)['price'])->toBe('$19.00');
+});

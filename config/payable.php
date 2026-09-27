@@ -165,6 +165,9 @@ return [
     |   max_seats        - The most seats a subscription may be billed for.
     |                      Paddle caps each price's quantity at 100 unless
     |                      the price allows more, so raise both together.
+    |   allow_trials     - Whether the plans' free trials are offered. Set it
+    |                      to false to bill every customer from the first day,
+    |                      whatever trial prices the plans name.
     |   plans            - The subscription plans offered to this billable.
     |
     | A plan may offer a free trial by naming a second Paddle price per
@@ -192,6 +195,7 @@ return [
             'seat_name' => 'seat',
             'charge_per_seat' => false,
             'max_seats' => 100,
+            'allow_trials' => true,
             'plans' => [
                 [
                     'name' => 'Starter',

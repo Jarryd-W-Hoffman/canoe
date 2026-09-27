@@ -29,6 +29,10 @@ class SubscriptionService implements SubscriptionServiceContract
 
     public function eligibleForTrial(Billable $billable): bool
     {
+        if (! Payable::configurationFor($billable)?->allowsTrials()) {
+            return false;
+        }
+
         return ! $this->subscriptions->hasEverSubscribed($billable);
     }
 

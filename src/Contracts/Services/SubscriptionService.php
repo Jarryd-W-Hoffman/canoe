@@ -23,6 +23,7 @@ interface SubscriptionService
      * A trial is for a customer's first subscription only. Anyone who has
      * held one before — trialing, paid, or since canceled — pays from the
      * start, so ending a subscription can never be used to earn another.
+     * No one is eligible when the billable's configuration turns trials off.
      */
     public function eligibleForTrial(Billable $billable): bool;
 
