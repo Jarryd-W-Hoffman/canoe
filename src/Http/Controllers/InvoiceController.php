@@ -30,6 +30,10 @@ class InvoiceController extends Controller
         try {
             return redirect($this->invoices->downloadUrlFor($billable, $transaction));
         } catch (BillingException $e) {
+            // Handled here rather than by the exception handler, so it has to
+            // be reported here too: a Paddle failure is still worth knowing about.
+            report($e);
+
             return redirect()
                 ->route('payable.portal', ['type' => $type, 'id' => $id])
                 ->with('payable_error', $e->getMessage());

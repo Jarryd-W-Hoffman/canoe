@@ -15,11 +15,7 @@ class PaddleRequestFailed extends BillingException
 {
     public function __construct(string $message, ?Throwable $previous = null)
     {
-        parent::__construct($message);
-
-        if ($previous) {
-            report($previous);
-        }
+        parent::__construct($message, previous: $previous);
     }
 
     /**
@@ -34,6 +30,17 @@ class PaddleRequestFailed extends BillingException
             return $callback();
         } catch (PaddleException|ConnectionException $e) {
             throw new self($message, $e);
+        }
+    }
+
+    /**
+     * Report what Paddle actually did, rather than the message the
+     * customer was shown.
+     */
+    public function report(): void
+    {
+        if ($previous = $this->getPrevious()) {
+            report($previous);
         }
     }
 }

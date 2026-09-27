@@ -5,6 +5,7 @@ namespace Payable\Exceptions;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use RuntimeException;
+use Throwable;
 
 /**
  * A billing operation the customer asked for cannot be carried out.
@@ -18,8 +19,9 @@ class BillingException extends RuntimeException
     public function __construct(
         string $message,
         protected int $status = 422,
+        ?Throwable $previous = null,
     ) {
-        parent::__construct($message);
+        parent::__construct($message, 0, $previous);
     }
 
     public static function alreadySubscribed(): self
@@ -78,6 +80,17 @@ class BillingException extends RuntimeException
     public function status(): int
     {
         return $this->status;
+    }
+
+    /**
+     * Keep the failure out of the error log.
+     *
+     * A customer asking for something their subscription cannot do is not
+     * a fault in the application, so there is nothing here to report.
+     */
+    public function report(): void
+    {
+        //
     }
 
     /**
