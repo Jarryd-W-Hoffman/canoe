@@ -444,10 +444,17 @@ wait indefinitely.
 ## How it works
 
 1. The portal page is server-rendered with the current state:
-   - plans + pricing previews (via `previewPrices`)
+   - plans + pricing previews (via `previewPrices`), the one Paddle call the
+     first render makes
    - the billable's subscription state and trial
-   - paginated invoices (the upcoming invoice pinned to the top counts as the first item on page 1) and last/next payment
    - the Paddle.js initialization (`environment` + `client_side_token`)
+
+   Everything else the portal needs from Paddle is an Inertia deferred prop,
+   so the page paints without waiting on it. The client then loads three
+   groups in parallel, showing a placeholder for each until it arrives:
+   the last and next payment, the payment method, and the paginated
+   invoices (the upcoming invoice pinned to the top counts as the first item
+   on page 1).
    - the URLs of the endpoints below, scoped to the billable being shown
      (`/billing/{type}/{id}/...`), so a team's portal acts on the team
 2. Subscribing or changing plans calls a JSON endpoint that returns a

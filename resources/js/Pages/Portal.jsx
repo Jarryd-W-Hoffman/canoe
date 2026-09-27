@@ -1,4 +1,4 @@
-import { router, usePage } from "@inertiajs/react";
+import { Deferred, router, usePage } from "@inertiajs/react";
 import { useCallback, useMemo, useState } from "react";
 
 import Banner from "../Components/Banner";
@@ -8,6 +8,7 @@ import IntervalToggle from "../Components/IntervalToggle";
 import InvoiceTable from "../Components/InvoiceTable";
 import PlanCard from "../Components/PlanCard";
 import SeatManager from "../Components/SeatManager";
+import Skeleton from "../Components/Skeleton";
 import Toast from "../Components/Toast";
 import { request } from "../lib/api";
 import { formatDate } from "../lib/format";
@@ -251,24 +252,35 @@ export default function Portal(props) {
                 )}
 
                 <div className="mt-4 space-y-2 text-sm text-gray-600">
-                  {nextPayment && (
-                    <p>
-                      Next payment:{" "}
-                      <span className="font-medium text-gray-900">
-                        {nextPayment.amount}
-                      </span>{" "}
-                      {formatDate(nextPayment.date)}
-                    </p>
-                  )}
-                  {lastPayment && !nextPayment && (
-                    <p>
-                      Last payment:{" "}
-                      <span className="font-medium text-gray-900">
-                        {lastPayment.amount}
-                      </span>{" "}
-                      {formatDate(lastPayment.date)}
-                    </p>
-                  )}
+                  <Deferred
+                    data={["nextPayment", "lastPayment"]}
+                    fallback={
+                      currentPlan ? (
+                        <Skeleton label="Loading your payments" lines={["w-56"]} />
+                      ) : (
+                        <></>
+                      )
+                    }
+                  >
+                    {nextPayment && (
+                      <p>
+                        Next payment:{" "}
+                        <span className="font-medium text-gray-900">
+                          {nextPayment.amount}
+                        </span>{" "}
+                        {formatDate(nextPayment.date)}
+                      </p>
+                    )}
+                    {lastPayment && !nextPayment && (
+                      <p>
+                        Last payment:{" "}
+                        <span className="font-medium text-gray-900">
+                          {lastPayment.amount}
+                        </span>{" "}
+                        {formatDate(lastPayment.date)}
+                      </p>
+                    )}
+                  </Deferred>
                   {seat.enabled && currentPlan && (
                     <p>
                       <span className="font-medium text-gray-900">
@@ -410,29 +422,54 @@ export default function Portal(props) {
             </p>
 
             <div className="mt-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
-              <p className="text-sm text-gray-700">
-                {paymentMethod.hasPaymentMethod
-                  ? `Your current payment method is ${paymentMethod.description}.`
-                  : "You do not have a payment method on file yet. Add one to make sure future payments go through."}
-              </p>
+              {/* The children are built before Deferred decides to show them,
+                  so they must cope with paymentMethod not being here yet. */}
+              <Deferred
+                data="paymentMethod"
+                fallback={
+                  <Skeleton
+                    label="Loading your payment method"
+                    lines={["w-72", "w-44"]}
+                  />
+                }
+              >
+                <p className="text-sm text-gray-700">
+                  {paymentMethod?.hasPaymentMethod
+                    ? `Your current payment method is ${paymentMethod.description}.`
+                    : "You do not have a payment method on file yet. Add one to make sure future payments go through."}
+                </p>
 
-              <div className="mt-4">
-                <Button
-                  busy={busy === "payment-method"}
-                  onClick={updatePaymentMethod}
-                >
-                  {paymentMethod.hasPaymentMethod
-                    ? "Update payment method"
-                    : "Add payment method"}
-                </Button>
-              </div>
+                <div className="mt-4">
+                  <Button
+                    busy={busy === "payment-method"}
+                    onClick={updatePaymentMethod}
+                  >
+                    {paymentMethod?.hasPaymentMethod
+                      ? "Update payment method"
+                      : "Add payment method"}
+                  </Button>
+                </div>
+              </Deferred>
             </div>
           </section>
         )}
 
         <section className="mt-12">
           <h2 className="text-lg font-semibold text-gray-900">Invoices</h2>
-          <InvoiceTable invoices={invoices} />
+          <Deferred
+            data="invoices"
+            fallback={
+              <div className="mt-5 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+                <Skeleton
+                  label="Loading your invoices"
+                  lines={["w-full", "w-full", "w-2/3"]}
+                  className="space-y-4"
+                />
+              </div>
+            }
+          >
+            <InvoiceTable invoices={invoices} />
+          </Deferred>
         </section>
 
         <footer className="mt-12 flex flex-col items-start justify-between gap-2 border-t border-gray-200 py-6 text-sm text-gray-500 sm:flex-row sm:items-center">
