@@ -175,7 +175,9 @@ return [
     | trial themselves.
     |
     | Paddle price IDs differ between sandbox and production, so read them
-    | from the environment rather than hard coding them here.
+    | from the environment rather than hard coding them here. A plan whose
+    | price IDs are not set is not offered, so the plans below stay hidden
+    | until you have created their prices in Paddle.
     |
     | By default a billable is resolved as the authenticated user, and a
     | request may only reach the billable its own resolver returns. Billing
@@ -193,15 +195,17 @@ return [
             'plans' => [
                 [
                     'name' => 'Starter',
-                    'short_description' => null,
-                    'monthly_id' => env('PAYABLE_STARTER_MONTHLY', 'pri_monthly_starter'),
+                    'short_description' => 'For individuals and side projects.',
+                    'monthly_id' => env('PAYABLE_STARTER_MONTHLY'),
                     'monthly_trial_id' => env('PAYABLE_STARTER_MONTHLY_TRIAL'),
-                    'yearly_id' => env('PAYABLE_STARTER_YEARLY', 'pri_yearly_starter'),
+                    'yearly_id' => env('PAYABLE_STARTER_YEARLY'),
                     'yearly_trial_id' => env('PAYABLE_STARTER_YEARLY_TRIAL'),
                     'features' => [
-                        '10 projects',
-                        'Unlimited viewers',
-                        '-- Priority support',
+                        '3 projects',
+                        '5 GB storage',
+                        'Community support',
+                        '-- Custom domains',
+                        '-- Team roles and permissions',
                     ],
                     'monthly_incentive' => null,
                     'yearly_incentive' => 'Save 2 months',
@@ -210,15 +214,37 @@ return [
                 ],
                 [
                     'name' => 'Pro',
-                    'short_description' => 'Best for growing teams',
-                    'monthly_id' => env('PAYABLE_PRO_MONTHLY', 'pri_monthly_pro'),
+                    'short_description' => 'For growing teams that ship every week.',
+                    'monthly_id' => env('PAYABLE_PRO_MONTHLY'),
                     'monthly_trial_id' => env('PAYABLE_PRO_MONTHLY_TRIAL'),
-                    'yearly_id' => env('PAYABLE_PRO_YEARLY', 'pri_yearly_pro'),
+                    'yearly_id' => env('PAYABLE_PRO_YEARLY'),
                     'yearly_trial_id' => env('PAYABLE_PRO_YEARLY_TRIAL'),
                     'features' => [
                         'Unlimited projects',
-                        'Priority support',
+                        '100 GB storage',
                         'Custom domains',
+                        'Team roles and permissions',
+                        'Email support',
+                        '-- SAML single sign-on',
+                    ],
+                    'monthly_incentive' => null,
+                    'yearly_incentive' => 'Save 2 months',
+                    'options' => [],
+                    'archived' => false,
+                ],
+                [
+                    'name' => 'Business',
+                    'short_description' => 'For organizations that need control and compliance.',
+                    'monthly_id' => env('PAYABLE_BUSINESS_MONTHLY'),
+                    'monthly_trial_id' => env('PAYABLE_BUSINESS_MONTHLY_TRIAL'),
+                    'yearly_id' => env('PAYABLE_BUSINESS_YEARLY'),
+                    'yearly_trial_id' => env('PAYABLE_BUSINESS_YEARLY_TRIAL'),
+                    'features' => [
+                        'Everything in Pro',
+                        '1 TB storage',
+                        'SAML single sign-on',
+                        'Audit logs',
+                        'Priority support with a 4-hour response time',
                     ],
                     'monthly_incentive' => null,
                     'yearly_incentive' => 'Save 2 months',
