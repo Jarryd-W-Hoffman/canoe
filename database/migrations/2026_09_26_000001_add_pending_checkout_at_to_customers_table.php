@@ -3,6 +3,7 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Payable\Exceptions\CashierNotMigrated;
 
 return new class extends Migration
 {
@@ -15,7 +16,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        if (! Schema::hasTable('customers') || Schema::hasColumn('customers', 'pending_checkout_at')) {
+        if (! Schema::hasTable('customers')) {
+            throw CashierNotMigrated::missingTable('customers');
+        }
+
+        if (Schema::hasColumn('customers', 'pending_checkout_at')) {
             return;
         }
 
