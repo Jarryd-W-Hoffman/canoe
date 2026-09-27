@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Http;
 use Payable\Payable;
 
 it('cancels an active subscription at the end of the billing period', function () {
@@ -70,4 +71,24 @@ it('rejects resuming a subscription that is not on grace period', function () {
 
     $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/resume')
         ->assertStatus(422);
+});
+
+it('tells the customer when Paddle cannot be reached, rather than failing outright', function () {
+    $user = $this->createBillableUser();
+
+    $this->createSubscription($user);
+
+    // The fakes from setUp answer first, so start from a fresh client. The
+    // cancel entry is overridden in place, keeping its place in the table.
+    Http::swap(new Illuminate\Http\Client\Factory(app('events')));
+
+    Http::fake(array_merge($this->paddleFakeTable(), [
+        'sandbox-api.paddle.com/subscriptions/*/cancel' => Http::failedConnection(),
+    ]));
+
+    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/cancel')
+        ->assertStatus(422)
+        ->assertJsonPath('message', 'We are unable to cancel your subscription right now.');
+
+    expect($user->fresh()->subscription()->onGracePeriod())->toBeFalse();
 });

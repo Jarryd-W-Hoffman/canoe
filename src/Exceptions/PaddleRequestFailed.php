@@ -2,6 +2,7 @@
 
 namespace Payable\Exceptions;
 
+use Illuminate\Http\Client\ConnectionException;
 use Laravel\Paddle\Exceptions\PaddleException;
 use Throwable;
 
@@ -23,12 +24,15 @@ class PaddleRequestFailed extends BillingException
 
     /**
      * Run the given Paddle call, translating its failure into this exception.
+     *
+     * Paddle can fail two ways: by answering with an error, or by not
+     * answering at all. Both are the same to the customer.
      */
     public static function translating(string $message, callable $callback): mixed
     {
         try {
             return $callback();
-        } catch (PaddleException $e) {
+        } catch (PaddleException|ConnectionException $e) {
             throw new self($message, $e);
         }
     }
