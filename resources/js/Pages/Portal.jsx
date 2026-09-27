@@ -26,6 +26,7 @@ export default function Portal(props) {
     customer,
     seat,
     invoices,
+    cancellation,
     paymentMethod,
     nextPayment,
     lastPayment,
@@ -70,6 +71,13 @@ export default function Portal(props) {
   // A paused subscription still belongs to the customer, but nothing can be
   // changed on it until it is running again.
   const paused = state === "paused";
+
+  const cancellationTimings = cancellation?.timings ?? ["end_of_period"];
+
+  const offersCancellationChoice = cancellationTimings.length > 1;
+
+  const cancelsImmediately =
+    cancellationTimings.length === 1 && cancellationTimings[0] === "immediately";
 
   const isCurrent = (plan) =>
     Boolean(currentPlan) &&
@@ -130,9 +138,12 @@ export default function Portal(props) {
       router.reload();
     });
 
-  const cancelSubscription = () =>
+  const cancelSubscription = (timing) =>
     perform("cancel", async () => {
-      await request(`/${portalPath}/subscription/cancel`, { method: "PUT" });
+      await request(`/${portalPath}/subscription/cancel`, {
+        method: "PUT",
+        body: { timing },
+      });
 
       setConfirming(null);
       router.reload();
@@ -451,14 +462,41 @@ export default function Portal(props) {
         confirmLabel="Cancel subscription"
         variant="danger"
         busy={busy === "cancel"}
-        onConfirm={cancelSubscription}
+        actions={
+          offersCancellationChoice
+            ? [
+                {
+                  label: "At period end",
+                  variant: "secondary",
+                  onClick: () => cancelSubscription("end_of_period"),
+                },
+                {
+                  label: "Cancel now",
+                  variant: "danger",
+                  onClick: () => cancelSubscription("immediately"),
+                },
+              ]
+            : null
+        }
+        onConfirm={() => cancelSubscription(cancellationTimings[0])}
         onClose={() => setConfirming(null)}
       >
-        <p>
-          {state === "trialing"
-            ? "Your free trial will end immediately and you will not be charged when it expires."
-            : "You will keep access until the end of your current billing period, after which your subscription will be canceled."}
-        </p>
+        {offersCancellationChoice ? (
+          <>
+            <p>
+              End it now and your access stops immediately, or let it run to
+              the end of the period you have already paid for.
+            </p>
+          </>
+        ) : (
+          <p>
+            {cancelsImmediately
+              ? "Your subscription and your access will end as soon as you confirm."
+              : state === "trialing"
+                ? "Your free trial will end immediately and you will not be charged when it expires."
+                : "You will keep access until the end of your current billing period, after which your subscription will be canceled."}
+          </p>
+        )}
       </ConfirmDialog>
 
       <ConfirmDialog

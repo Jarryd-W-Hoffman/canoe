@@ -3,6 +3,7 @@
 namespace Payable\Contracts\Services;
 
 use Payable\Contracts\Billable;
+use Payable\Enums\CancellationTiming;
 use Payable\Exceptions\BillingException;
 use Payable\Plans\PlanOffering;
 
@@ -34,11 +35,14 @@ interface SubscriptionService
     public function changePlan(Billable $billable, PlanOffering $offering, ?int $seats = null): void;
 
     /**
-     * Schedule the billable's subscription to end when its billing period does.
+     * Cancel the billable's subscription, either when its billing period
+     * ends or on the spot.
+     *
+     * Passing no timing uses whichever the configured policy defaults to.
      *
      * @throws BillingException
      */
-    public function cancel(Billable $billable): void;
+    public function cancel(Billable $billable, ?CancellationTiming $timing = null): void;
 
     /**
      * Call off a cancelation that has not yet taken effect.

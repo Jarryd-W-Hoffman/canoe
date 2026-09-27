@@ -13,6 +13,7 @@ export default function ConfirmDialog({
   cancelLabel = "Keep plan",
   variant = "primary",
   busy = false,
+  actions = null,
   onConfirm,
   onClose,
 }) {
@@ -63,13 +64,34 @@ export default function ConfirmDialog({
 
         <div className="mt-2 space-y-2 text-sm text-gray-500">{children}</div>
 
-        <div className="mt-6 flex items-center justify-end gap-3">
+        <div
+          className={[
+            "mt-6 flex gap-3",
+            actions
+              ? "flex-col-reverse sm:flex-row sm:items-center sm:justify-end"
+              : "items-center justify-end",
+          ].join(" ")}
+        >
           <Button variant="secondary" onClick={onClose}>
             {cancelLabel}
           </Button>
-          <Button variant={variant} busy={busy} onClick={onConfirm}>
-            {confirmLabel}
-          </Button>
+
+          {actions
+            ? actions.map((action) => (
+                <Button
+                  key={action.label}
+                  variant={action.variant ?? variant}
+                  busy={busy}
+                  onClick={action.onClick}
+                >
+                  {action.label}
+                </Button>
+              ))
+            : (
+              <Button variant={variant} busy={busy} onClick={onConfirm}>
+                {confirmLabel}
+              </Button>
+            )}
         </div>
       </div>
     </div>

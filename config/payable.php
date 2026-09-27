@@ -81,6 +81,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Cancellation
+    |--------------------------------------------------------------------------
+    |
+    | How the portal lets a customer cancel. "end_of_period" keeps their
+    | access until the period they have paid for runs out, "immediately"
+    | ends the subscription on the spot, and "customer_choice" asks them
+    | which they want. Whether Paddle refunds any of the unused period is
+    | decided by your Paddle account, not here.
+    |
+    */
+
+    'cancellation' => env('PAYABLE_CANCELLATION', 'end_of_period'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Branding
     |--------------------------------------------------------------------------
     |

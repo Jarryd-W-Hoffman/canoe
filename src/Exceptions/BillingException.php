@@ -39,7 +39,12 @@ class BillingException extends RuntimeException
 
     public static function pausedSubscriptionCannotBeCanceled(): self
     {
-        return new self('A paused subscription cannot be canceled.');
+        return new self('A paused subscription cannot be canceled at the end of its billing period.');
+    }
+
+    public static function cancellationTimingNotAllowed(): self
+    {
+        return new self('That cancellation option is not available.');
     }
 
     public static function nothingToResume(): self

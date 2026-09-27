@@ -13,6 +13,7 @@ use Payable\Contracts\Services\PaymentMethodService;
 use Payable\Contracts\Services\PortalService as PortalServiceContract;
 use Payable\Contracts\Services\SubscriptionService;
 use Payable\Enums\BillingInterval;
+use Payable\Enums\CancellationTiming;
 use Payable\Enums\PortalState;
 use Payable\Paddle\PaddleGateway;
 use Payable\Payable;
@@ -71,6 +72,13 @@ class PortalService implements PortalServiceContract
             'customer' => [
                 'cancelsAt' => $subscription?->ends_at?->toDateTimeString(),
                 'pausedAt' => $subscription?->paused_at?->toDateTimeString(),
+            ],
+            'cancellation' => [
+                'policy' => Payable::cancellationPolicy()->value,
+                'timings' => array_map(
+                    fn (CancellationTiming $timing) => $timing->value,
+                    Payable::cancellationPolicy()->timings(),
+                ),
             ],
             'seat' => [
                 'enabled' => $billable->chargePerSeat(),

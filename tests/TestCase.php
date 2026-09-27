@@ -183,10 +183,16 @@ abstract class TestCase extends Orchestra
 
             // Cancel a subscription.
             'sandbox-api.paddle.com/subscriptions/*/cancel' => function (HttpRequest $request) {
+                // Paddle answers an immediate cancellation with a canceled
+                // subscription and a canceled_at, and a scheduled one with a
+                // still-active subscription and a scheduled change.
+                $immediately = ($request['effective_from'] ?? null) === 'immediately';
+
                 return Http::response(['data' => [
                     'id' => 'sub_test',
-                    'status' => 'active',
-                    'scheduled_change' => [
+                    'status' => $immediately ? 'canceled' : 'active',
+                    'canceled_at' => $immediately ? now()->toRfc3339String() : null,
+                    'scheduled_change' => $immediately ? null : [
                         'action' => 'cancel',
                         'effective_at' => now()->addDays(30)->toRfc3339String(),
                     ],

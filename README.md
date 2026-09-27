@@ -121,6 +121,8 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
 
 'pending_checkout_ttl' => (int) env('PAYABLE_PENDING_CHECKOUT_TTL', 600),
 
+'cancellation' => env('PAYABLE_CANCELLATION', 'end_of_period'),
+
 'brand' => [
     'color' => env('PAYABLE_BRAND_COLOR', '#10b981'),
     'logo' => null,
@@ -381,6 +383,27 @@ Rendering the portal costs several calls to the Paddle API. Set
 being slightly stale — plan pricing, the next scheduled payment and the
 upcoming invoice. Payment methods are never cached, so a customer always sees
 the method they just added. A TTL of `0`, the default, disables caching.
+
+### Cancellation
+
+`cancellation` decides what the portal offers when a customer cancels:
+
+| Value | Behaviour |
+| --- | --- |
+| `end_of_period` | The subscription runs until the period they paid for ends. The default. |
+| `immediately` | The subscription and their access end as soon as they confirm. |
+| `customer_choice` | The portal asks which they want. |
+
+The policy is enforced on the server, so a request for an option the
+policy does not offer is rejected rather than merely hidden in the portal.
+
+Cancelling at the end of the period needs a period left to run, so it is
+refused for a subscription that is already scheduled to cancel or is paused.
+Cancelling immediately applies to any subscription the customer still holds,
+which is what makes it a way out of both of those.
+
+Whether Paddle refunds any of the unused period is decided by your Paddle
+account, not by Payable.
 
 ### Proration
 

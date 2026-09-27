@@ -12,6 +12,7 @@ use Payable\Contracts\Services\InvoiceService;
 use Payable\Contracts\Services\PaymentMethodService;
 use Payable\Contracts\Services\PortalService;
 use Payable\Contracts\Services\SubscriptionService;
+use Payable\Enums\CancellationTiming;
 use Payable\Plans\PlanOffering;
 use Payable\Repositories\EloquentBillableRepository;
 use Payable\Repositories\EloquentCustomerRepository;
@@ -50,7 +51,7 @@ it('lets an application swap in its own service implementation', function () {
 
         public function changePlan(Billable $billable, PlanOffering $offering, ?int $seats = null): void {}
 
-        public function cancel(Billable $billable): void {}
+        public function cancel(Billable $billable, ?CancellationTiming $timing = null): void {}
 
         public function resume(Billable $billable): void {}
 

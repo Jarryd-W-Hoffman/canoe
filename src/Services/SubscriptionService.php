@@ -8,6 +8,7 @@ use Payable\Contracts\Billable;
 use Payable\Contracts\Repositories\SubscriptionRepository;
 use Payable\Contracts\Services\CheckoutService;
 use Payable\Contracts\Services\SubscriptionService as SubscriptionServiceContract;
+use Payable\Enums\CancellationTiming;
 use Payable\Enums\SubscriptionStatus;
 use Payable\Exceptions\BillingException;
 use Payable\Exceptions\PaddleRequestFailed;
@@ -76,24 +77,63 @@ class SubscriptionService implements SubscriptionServiceContract
     }
 
     /**
+     * Cancel the billable's subscription.
+     *
+     * Ending at the end of the paid period and ending on the spot are
+     * different enough to be guarded differently. A subscription already
+     * scheduled to cancel has nothing left to schedule, but it can still
+     * be ended now — which is the whole point of asking for that — and the
+     * same is true of a paused one.
+     *
      * @throws BillingException
      */
-    public function cancel(Billable $billable): void
+    public function cancel(Billable $billable, ?CancellationTiming $timing = null): void
     {
+        $policy = Payable::cancellationPolicy();
+
+        $timing ??= $policy->default();
+
+        if (! $policy->allows($timing)) {
+            throw BillingException::cancellationTimingNotAllowed();
+        }
+
         $subscription = $this->subscriptions->for($billable);
 
+        $timing->isImmediate()
+            ? $this->assertCanCancelNow($subscription)
+            : $this->assertCanCancelAtPeriodEnd($subscription);
+
+        PaddleRequestFailed::translating(
+            'We are unable to cancel your subscription right now.',
+            fn () => $subscription->cancel($timing->isImmediate()),
+        );
+    }
+
+    /**
+     * Anything the customer still holds can be ended on the spot.
+     *
+     * @throws BillingException
+     */
+    protected function assertCanCancelNow(?Subscription $subscription): void
+    {
+        if (! SubscriptionStatus::isLiveSubscription($subscription)) {
+            throw BillingException::nothingToCancel();
+        }
+    }
+
+    /**
+     * @throws BillingException
+     */
+    protected function assertCanCancelAtPeriodEnd(?Subscription $subscription): void
+    {
         if (! $subscription || $subscription->canceled() || $subscription->onGracePeriod()) {
             throw BillingException::nothingToCancel();
         }
 
+        // A paused subscription has no billing period left to run out.
         if ($subscription->paused()) {
             throw BillingException::pausedSubscriptionCannotBeCanceled();
         }
-
-        PaddleRequestFailed::translating(
-            'We are unable to cancel your subscription right now.',
-            fn () => $subscription->cancel(),
-        );
     }
 
     /**

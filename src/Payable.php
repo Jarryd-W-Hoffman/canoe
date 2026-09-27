@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Payable\Billables\BillableConfiguration;
 use Payable\Billables\BillableRegistry;
 use Payable\Contracts\Billable;
+use Payable\Enums\CancellationPolicy;
 use Payable\Enums\ProrationBehavior;
 
 /**
@@ -105,6 +106,14 @@ class Payable
     public static function cacheSeconds(): int
     {
         return (int) config('payable.cache.ttl', 0);
+    }
+
+    /**
+     * How the portal lets a customer cancel.
+     */
+    public static function cancellationPolicy(): CancellationPolicy
+    {
+        return CancellationPolicy::parse(config('payable.cancellation'));
     }
 
     /**

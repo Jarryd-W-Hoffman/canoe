@@ -50,7 +50,7 @@ it('rejects canceling a paused subscription', function () {
 
     $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/cancel')
         ->assertStatus(422)
-        ->assertJsonPath('message', 'A paused subscription cannot be canceled.');
+        ->assertJsonPath('message', 'A paused subscription cannot be canceled at the end of its billing period.');
 });
 
 it('resumes a subscription that was scheduled for cancellation', function () {

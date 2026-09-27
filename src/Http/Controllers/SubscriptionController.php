@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Payable\Contracts\Services\BillableResolver;
 use Payable\Contracts\Services\SubscriptionService;
+use Payable\Http\Requests\CancelSubscriptionRequest;
 use Payable\Http\Requests\ChangePlanRequest;
 use Payable\Http\Requests\SubscribeRequest;
 
@@ -44,11 +45,11 @@ class SubscriptionController extends Controller
     }
 
     /**
-     * Cancel the subscription at the end of its billing period.
+     * Cancel the subscription, when the billing period ends or on the spot.
      */
-    public function cancel(Request $request): JsonResponse
+    public function cancel(CancelSubscriptionRequest $request): JsonResponse
     {
-        $this->subscriptions->cancel($this->billables->resolve($request));
+        $this->subscriptions->cancel($request->billable(), $request->timing());
 
         return response()->json(['status' => 'ok']);
     }

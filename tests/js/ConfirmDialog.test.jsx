@@ -1,4 +1,5 @@
 import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import ConfirmDialog from "../../resources/js/Components/ConfirmDialog";
@@ -153,5 +154,54 @@ describe("ConfirmDialog", () => {
     });
 
     expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
+describe("ConfirmDialog actions", () => {
+  const settleReal = async () =>
+    new Promise((resolve) => setTimeout(resolve, 60));
+
+  it("offers a single action by default", async () => {
+    render(
+      <ConfirmDialog
+        open
+        title="Cancel subscription?"
+        confirmLabel="Cancel subscription"
+        onConfirm={() => {}}
+        onClose={() => {}}
+      />
+    );
+
+    await settleReal();
+
+    expect(screen.getByRole("button", { name: "Cancel subscription" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cancel now" })).not.toBeInTheDocument();
+  });
+
+  it("offers each action it is given", async () => {
+    const now = vi.fn();
+    const later = vi.fn();
+
+    render(
+      <ConfirmDialog
+        open
+        title="Cancel subscription?"
+        confirmLabel="unused"
+        actions={[
+          { label: "At period end", onClick: later },
+          { label: "Cancel now", variant: "danger", onClick: now },
+        ]}
+        onConfirm={() => {}}
+        onClose={() => {}}
+      />
+    );
+
+    await settleReal();
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancel now" }));
+
+    expect(now).toHaveBeenCalled();
+    expect(later).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "unused" })).not.toBeInTheDocument();
   });
 });
