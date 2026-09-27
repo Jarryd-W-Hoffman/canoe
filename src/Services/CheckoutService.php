@@ -26,14 +26,14 @@ class CheckoutService implements CheckoutServiceContract
 
         return [
             'checkout' => (object) [
-                'settings' => (object) [
+                'settings' => (object) array_filter([
                     'displayMode' => 'overlay',
                     'frameTarget' => 'checkout-container',
                     'frameInitialHeight' => '450',
                     'frameStyle' => 'width: 100%; min-width: 312px; background-color: transparent; border: none;',
-                    'locale' => 'en',
+                    'locale' => Payable::checkoutLocale(),
                     'allowLogout' => false,
-                ],
+                ], fn ($value) => $value !== null),
                 'customer' => (object) [
                     'id' => $customer->paddle_id,
                 ],

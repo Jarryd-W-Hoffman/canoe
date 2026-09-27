@@ -50,6 +50,11 @@ class BillableConfiguration
     protected bool $chargePerSeat;
 
     /**
+     * The most seats a subscription may be billed for.
+     */
+    protected int $maxSeats;
+
+    /**
      * Where the portal sends a customer when they are done.
      */
     protected ?string $dashboardUrl;
@@ -70,6 +75,7 @@ class BillableConfiguration
         $this->planEligibility = $configuration['check_plan_eligibility'] ?? null;
         $this->seatName = $configuration['seat_name'] ?? 'seat';
         $this->chargePerSeat = (bool) ($configuration['charge_per_seat'] ?? false);
+        $this->maxSeats = max(1, (int) ($configuration['max_seats'] ?? 100));
         $this->dashboardUrl = $configuration['dashboard_url'] ?? null;
     }
 
@@ -113,6 +119,17 @@ class BillableConfiguration
     public function chargePerSeat(): bool
     {
         return $this->chargePerSeat;
+    }
+
+    /**
+     * The most seats a subscription may be billed for.
+     *
+     * Paddle caps the quantity of each price too, at 100 unless the price
+     * says otherwise, so raising this means raising it there as well.
+     */
+    public function maxSeats(): int
+    {
+        return $this->maxSeats;
     }
 
     /**

@@ -84,6 +84,7 @@ class PortalService implements PortalServiceContract
                 'enabled' => $billable->chargePerSeat(),
                 'count' => $billable->seatCount(),
                 'label' => $billable->seatName(),
+                'max' => $configuration->maxSeats(),
             ],
             'invoices' => $this->invoices->historyFor($billable, $type, $upcoming),
             'paymentMethod' => $this->paymentMethods->currentFor($billable)->toArray(),

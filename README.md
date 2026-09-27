@@ -124,6 +124,9 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
 
 'cancellation' => env('PAYABLE_CANCELLATION', 'end_of_period'),
 
+// Null lets Paddle follow the customer's browser.
+'checkout_locale' => env('PAYABLE_CHECKOUT_LOCALE', 'en'),
+
 'brand' => [
     'color' => env('PAYABLE_BRAND_COLOR', '#10b981'),
     'logo' => null,
@@ -156,6 +159,7 @@ instead.
         'dashboard_url' => '/dashboard',
         'seat_name' => 'seat',
         'charge_per_seat' => false,
+        'max_seats' => 100,
         'plans' => [
             [
                 'name' => 'Pro',
@@ -300,6 +304,10 @@ the `authorize` callback.
 Set `charge_per_seat` to `true` on the billable. The portal shows seat
 quantity controls; the selected quantity is used as the checkout `quantity`
 and stored on the subscription item when swapping.
+
+A subscription may have up to `max_seats` seats, 100 by default. Paddle caps
+the quantity of each price at 100 too, unless the price is configured to
+allow more, so raise the limit on your Paddle prices when you raise it here.
 
 ### Customizing plan eligibility
 

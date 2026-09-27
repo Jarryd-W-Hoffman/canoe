@@ -125,6 +125,15 @@ class Payable
     }
 
     /**
+     * The language Paddle's checkout opens in, or null to let Paddle follow
+     * the customer's browser.
+     */
+    public static function checkoutLocale(): ?string
+    {
+        return config('payable.checkout_locale', 'en');
+    }
+
+    /**
      * The cache store used to remember Paddle's answers.
      */
     public static function cacheStore(): ?string

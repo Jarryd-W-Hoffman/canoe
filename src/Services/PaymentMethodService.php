@@ -9,6 +9,7 @@ use Payable\Contracts\Services\PaymentMethodService as PaymentMethodServiceContr
 use Payable\Exceptions\BillingException;
 use Payable\Exceptions\PaddleRequestFailed;
 use Payable\Paddle\PaddleGateway;
+use Payable\Payable;
 use Payable\Portal\PaymentMethod;
 
 class PaymentMethodService implements PaymentMethodServiceContract
@@ -63,10 +64,11 @@ class PaymentMethodService implements PaymentMethodServiceContract
 
         return [
             'checkout' => (object) [
-                'settings' => (object) [
+                'settings' => (object) array_filter([
                     'displayMode' => 'overlay',
                     'frameInitialHeight' => '450',
-                ],
+                    'locale' => Payable::checkoutLocale(),
+                ], fn ($value) => $value !== null),
                 'transactionId' => $transaction['id'],
             ],
         ];

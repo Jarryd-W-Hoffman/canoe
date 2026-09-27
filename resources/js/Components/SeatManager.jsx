@@ -4,14 +4,19 @@ import Button from "./Button";
 import { plural } from "../lib/format";
 
 const MIN_SEATS = 1;
-const MAX_SEATS = 100;
+
+// Paddle's own default cap on a price's quantity, for a server that has
+// not said otherwise.
+const DEFAULT_MAX_SEATS = 100;
 
 export default function SeatManager({ seat, busy, onUpdate }) {
   const [seats, setSeats] = useState(seat.count);
 
+  const maxSeats = seat.max ?? DEFAULT_MAX_SEATS;
+
   const step = (delta) =>
     setSeats((current) =>
-      Math.min(MAX_SEATS, Math.max(MIN_SEATS, current + delta))
+      Math.min(maxSeats, Math.max(MIN_SEATS, current + delta))
     );
 
   return (
@@ -43,7 +48,7 @@ export default function SeatManager({ seat, busy, onUpdate }) {
           type="button"
           aria-label={`Add one ${seat.label}`}
           onClick={() => step(1)}
-          disabled={seats >= MAX_SEATS}
+          disabled={seats >= maxSeats}
           className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-40"
         >
           +
