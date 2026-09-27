@@ -1,5 +1,7 @@
 <?php
 
+use Illuminate\Support\Facades\File;
+
 /**
  * Captures a real portal render for the frontend smoke test.
  *
@@ -20,6 +22,10 @@ it('captures the rendered portal for the frontend smoke test', function () {
     $html = $this->actingAs($user)->get('/billing')->assertOk()->getContent();
 
     $path = __DIR__.'/../js/__fixtures__/portal.html';
+
+    // The fixture is generated, so the directory is not in the repository
+    // and a fresh checkout has nowhere to write it.
+    File::ensureDirectoryExists(dirname($path));
 
     file_put_contents($path, $html);
 
