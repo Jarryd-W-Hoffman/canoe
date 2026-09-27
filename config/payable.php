@@ -167,6 +167,13 @@ return [
     |                      the price allows more, so raise both together.
     |   plans            - The subscription plans offered to this billable.
     |
+    | A plan may offer a free trial by naming a second Paddle price per
+    | interval, "monthly_trial_id" or "yearly_trial_id": the same price with
+    | a trial period on it. Payable sells it only to a billable that has
+    | never subscribed before, and the regular price to everyone else, so
+    | the regular "monthly_id" and "yearly_id" prices must not carry a
+    | trial themselves.
+    |
     | Paddle price IDs differ between sandbox and production, so read them
     | from the environment rather than hard coding them here.
     |
@@ -188,7 +195,9 @@ return [
                     'name' => 'Starter',
                     'short_description' => null,
                     'monthly_id' => env('PAYABLE_STARTER_MONTHLY', 'pri_monthly_starter'),
+                    'monthly_trial_id' => env('PAYABLE_STARTER_MONTHLY_TRIAL'),
                     'yearly_id' => env('PAYABLE_STARTER_YEARLY', 'pri_yearly_starter'),
+                    'yearly_trial_id' => env('PAYABLE_STARTER_YEARLY_TRIAL'),
                     'features' => [
                         '10 projects',
                         'Unlimited viewers',
@@ -203,7 +212,9 @@ return [
                     'name' => 'Pro',
                     'short_description' => 'Best for growing teams',
                     'monthly_id' => env('PAYABLE_PRO_MONTHLY', 'pri_monthly_pro'),
+                    'monthly_trial_id' => env('PAYABLE_PRO_MONTHLY_TRIAL'),
                     'yearly_id' => env('PAYABLE_PRO_YEARLY', 'pri_yearly_pro'),
+                    'yearly_trial_id' => env('PAYABLE_PRO_YEARLY_TRIAL'),
                     'features' => [
                         'Unlimited projects',
                         'Priority support',

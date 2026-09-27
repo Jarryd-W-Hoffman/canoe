@@ -20,8 +20,9 @@ alone.
 - Monthly / yearly plans with configurable "Save X%" incentives.
 - Disabled features (`--`-prefixed) rendered as unavailable in the portal.
 - Per-seat billing (`charge_per_seat`) with seat quantity controls.
-- Free trials, configured as trial periods on your Paddle prices and advertised
-  on the plan cards; the trial starts when a customer subscribes.
+- Free trials for first-time customers only, configured as a separate trial
+  price in Paddle and advertised on the plan cards to the customers who would
+  get one.
 - Subscription checkout via `Paddle.Checkout.open()` plus a pending-checkout
   sync flow driven by Paddle webhooks.
 - Plan changes with configurable proration behavior.
@@ -191,12 +192,57 @@ Plan keys:
 | --------------------- | ---------------------------------------------------------------------- |
 | `name`                | The plan display name.                                                 |
 | `short_description`   | Optional one-line description shown on the plan card.                  |
-| `monthly_id` / `yearly_id` | The Paddle Price IDs for each billing cycle. Only configure one to offer a single interval. |
+| `monthly_id` / `yearly_id` | The Paddle Price IDs for each billing cycle. Only configure one to offer a single interval. These prices must not carry a trial. |
+| `monthly_trial_id` / `yearly_trial_id` | Optional Paddle Price IDs, identical to the regular ones but with a trial period, sold only to customers who have never subscribed. See [Free trials](#free-trials). |
 | `features`            | Feature bullets. Prefix with `--` to render it as an unavailable feature. |
 | `monthly_incentive`   | Optional incentive text for the monthly interval (e.g. "Save 2 months"). |
 | `yearly_incentive`    | Optional incentive text for the yearly interval (e.g. "Save 2 months"). |
 | `options`             | Arbitrary per-plan options accessible via `$offering->options()`.      |
 | `archived`            | Hide the plan from new subscriptions while keeping existing subs active. |
+
+### Free trials
+
+Paddle attaches a trial period to a price, not to a customer, and grants it to
+anyone who checks out on that price. A trial on your regular price would
+therefore be given again to every customer who cancels and subscribes afresh.
+
+So a trial lives on a price of its own. For each interval you want to offer a
+trial on, create a second price in Paddle — the same product, amount and
+billing cycle, plus the trial period — and configure it alongside the regular
+one:
+
+```php
+[
+    'name' => 'Starter',
+    'monthly_id' => env('PAYABLE_STARTER_MONTHLY'),             // no trial
+    'monthly_trial_id' => env('PAYABLE_STARTER_MONTHLY_TRIAL'), // 14-day trial
+    'yearly_id' => env('PAYABLE_STARTER_YEARLY'),
+],
+```
+
+If you published `config/payable.php` before trial prices existed, add the
+`*_trial_id` keys to your copy yourself: publishing copies the file once, and
+later package updates do not change it.
+
+Payable sells the trial price only to a billable that has never held a
+subscription of any kind, and the regular price to everyone else — including a
+customer who ended a trial early, or who once paid for a plan that had no
+trial. The plan cards show the trial only to customers who would get it.
+
+A subscription that started on the trial price stays on it after the trial
+ends, billing the regular amount, and changing its seat count keeps it there.
+Moving to another plan always uses that plan's regular price.
+
+Two things this does not cover:
+
+- **Remove any trial from your regular prices.** Payable cannot stop Paddle
+  granting a trial that a price carries, so a returning customer checking out
+  on a regular price with a trial would still get it. The plan cards will
+  show it, which is how you will notice.
+- **A new account is a new customer.** Eligibility is per billable, so someone
+  who signs up again with another email address gets another trial. Guarding
+  against that means identifying the person — by verified email, payment
+  method or otherwise — which is your application's call.
 
 ## Usage
 

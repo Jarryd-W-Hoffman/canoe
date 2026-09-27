@@ -44,6 +44,11 @@ it('lets an application swap in its own service implementation', function () {
             return false;
         }
 
+        public function eligibleForTrial(Billable $billable): bool
+        {
+            return false;
+        }
+
         public function subscribe(Billable $billable, PlanOffering $offering, int $seats = 1): array
         {
             return ['checkout' => 'swapped'];

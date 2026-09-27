@@ -73,3 +73,44 @@ it('carries arbitrary options through to its offerings', function () {
         ->and($plan->option('missing', 'fallback'))->toBe('fallback')
         ->and($plan->offering(BillingInterval::Monthly)->option('seats'))->toBe(10);
 });
+
+it('pairs an interval with the price that carries its free trial', function () {
+    $plan = Plan::fromConfig([
+        'name' => 'Starter',
+        'monthly_id' => 'pri_m',
+        'monthly_trial_id' => 'pri_m_trial',
+        'yearly_id' => 'pri_y',
+    ]);
+
+    $monthly = $plan->offering(BillingInterval::Monthly);
+
+    expect($monthly->hasTrial())->toBeTrue()
+        ->and($monthly->checkoutPriceId(withTrial: true))->toBe('pri_m_trial')
+        ->and($monthly->checkoutPriceId(withTrial: false))->toBe('pri_m')
+        ->and($plan->offering(BillingInterval::Yearly)->hasTrial())->toBeFalse()
+        ->and($plan->offering(BillingInterval::Yearly)->checkoutPriceId(withTrial: true))->toBe('pri_y');
+});
+
+it('knows a subscription on the trial price is on the plan', function () {
+    $plan = Plan::fromConfig([
+        'name' => 'Starter',
+        'monthly_id' => 'pri_m',
+        'monthly_trial_id' => 'pri_m_trial',
+    ]);
+
+    expect($plan->intervalFor('pri_m_trial'))->toBe(BillingInterval::Monthly)
+        ->and($plan->hasPriceId('pri_m_trial'))->toBeTrue()
+        ->and($plan->offering(BillingInterval::Monthly)->billedUnder('pri_m_trial'))->toBeTrue()
+        ->and($plan->offering(BillingInterval::Monthly)->billedUnder('pri_other'))->toBeFalse();
+});
+
+it('ignores a trial price on an interval the plan is not sold on', function () {
+    $plan = Plan::fromConfig([
+        'name' => 'Starter',
+        'monthly_id' => 'pri_m',
+        'yearly_trial_id' => 'pri_y_trial',
+    ]);
+
+    expect($plan->offering(BillingInterval::Yearly))->toBeNull()
+        ->and($plan->hasPriceId('pri_y_trial'))->toBeFalse();
+});

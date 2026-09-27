@@ -57,7 +57,8 @@ class PortalService implements PortalServiceContract
         // requests that load deferred props, and invoice pages, then skip
         // the calls they have no use for.
         $cards = $this->once(fn () => new OfferingPresenter(
-            PricePreviews::fetch($this->paddle, $billable, $configuration->plans(), $request->ip())
+            PricePreviews::fetch($this->paddle, $billable, $configuration->plans(), $request->ip()),
+            $this->subscriptionService->eligibleForTrial($billable),
         ));
 
         $upcoming = $this->once(fn () => UpcomingInvoice::fromPaddle(

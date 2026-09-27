@@ -30,6 +30,15 @@ enum BillingInterval: string
     }
 
     /**
+     * The configuration key holding the Paddle price ID that carries a free
+     * trial, reserved for customers who have never subscribed.
+     */
+    public function trialPriceKey(): string
+    {
+        return "{$this->value}_trial_id";
+    }
+
+    /**
      * The configuration key holding the incentive text for this interval.
      */
     public function incentiveKey(): string

@@ -15,6 +15,11 @@ class EloquentSubscriptionRepository implements SubscriptionRepository
         return $billable->subscription();
     }
 
+    public function hasEverSubscribed(Billable $billable): bool
+    {
+        return $billable->subscriptions()->exists();
+    }
+
     /**
      * @return Collection<int, Subscription>
      */

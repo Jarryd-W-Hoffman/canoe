@@ -17,6 +17,12 @@ interface SubscriptionRepository
     public function for(Billable $billable): ?Subscription;
 
     /**
+     * Determine if the billable has ever held a subscription, including one
+     * that has since been canceled.
+     */
+    public function hasEverSubscribed(Billable $billable): bool;
+
+    /**
      * Every other subscription still billing the billable.
      *
      * @return Collection<int, Subscription>

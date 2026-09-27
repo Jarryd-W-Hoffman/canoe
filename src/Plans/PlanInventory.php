@@ -106,14 +106,14 @@ final class PlanInventory
     }
 
     /**
-     * Every Paddle price ID in the inventory.
+     * Every Paddle price ID in the inventory, trial prices included.
      *
      * @return array<int, string>
      */
     public function priceIds(): array
     {
         return $this->offerings()
-            ->map(fn (PlanOffering $offering) => $offering->priceId)
+            ->flatMap(fn (PlanOffering $offering) => array_filter([$offering->priceId, $offering->trialPriceId]))
             ->unique()
             ->values()
             ->all();

@@ -14,6 +14,7 @@ final class PlanOffering
         public readonly Plan $plan,
         public readonly BillingInterval $interval,
         public readonly string $priceId,
+        public readonly ?string $trialPriceId = null,
     ) {}
 
     public function name(): string
@@ -52,6 +53,32 @@ final class PlanOffering
     public function archived(): bool
     {
         return $this->plan->archived();
+    }
+
+    /**
+     * Determine if the offering has a free trial to give an eligible customer.
+     */
+    public function hasTrial(): bool
+    {
+        return $this->trialPriceId !== null;
+    }
+
+    /**
+     * The Paddle price a checkout onto this offering sells: the trial price
+     * for a customer entitled to a trial, and the regular one otherwise.
+     */
+    public function checkoutPriceId(bool $withTrial): string
+    {
+        return $withTrial && $this->trialPriceId !== null ? $this->trialPriceId : $this->priceId;
+    }
+
+    /**
+     * Determine if a subscription billed under the given price is on this
+     * offering, whether it began with a trial or not.
+     */
+    public function billedUnder(?string $priceId): bool
+    {
+        return $priceId !== null && ($priceId === $this->priceId || $priceId === $this->trialPriceId);
     }
 
     /**

@@ -18,6 +18,15 @@ interface SubscriptionService
     public function isSubscribed(Billable $billable): bool;
 
     /**
+     * Determine if the billable is entitled to a plan's free trial.
+     *
+     * A trial is for a customer's first subscription only. Anyone who has
+     * held one before — trialing, paid, or since canceled — pays from the
+     * start, so ending a subscription can never be used to earn another.
+     */
+    public function eligibleForTrial(Billable $billable): bool;
+
+    /**
      * Open a checkout for a billable's first subscription.
      *
      * @return array<string, mixed> The Paddle.js checkout configuration.
