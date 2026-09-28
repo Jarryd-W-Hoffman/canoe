@@ -1,0 +1,72 @@
+{
+    "$schema": "./node_modules/oxlint/configuration_schema.json",
+    "plugins": ["typescript", "react", "jsx-a11y", "vitest", "import", "unicorn", "oxc"],
+    "categories": {
+        "correctness": "error",
+        "suspicious": "error"
+    },
+    "options": {
+        "typeAware": true
+    },
+    "env": {
+        "builtin": true,
+        "browser": true
+    },
+    "settings": {
+        "react": {
+            "version": "19"
+        }
+    },
+    "ignorePatterns": ["public/", "vendor/", "tests/js/__fixtures__/"],
+    "rules": {
+        "react/rules-of-hooks": "error",
+        "react/exhaustive-deps": "error",
+
+        // The portal uses the automatic JSX runtime ("jsx": "react-jsx"), so
+        // React is never in scope and never needs to be.
+        "react/react-in-jsx-scope": "off",
+
+        // The ARIA roles in use are deliberate: <dialog>, <output> and
+        // <fieldset> would each change behaviour or styling, not just markup.
+        "jsx-a11y/prefer-tag-over-role": "off",
+
+        // An effect returns a cleanup on one path and nothing on another by
+        // design. TypeScript's noImplicitReturns covers the functions where a
+        // missing return is a mistake.
+        "typescript/consistent-return": "off",
+
+        // The casts left are deliberate and commented where they stand: a
+        // JSON response named by its caller, and Object.keys() on a record
+        // keyed by a union.
+        "typescript/no-unsafe-type-assertion": "off",
+
+        // A type parameter on every vi.fn() adds noise without catching
+        // anything the typecheck does not.
+        "vitest/require-mock-type-parameters": "off",
+
+        // Vitest's expect() takes an optional failure message.
+        "vitest/valid-expect": ["error", { "maxArgs": 2 }]
+    },
+    "overrides": [
+        {
+            "files": ["tests/js/**"],
+            "rules": {
+                // Asserting on a mocked method is the point of a mock.
+                "typescript/unbound-method": "off",
+                // Test helpers live beside the tests that use them.
+                "unicorn/consistent-function-scoping": "off",
+                // The setup file imports jest-dom for its matchers alone.
+                "import/no-unassigned-import": "off",
+                // Sorting an array the test has just built mutates nothing shared.
+                "unicorn/no-array-sort": "off"
+            }
+        },
+        {
+            "files": ["scripts/**/*.js", "vitest.config.ts"],
+            "env": {
+                "node": true,
+                "browser": false
+            }
+        }
+    ]
+}

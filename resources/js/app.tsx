@@ -5,7 +5,7 @@ import Portal from "./Pages/Portal";
 
 const pages: Record<string, typeof Portal> = { Portal };
 
-createInertiaApp({
+void createInertiaApp({
   progress: { color: "var(--billkit-brand)" },
   resolve: (name) => {
     const page = pages[name];

@@ -86,5 +86,11 @@ export function sentTo(fetchMock: Mock<typeof fetch>, url: string): Record<strin
     throw new Error(`Nothing was sent to [${url}].`);
   }
 
-  return JSON.parse(String(call[1]?.body));
+  const body = call[1]?.body;
+
+  if (typeof body !== "string") {
+    throw new Error(`What was sent to [${url}] is not a JSON string.`);
+  }
+
+  return JSON.parse(body) as Record<string, unknown>;
 }

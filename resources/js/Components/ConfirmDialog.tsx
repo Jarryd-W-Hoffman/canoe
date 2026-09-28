@@ -132,6 +132,9 @@ export default function ConfirmDialog({
       aria-describedby={bodyId}
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
     >
+      {/* The backdrop closes the dialog for a pointer; Escape does the same
+          from the keyboard, so it needs no key handler of its own. */}
+      {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
       <div
         onClick={onClose}
         className={[

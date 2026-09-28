@@ -102,6 +102,9 @@ jobs:
       - name: Check types
         run: npm run typecheck
 
+      - name: Lint
+        run: npm run lint
+
       - name: Run component tests
         run: npx vitest run --exclude 'tests/js/Portal.smoke.test.tsx'
 

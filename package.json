@@ -11,7 +11,8 @@
         "build:manifest": "node scripts/manifest.js",
         "dev": "npx esbuild resources/js/app.tsx --bundle --format=esm --jsx=automatic --target=es2020 --outfile=public/vendor/billkit/billkit.js --watch",
         "test:smoke": "vitest run tests/js/Portal.smoke.test.tsx",
-        "typecheck": "tsc"
+        "typecheck": "tsc",
+        "lint": "oxlint"
     },
     "devDependencies": {
         "@inertiajs/core": "^3.7.1",
@@ -25,6 +26,8 @@
         "@types/react-dom": "^19.3.0",
         "esbuild": "^0.28.2",
         "jsdom": "^30.1.1",
+        "oxlint": "^1.86.0",
+        "oxlint-tsgolint": "^7.0.2003",
         "react": "^19.3.0",
         "react-dom": "^19.3.0",
         "tailwindcss": "^4.0.0",
