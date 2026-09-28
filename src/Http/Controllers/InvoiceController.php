@@ -21,9 +21,9 @@ class InvoiceController extends Controller
      */
     public function download(
         Request $request,
-        ?string $type = null,
-        int|string|null $id = null,
-        int|string|null $transaction = null,
+        string $type,
+        int|string $id,
+        int|string $transaction,
     ): RedirectResponse {
         $billable = $this->billables->resolve($request, $type, $id);
 

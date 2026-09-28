@@ -116,9 +116,11 @@ class SubscriptionService implements SubscriptionServiceContract
 
         $subscription = $this->subscriptions->for($billable);
 
-        $timing->isImmediate()
-            ? $this->assertCanCancelNow($subscription)
-            : $this->assertCanCancelAtPeriodEnd($subscription);
+        if ($timing->isImmediate()) {
+            $this->assertCanCancelNow($subscription);
+        } else {
+            $this->assertCanCancelAtPeriodEnd($subscription);
+        }
 
         PaddleRequestFailed::translating(
             'We are unable to cancel your subscription right now.',
@@ -128,6 +130,8 @@ class SubscriptionService implements SubscriptionServiceContract
 
     /**
      * Anything the customer still holds can be ended on the spot.
+     *
+     * @phpstan-assert Subscription $subscription
      *
      * @throws BillingException
      */
@@ -139,6 +143,8 @@ class SubscriptionService implements SubscriptionServiceContract
     }
 
     /**
+     * @phpstan-assert Subscription $subscription
+     *
      * @throws BillingException
      */
     protected function assertCanCancelAtPeriodEnd(?Subscription $subscription): void

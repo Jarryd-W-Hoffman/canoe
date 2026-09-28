@@ -94,7 +94,9 @@ final class PlanInventory
 
         $plan = $this->plans->first(fn (Plan $plan) => $plan->hasPriceId($priceId));
 
-        return $plan?->offering($plan->intervalFor($priceId));
+        $interval = $plan?->intervalFor($priceId);
+
+        return $interval === null ? null : $plan->offering($interval);
     }
 
     /**

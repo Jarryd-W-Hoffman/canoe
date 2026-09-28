@@ -7,6 +7,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Cashier;
 use Laravel\Paddle\Payment;
+use Laravel\Paddle\PricePreview;
 use Laravel\Paddle\Subscription;
 use Throwable;
 
@@ -21,7 +22,7 @@ class CashierPaddleGateway implements PaddleGateway
 {
     /**
      * @param  array<int, string>  $priceIds
-     * @return Collection<int, object>
+     * @return Collection<int, PricePreview>
      */
     public function previewPrices(Billable $billable, array $priceIds, ?string $ip = null): Collection
     {
@@ -43,12 +44,13 @@ class CashierPaddleGateway implements PaddleGateway
             return [];
         }
 
+        /** @var array<int, array<string, mixed>> $transactions */
         $transactions = $this->attempt(fn () => Cashier::api('GET', 'transactions', [
             'subscription_id' => $subscription->paddle_id,
             'status' => 'completed',
-        ])['data'] ?? []);
+        ])['data'] ?? []) ?? [];
 
-        return collect($transactions ?? [])->sortByDesc('created_at')->values()->all();
+        return collect($transactions)->sortByDesc('created_at')->values()->all();
     }
 
     /**

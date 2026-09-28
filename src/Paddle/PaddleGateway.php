@@ -5,6 +5,7 @@ namespace BillKit\Paddle;
 use BillKit\Contracts\Billable;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Payment;
+use Laravel\Paddle\PricePreview;
 use Laravel\Paddle\Subscription;
 
 /**
@@ -21,7 +22,7 @@ interface PaddleGateway
      * Preview what the given prices cost the billable in their locale.
      *
      * @param  array<int, string>  $priceIds
-     * @return Collection<int, object>
+     * @return Collection<int, PricePreview>
      */
     public function previewPrices(Billable $billable, array $priceIds, ?string $ip = null): Collection;
 

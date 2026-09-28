@@ -638,7 +638,7 @@ subscriptions are swapped, or where billing records are read from.
 ```bash
 composer test      # Pest + Testbench, in-memory SQLite, all Paddle calls faked
 composer lint      # Pint
-composer analyse   # PHPStan (Larastan) at level 5, across PHP 8.3-8.4
+composer analyse   # PHPStan (Larastan) at level 8, across PHP 8.3-8.5
 composer check     # all three
 
 npm test           # Vitest + Testing Library, for the React components

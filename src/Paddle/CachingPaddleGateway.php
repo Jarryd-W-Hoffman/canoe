@@ -3,9 +3,11 @@
 namespace BillKit\Paddle;
 
 use BillKit\Contracts\Billable;
+use Closure;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Payment;
+use Laravel\Paddle\PricePreview;
 use Laravel\Paddle\Subscription;
 use Laravel\Paddle\SubscriptionItem;
 
@@ -28,7 +30,7 @@ class CachingPaddleGateway implements PaddleGateway
 
     /**
      * @param  array<int, string>  $priceIds
-     * @return Collection<int, object>
+     * @return Collection<int, PricePreview>
      */
     public function previewPrices(Billable $billable, array $priceIds, ?string $ip = null): Collection
     {
@@ -92,9 +94,13 @@ class CachingPaddleGateway implements PaddleGateway
     /**
      * Cache the callback's result under a key built from the given parts.
      *
+     * @template TValue
+     *
      * @param  array<int, string|null>  $parts
+     * @param  Closure(): TValue  $callback
+     * @return TValue
      */
-    protected function remember(array $parts, callable $callback): mixed
+    protected function remember(array $parts, Closure $callback): mixed
     {
         return $this->cache->remember($this->key($parts), $this->seconds, $callback);
     }

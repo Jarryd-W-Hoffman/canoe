@@ -9,6 +9,7 @@ use BillKit\Enums\BillingInterval;
 use BillKit\Plans\PlanOffering;
 use BillKit\Plans\ValidPlan;
 use Illuminate\Foundation\Http\FormRequest;
+use LogicException;
 
 /**
  * A request naming the plan, interval and seat count a customer wants.
@@ -76,7 +77,8 @@ abstract class PlanRequest extends FormRequest
      */
     public function offering(): PlanOffering
     {
-        return $this->rule->offering();
+        return $this->rule?->offering()
+            ?? throw new LogicException('The plan is only known once the request has been validated.');
     }
 
     /**

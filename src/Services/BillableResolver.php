@@ -37,6 +37,11 @@ class BillableResolver implements BillableResolverContract
 
         abort_if(is_null($configuration), 404);
 
+        // Anything but a plain key in the URL names nothing.
+        if ($id !== null && ! is_int($id) && ! is_string($id)) {
+            abort(404);
+        }
+
         $billable = $type && $id
             ? $this->billables->find($configuration->model(), $id)
             : $configuration->resolve($request);

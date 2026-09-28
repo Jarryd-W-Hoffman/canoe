@@ -32,7 +32,9 @@ use BillKit\Services\PortalService as PortalServiceImplementation;
 use BillKit\Services\SubscriptionService as SubscriptionServiceImplementation;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Cache\Factory as CacheFactory;
+use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Inertia\ServiceProvider as InertiaServiceProvider;
@@ -183,7 +185,7 @@ class BillKitServiceProvider extends ServiceProvider
      */
     protected function registerMiddleware(): void
     {
-        $this->app['router']->aliasMiddleware('subscribed', VerifyBillableIsSubscribed::class);
+        $this->app->make(Router::class)->aliasMiddleware('subscribed', VerifyBillableIsSubscribed::class);
     }
 
     /**
@@ -191,9 +193,11 @@ class BillKitServiceProvider extends ServiceProvider
      */
     protected function registerEvents(): void
     {
-        $this->app['events']->listen(SubscriptionCreated::class, SubscriptionCreatedListener::class);
+        $events = $this->app->make(Dispatcher::class);
 
-        $this->app['events']->listen(TransactionCompleted::class, TransactionCompletedListener::class);
+        $events->listen(SubscriptionCreated::class, SubscriptionCreatedListener::class);
+
+        $events->listen(TransactionCompleted::class, TransactionCompletedListener::class);
     }
 
     /**
