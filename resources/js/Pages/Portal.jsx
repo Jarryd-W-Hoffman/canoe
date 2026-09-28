@@ -11,6 +11,7 @@ import SeatManager from "../Components/SeatManager";
 import Skeleton from "../Components/Skeleton";
 import Toast from "../Components/Toast";
 import { request } from "../lib/api";
+import { prorationNotice, prorationSummary } from "../lib/billingCopy";
 import { formatDate } from "../lib/format";
 import { usePaddleCheckout } from "../lib/usePaddleCheckout";
 import { useRetainedValue } from "../lib/useMountTransition";
@@ -28,6 +29,7 @@ export default function Portal(props) {
     seat,
     invoices,
     cancellation,
+    proration,
     paymentMethod,
     nextPayment,
     lastPayment,
@@ -376,7 +378,7 @@ export default function Portal(props) {
                 Choose your plan
               </h2>
               <p className="mt-1 text-sm text-gray-500">
-                Switch plans at any time; we will prorate the difference.
+                {prorationSummary(proration)}
               </p>
             </div>
 
@@ -548,10 +550,7 @@ export default function Portal(props) {
         }}
         onClose={() => setConfirming(null)}
       >
-        <p>
-          You will be charged a prorated amount immediately when you change
-          plans.
-        </p>
+        <p>{prorationNotice(proration)}</p>
         <p>
           New plan:{" "}
           <span className="font-semibold text-gray-900">

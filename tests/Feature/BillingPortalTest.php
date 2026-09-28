@@ -542,3 +542,11 @@ it('shifts the invoice offset when the upcoming invoice takes the first slot', f
         ->and([$invoices['from'], $invoices['to'], $invoices['total']])->toBe([6, 10, 13])
         ->and(collect($invoices['data'])->pluck('upcoming')->filter()->all())->toBe([]);
 });
+
+it('tells the portal how a plan change is billed, so it can say so', function () {
+    config()->set('payable.prorates', 'do_not_bill');
+
+    $response = $this->actingAs($this->user)->get('/billing')->assertOk();
+
+    expect(portalPayload($response)['proration'])->toBe('do_not_bill');
+});

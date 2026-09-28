@@ -87,6 +87,9 @@ class PortalService implements PortalServiceContract
                     Payable::cancellationPolicy()->timings(),
                 ),
             ],
+            // How a plan change is billed, so the portal describes the charge
+            // the customer will actually see.
+            'proration' => Payable::prorates()->value,
             'seat' => [
                 'enabled' => $billable->chargePerSeat(),
                 'count' => $billable->seatCount(),
