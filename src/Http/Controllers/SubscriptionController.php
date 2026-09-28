@@ -2,19 +2,17 @@
 
 namespace BillKit\Http\Controllers;
 
-use BillKit\Contracts\Services\BillableResolver;
 use BillKit\Contracts\Services\SubscriptionService;
+use BillKit\Http\Requests\BillableRequest;
 use BillKit\Http\Requests\CancelSubscriptionRequest;
 use BillKit\Http\Requests\ChangePlanRequest;
 use BillKit\Http\Requests\SubscribeRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
 class SubscriptionController extends Controller
 {
     public function __construct(
-        protected BillableResolver $billables,
         protected SubscriptionService $subscriptions,
     ) {}
 
@@ -57,9 +55,9 @@ class SubscriptionController extends Controller
     /**
      * Call off a cancelation that has not yet taken effect.
      */
-    public function resume(Request $request): JsonResponse
+    public function resume(BillableRequest $request): JsonResponse
     {
-        $this->subscriptions->resume($this->billables->resolve($request));
+        $this->subscriptions->resume($request->billable());
 
         return response()->json(['status' => 'ok']);
     }

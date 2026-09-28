@@ -40,6 +40,14 @@ it('only lets a controller depend on service contracts', function () {
     }
 });
 
+it('gives each controller exactly one service to call', function () {
+    // Working out which billable a request acts on is the request's job
+    // (see BillableRequest), so a controller has one service left to call.
+    foreach (sourceFiles('Http/Controllers') as $file) {
+        expect(constructorDependencies($file))->toHaveCount(1, basename($file).' injects more than one service');
+    }
+});
+
 it('never lets a controller reach a repository', function () {
     foreach (sourceFiles('Http/Controllers') as $file) {
         expect(file_get_contents($file))->not->toContain('Repositories', basename($file));
