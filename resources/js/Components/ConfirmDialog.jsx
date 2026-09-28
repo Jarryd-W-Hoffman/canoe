@@ -1,9 +1,12 @@
-import { useEffect } from "react";
+import { useEffect, useId, useRef } from "react";
 
 import Button from "./Button";
 import { useMountTransition } from "../lib/useMountTransition";
 
 const DURATION = 200;
+
+const FOCUSABLE =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export default function ConfirmDialog({
   open,
@@ -19,17 +22,77 @@ export default function ConfirmDialog({
 }) {
   const { mounted, visible } = useMountTransition(open, DURATION);
 
+  const panel = useRef(null);
+  const titleId = useId();
+  const bodyId = useId();
+
+  // Held in a ref so a parent that passes a new function on every render
+  // does not restart the effect below, which would pull focus back to the
+  // first button whenever the page re-rendered.
+  const close = useRef(onClose);
+
   useEffect(() => {
-    if (!open) {
+    close.current = onClose;
+  }, [onClose]);
+
+  // A modal dialog owns the keyboard while it is open: focus moves into it,
+  // stays in it, and goes back to whatever opened it when it closes. It
+  // lands on the first button, which is always the one that backs out, so
+  // a stray Enter can never confirm a cancellation.
+  useEffect(() => {
+    // The panel only exists once mounted, a render after it is opened.
+    if (!open || !mounted) {
       return;
     }
 
-    const onKey = (event) => event.key === "Escape" && onClose();
+    const opener = document.activeElement;
+
+    const focusables = () => [...(panel.current?.querySelectorAll(FOCUSABLE) ?? [])];
+
+    focusables()[0]?.focus();
+
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        close.current();
+
+        return;
+      }
+
+      if (event.key !== "Tab") {
+        return;
+      }
+
+      const elements = focusables();
+
+      if (elements.length === 0) {
+        event.preventDefault();
+
+        return;
+      }
+
+      const first = elements[0];
+      const last = elements[elements.length - 1];
+      const inside = panel.current?.contains(document.activeElement);
+
+      if (event.shiftKey && (document.activeElement === first || !inside)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !inside)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
 
     document.addEventListener("keydown", onKey);
 
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+    return () => {
+      document.removeEventListener("keydown", onKey);
+
+      if (opener instanceof HTMLElement && opener.isConnected) {
+        opener.focus();
+      }
+    };
+  }, [open, mounted]);
 
   if (!mounted) {
     return null;
@@ -39,7 +102,8 @@ export default function ConfirmDialog({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={title}
+      aria-labelledby={titleId}
+      aria-describedby={bodyId}
       className="fixed inset-0 z-50 flex items-center justify-center p-4"
     >
       <div
@@ -52,6 +116,7 @@ export default function ConfirmDialog({
       />
 
       <div
+        ref={panel}
         className={[
           "relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl",
           "transition duration-200 ease-out motion-reduce:transition-none",
@@ -60,9 +125,13 @@ export default function ConfirmDialog({
             : "translate-y-2 scale-95 opacity-0",
         ].join(" ")}
       >
-        <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
+        <h3 id={titleId} className="text-lg font-semibold text-gray-900">
+          {title}
+        </h3>
 
-        <div className="mt-2 space-y-2 text-sm text-gray-500">{children}</div>
+        <div id={bodyId} className="mt-2 space-y-2 text-sm text-gray-500">
+          {children}
+        </div>
 
         <div
           className={[
