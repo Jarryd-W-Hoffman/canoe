@@ -44,6 +44,11 @@ it('lets an application swap in its own service implementation', function () {
             return false;
         }
 
+        public function isPastDue(Billable $billable): bool
+        {
+            return false;
+        }
+
         public function eligibleForTrial(Billable $billable): bool
         {
             return false;

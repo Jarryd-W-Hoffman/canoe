@@ -117,6 +117,15 @@ class BillKit
     }
 
     /**
+     * Whether a past-due customer keeps access to routes guarded by the
+     * "subscribed" middleware while Paddle retries their payment.
+     */
+    public static function allowsPastDueAccess(): bool
+    {
+        return (bool) config('billkit.past_due_access', false);
+    }
+
+    /**
      * How long the portal waits on a checkout Paddle has not confirmed.
      */
     public static function pendingCheckoutTtl(): int

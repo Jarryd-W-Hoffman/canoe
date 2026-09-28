@@ -28,6 +28,11 @@ class SubscriptionService implements SubscriptionServiceContract
         return (bool) $billable->subscribed();
     }
 
+    public function isPastDue(Billable $billable): bool
+    {
+        return $billable->isPastDue();
+    }
+
     public function eligibleForTrial(Billable $billable): bool
     {
         if (! BillKit::configurationFor($billable)?->allowsTrials()) {

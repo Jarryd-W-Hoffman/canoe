@@ -314,8 +314,40 @@ Route::middleware(['subscribed'])->group(function () {
 });
 ```
 
-Requests to these routes from unsubscribed billables are redirected to the
-billing portal (or return a `402 Payment Required` JSON response).
+A billable that is not subscribed is redirected to its own billing portal
+with a message saying why, or, for a JSON request, answered with
+`402 Payment Required` and a `reason` of `not_subscribed`.
+
+#### When a payment fails
+
+When a renewal payment fails, the subscription is past due. Paddle retries the
+payment for a while, then cancels or pauses the subscription, as your Paddle
+payment recovery settings say. By default a past-due customer is sent to
+billing to update their payment method, where the portal shows them why and
+offers the update. A JSON request gets a `402` with a `reason` of `past_due`.
+
+Turning customers away on the first failed payment is strict: most failures
+are an expired card or a cautious bank, and the retries recover them. To let
+past-due customers keep using the application while Paddle retries, set
+`BILLKIT_PAST_DUE_ACCESS=true`, and guard what should still wait for payment
+with `subscribed.strict`, which turns a past-due customer away either way:
+
+```php
+Route::middleware(['subscribed'])->group(function () {
+    // Kept while Paddle retries a failed payment, if you allow it...
+});
+
+Route::middleware(['subscribed.strict'])->group(function () {
+    // Only while payments are up to date...
+});
+```
+
+To tell a past-due customer anywhere else in your application, for a banner
+say, ask the billable: `$request->user()->isPastDue()`.
+
+BillKit decides about past-due customers itself, so Cashier's
+`Cashier::keepPastDueSubscriptionsActive()` does not change what these
+middleware do.
 
 If you bill more than one type of model, name the one a route depends on so
 the middleware checks its subscription rather than the first configured
@@ -326,6 +358,8 @@ Route::middleware(['subscribed:team'])->group(function () {
     // Only reachable while the resolved team is subscribed...
 });
 ```
+
+`subscribed.strict:team` does the same for the strict form.
 
 ### Protecting routes for Team billing
 
