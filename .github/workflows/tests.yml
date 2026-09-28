@@ -69,6 +69,13 @@ jobs:
       # Only the runtime dependencies: the test tooling needs 8.4. This
       # proves BillKit installs on 8.3, and loading every class proves 8.3
       # can compile it. PHPStan checks the APIs used against 8.3 too.
+      #
+      # --no-dev skips installing require-dev but Composer still resolves
+      # it, and Pest cannot resolve on 8.3, so the dev requirements are
+      # dropped from this job's copy of composer.json first.
+      - name: Drop the development requirements
+        run: php -r '$json = json_decode(file_get_contents("composer.json"), true); unset($json["require-dev"]); file_put_contents("composer.json", json_encode($json, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES).PHP_EOL);'
+
       - name: Install runtime dependencies
         run: composer update --no-dev --prefer-dist --no-interaction --no-progress
 
