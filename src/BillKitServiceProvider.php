@@ -30,7 +30,10 @@ use BillKit\Services\InvoiceService as InvoiceServiceImplementation;
 use BillKit\Services\PaymentMethodService as PaymentMethodServiceImplementation;
 use BillKit\Services\PortalService as PortalServiceImplementation;
 use BillKit\Services\SubscriptionService as SubscriptionServiceImplementation;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Cache\Factory as CacheFactory;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Inertia\ServiceProvider as InertiaServiceProvider;
 use Laravel\Paddle\Events\SubscriptionCreated;
@@ -73,7 +76,36 @@ class BillKitServiceProvider extends ServiceProvider
 
         $this->registerEvents();
 
+        $this->registerRateLimiters();
+
         $this->registerPublishing();
+    }
+
+    /**
+     * Define the rate limits the portal's endpoints are throttled by.
+     *
+     * "billkit" guards everything that changes billing or asks Paddle for
+     * something on the customer's behalf — each such request is a Paddle
+     * API call, and a payment method update creates a Paddle transaction
+     * every time. "billkit-status" guards the endpoint the portal polls
+     * while it waits on a webhook, which it calls up to twenty times a
+     * minute. Both are defined once the application has booted, and only
+     * if the application has not defined its own, so redefining either
+     * name in an application service provider replaces it.
+     */
+    protected function registerRateLimiters(): void
+    {
+        $this->app->booted(function () {
+            $key = fn (Request $request) => $request->user()?->getAuthIdentifier() ?? $request->ip();
+
+            if (! RateLimiter::limiter('billkit')) {
+                RateLimiter::for('billkit', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
+            }
+
+            if (! RateLimiter::limiter('billkit-status')) {
+                RateLimiter::for('billkit-status', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            }
+        });
     }
 
     /**

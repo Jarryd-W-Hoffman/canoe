@@ -478,6 +478,28 @@ being slightly stale — plan pricing, the next scheduled payment and the
 upcoming invoice. Payment methods are never cached, so a customer always sees
 the method they just added. A TTL of `0`, the default, disables caching.
 
+### Rate limiting
+
+Every change a customer makes in the portal is a call to Paddle, and each
+payment method update creates a Paddle transaction, so the portal's endpoints
+are throttled per customer (per IP for a guest):
+
+| Limiter          | Limit             | Endpoints                                                                 |
+| ---------------- | ----------------- | ------------------------------------------------------------------------- |
+| `billkit`        | 10 per minute     | subscribe, change plan, cancel, resume, payment method, pending checkout, invoice download |
+| `billkit-status` | 60 per minute     | the status endpoint the portal polls while it waits on a webhook          |
+
+To change either, define a limiter with the same name in one of your own
+service providers. BillKit only defines its own when you have not:
+
+```php
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+
+RateLimiter::for('billkit', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id ?: $request->ip()));
+```
+
 ### Cancellation
 
 `cancellation` decides what the portal offers when a customer cancels:
