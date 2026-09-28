@@ -71,7 +71,15 @@ it('never caches payment methods, so a customer sees the one they just added', f
 });
 
 it('degrades to an empty answer when Paddle is unreachable', function () {
-    Http::fake(['sandbox-api.paddle.com/customers/*/payment-methods' => Http::response([], 500)]);
+    // A saved method Paddle would report if it answered, so an empty answer
+    // can only come from the failure.
+    $this->paymentMethods = [
+        ['type' => 'card', 'card' => ['type' => 'visa', 'last4' => '4242', 'expiry_month' => 1, 'expiry_year' => 2030]],
+    ];
+
+    $this->fakePaddleWith([
+        'sandbox-api.paddle.com/customers/*/payment-methods' => Http::response([], 500),
+    ]);
 
     expect(app(CashierPaddleGateway::class)->savedPaymentMethods('ctm_test_1'))->toBe([]);
 });

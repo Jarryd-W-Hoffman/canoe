@@ -226,13 +226,11 @@ it('still reports a Paddle failure it turns into a message on the portal', funct
         'billed_at' => now(),
     ]);
 
-    Illuminate\Support\Facades\Http::swap(new Illuminate\Http\Client\Factory(app('events')));
-
-    Illuminate\Support\Facades\Http::fake(array_merge($this->paddleFakeTable(), [
+    $this->fakePaddleWith([
         'sandbox-api.paddle.com/transactions*' => Illuminate\Support\Facades\Http::response(
             ['error' => ['type' => 'api_error', 'code' => 'internal_error', 'detail' => 'Paddle fell over.']], 500,
         ),
-    ]));
+    ]);
 
     Illuminate\Support\Facades\Log::spy();
 

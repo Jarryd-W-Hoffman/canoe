@@ -61,7 +61,7 @@ it('offers a way to cancel while the subscription is on a trial', function () {
 it('renders the portal when the Paddle subscription reference is invalid', function () {
     $this->createSubscription($this->user, overrides: ['paddle_id' => 'sub_invalid']);
 
-    Http::fake(array_merge([
+    $this->fakePaddleWith([
         'sandbox-api.paddle.com/subscriptions/sub_invalid*' => Http::response([
             'error' => [
                 'code' => 'invalid_request',
@@ -71,11 +71,17 @@ it('renders the portal when the Paddle subscription reference is invalid', funct
                 ],
             ],
         ], 422),
-    ], $this->paddleFakeTable()));
+    ]);
 
     $response = $this->actingAs($this->user)->get('/billing')->assertOk();
 
+    // Load the deferred props too, since they ask about the subscription.
+    portalPayload($response);
+
     expect(portalComponent($response))->toBe('Portal');
+
+    // Paddle really did refuse: the portal rendered in spite of it.
+    Http::assertSent(fn ($request, $answer) => str_contains($request->url(), 'sub_invalid') && $answer->status() === 422);
 });
 
 it('leaves Paddle alone when a billable is created', function () {
@@ -87,7 +93,7 @@ it('leaves Paddle alone when a billable is created', function () {
 });
 
 it('still creates a billable when Paddle is down', function () {
-    Http::fake(['*' => Http::response(null, 503)]);
+    $this->fakePaddleWith(['*' => Http::response(null, 503)]);
 
     $user = $this->createBillableUser(['email' => 'down@example.com']);
 

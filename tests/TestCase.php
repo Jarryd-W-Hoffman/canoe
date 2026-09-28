@@ -107,6 +107,25 @@ abstract class TestCase extends Orchestra
     }
 
     /**
+     * Fake Paddle with the given responses in front of the usual ones.
+     *
+     * The fakes registered in setUp answer every request first, so a test
+     * that calls Http::fake() again is never heard: its responses sit
+     * behind ones that already match. This starts again from a fresh
+     * client, with the overrides checked before the rest of the table.
+     *
+     * @param  array<string, mixed>  $overrides
+     */
+    protected function fakePaddleWith(array $overrides): void
+    {
+        Http::swap(new \Illuminate\Http\Client\Factory(app('events')));
+
+        // A union rather than array_merge(): a key shared with the table
+        // must keep the override's response, and its place at the front.
+        Http::fake($overrides + $this->paddleFakeTable());
+    }
+
+    /**
      * The Paddle API fake table.
      *
      * @return array

@@ -78,13 +78,9 @@ it('tells the customer when Paddle cannot be reached, rather than failing outrig
 
     $this->createSubscription($user);
 
-    // The fakes from setUp answer first, so start from a fresh client. The
-    // cancel entry is overridden in place, keeping its place in the table.
-    Http::swap(new Illuminate\Http\Client\Factory(app('events')));
-
-    Http::fake(array_merge($this->paddleFakeTable(), [
+    $this->fakePaddleWith([
         'sandbox-api.paddle.com/subscriptions/*/cancel' => Http::failedConnection(),
-    ]));
+    ]);
 
     $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/cancel')
         ->assertStatus(422)
