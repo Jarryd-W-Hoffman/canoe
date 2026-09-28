@@ -129,6 +129,9 @@ export function usePaddleCheckout({
 
       router.reload();
     }
+    // routes.status is read on every attempt, so it is a real dependency;
+    // dropping it would poll a stale url.
+    // oxlint-disable-next-line react/memo-dependencies
   }, [routes.status]);
 
   const open = useCallback(
@@ -148,7 +151,7 @@ export function usePaddleCheckout({
 
   useEffect(() => {
     if (initiallyPending) {
-      poll();
+      void poll();
     }
   }, [initiallyPending, poll]);
 
@@ -216,7 +219,7 @@ export function usePaddleCheckout({
           body: { checkout_id: String(checkoutId) },
         });
 
-        poll();
+        void poll();
       } catch (error) {
         onError(error);
       }

@@ -79,7 +79,9 @@ async function serveDeferredProps(): Promise<string[][]> {
 
   http.setClient({
     request: async (config) => {
-      const only = String(config.headers?.["X-Inertia-Partial-Data"] ?? "")
+      const partial = config.headers?.["X-Inertia-Partial-Data"];
+
+      const only = (typeof partial === "string" ? partial : "")
         .split(",")
         .filter(Boolean);
 
@@ -142,7 +144,8 @@ describe("the portal bootstrap the server renders", () => {
       },
     };
 
-    // eslint-disable-next-line no-new-func
+    // Running the script the server rendered is the point of this test.
+    // oxlint-disable-next-line typescript/no-implied-eval
     new Function("Paddle", "window", script)(Paddle, window);
 
     if (!registered) {

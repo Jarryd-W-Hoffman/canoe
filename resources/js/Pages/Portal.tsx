@@ -724,7 +724,7 @@ export default function Portal(props: PortalProps) {
 
           const plan = dialog.plan;
           setConfirming(null);
-          changePlan(plan, perSeat(plan) ? seat.count : null);
+          void changePlan(plan, perSeat(plan) ? seat.count : null);
         }}
         onClose={() => setConfirming(null)}
       >

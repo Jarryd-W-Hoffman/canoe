@@ -17,6 +17,9 @@ export function useMountTransition(
 
   useEffect(() => {
     if (!open) {
+      // Hiding has to start at once for the exit transition to run; the
+      // unmount follows once it has finished.
+      // oxlint-disable-next-line react/set-state-in-effect
       setVisible(false);
 
       const timer = setTimeout(() => setMounted(false), duration);
@@ -62,5 +65,8 @@ export function useRetainedValue<T>(value: T | null | undefined): T | null | und
     }
   }, [value]);
 
+  // Read during render on purpose: the ref only matters once value has gone,
+  // and the effect above has always caught up with it by then.
+  // oxlint-disable-next-line react/refs
   return value ?? retained.current;
 }

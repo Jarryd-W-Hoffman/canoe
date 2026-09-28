@@ -24,6 +24,7 @@ git push --force-with-lease
 ```bash
 composer check     # Pint, PHPStan and the Pest suite
 npm run typecheck  # TypeScript, across the portal and its tests
+npm run lint       # Oxlint, with the type-aware rules
 npm test           # the React component tests
 ```
 
@@ -44,7 +45,7 @@ CI rebuilds it and fails if the committed one does not match its source.
   dependency versions `composer.json` allows;
 - that BillKit installs on PHP 8.3 and every class loads there;
 - formatting and static analysis;
-- the portal's types, the component tests, the bundle, and the smoke test
+- the portal's types and lint, the component tests, the bundle, and the smoke test
   between the server and the portal;
 - the DCO sign-off on every commit.
 
