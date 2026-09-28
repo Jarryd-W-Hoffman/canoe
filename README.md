@@ -480,6 +480,11 @@ being slightly stale — plan pricing, the next scheduled payment and the
 upcoming invoice. Payment methods are never cached, so a customer always sees
 the method they just added. A TTL of `0`, the default, disables caching.
 
+A cached next payment or upcoming invoice stops being used the moment the
+subscription changes — a new plan or seat count, a cancellation, a resume or
+a pause, whether made in the portal or arriving by webhook — so the TTL only
+bounds how stale an answer can get while nothing about the subscription moves.
+
 ### Rate limiting
 
 Every change a customer makes in the portal is a call to Paddle, and each

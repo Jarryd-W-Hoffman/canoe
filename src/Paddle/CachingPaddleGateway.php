@@ -7,6 +7,7 @@ use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Payment;
 use Laravel\Paddle\Subscription;
+use Laravel\Paddle\SubscriptionItem;
 
 /**
  * Remembers Paddle's answers for a short while.
@@ -75,7 +76,7 @@ class CachingPaddleGateway implements PaddleGateway
     public function nextTransaction(Subscription $subscription): ?array
     {
         return $this->remember(
-            ['next-transaction', $subscription->paddle_id],
+            ['next-transaction', ...$this->state($subscription)],
             fn () => $this->gateway->nextTransaction($subscription),
         );
     }
@@ -83,7 +84,7 @@ class CachingPaddleGateway implements PaddleGateway
     public function nextPayment(Subscription $subscription): ?Payment
     {
         return $this->remember(
-            ['next-payment', $subscription->paddle_id],
+            ['next-payment', ...$this->state($subscription)],
             fn () => $this->gateway->nextPayment($subscription),
         );
     }
@@ -96,6 +97,35 @@ class CachingPaddleGateway implements PaddleGateway
     protected function remember(array $parts, callable $callback): mixed
     {
         return $this->cache->remember($this->key($parts), $this->seconds, $callback);
+    }
+
+    /**
+     * What a subscription's upcoming charges depend on, as key parts.
+     *
+     * Changing plan or seats, canceling, resuming and pausing each change
+     * one of these locally the moment they succeed, and Cashier's webhooks
+     * change them for anything done at Paddle. Keying on them retires a
+     * cached answer as soon as it could have become wrong, instead of
+     * leaving the customer to see the old charges until it expires.
+     *
+     * @return array<int, string|null>
+     */
+    protected function state(Subscription $subscription): array
+    {
+        /** @var Collection<int, SubscriptionItem> $items */
+        $items = $subscription->items;
+
+        return [
+            $subscription->paddle_id,
+            $subscription->status,
+            $subscription->ends_at?->toIso8601String(),
+            $subscription->paused_at?->toIso8601String(),
+            $subscription->trial_ends_at?->toIso8601String(),
+            $items
+                ->map(fn (SubscriptionItem $item) => $item->price_id.'x'.$item->quantity)
+                ->sort()
+                ->implode(','),
+        ];
     }
 
     /**
