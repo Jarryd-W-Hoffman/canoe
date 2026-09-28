@@ -96,6 +96,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Pausing
+    |--------------------------------------------------------------------------
+    |
+    | Whether the portal lets a customer pause their subscription instead of
+    | cancelling it. "off" offers no pause. "end_of_period" pauses it when
+    | the period they have paid for ends, so they keep what they paid for;
+    | "immediately" pauses it on the spot. A paused subscription is not
+    | billed, and the customer resumes it from the portal when they like.
+    |
+    */
+
+    'pausing' => env('BILLKIT_PAUSING', 'off'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Past Due Access
     |--------------------------------------------------------------------------
     |

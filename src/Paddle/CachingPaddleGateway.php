@@ -130,6 +130,11 @@ class CachingPaddleGateway implements PaddleGateway
         $this->gateway->stopCancelation($subscription);
     }
 
+    public function pause(Subscription $subscription, bool $immediately = false): void
+    {
+        $this->gateway->pause($subscription, $immediately);
+    }
+
     public function resume(Subscription $subscription): void
     {
         $this->gateway->resume($subscription);

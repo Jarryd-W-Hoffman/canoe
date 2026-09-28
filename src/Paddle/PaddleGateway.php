@@ -82,7 +82,13 @@ interface PaddleGateway
     public function stopCancelation(Subscription $subscription): void;
 
     /**
-     * Start a paused subscription billing again.
+     * Pause the subscription now, or when its billing period ends.
+     */
+    public function pause(Subscription $subscription, bool $immediately = false): void;
+
+    /**
+     * Start a paused subscription billing again, or call off a pause that
+     * has not taken effect yet.
      */
     public function resume(Subscription $subscription): void;
 

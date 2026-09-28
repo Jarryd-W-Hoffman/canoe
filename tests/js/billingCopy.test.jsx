@@ -3,9 +3,35 @@ import { describe, expect, it } from "vitest";
 import {
   cancellationChoiceMessage,
   cancellationMessage,
+  pauseMessage,
   prorationNotice,
   prorationSummary,
 } from "../../resources/js/lib/billingCopy";
+
+describe("pauseMessage", () => {
+  it("pauses straight away only when the policy says so", () => {
+    expect(pauseMessage({ state: "active", timing: "immediately" })).toMatch(/straight away/);
+    expect(pauseMessage({ state: "active", timing: "end_of_period" })).not.toMatch(/straight away/);
+  });
+
+  it("pauses a trial when the trial ends, not at a period the customer paid for", () => {
+    const message = pauseMessage({ state: "trialing", timing: "end_of_period" });
+
+    expect(message).toMatch(/when your free trial ends/);
+    expect(message).not.toMatch(/paid for/);
+  });
+
+  it("warns that pausing on the spot gives up the rest of the paid period", () => {
+    expect(pauseMessage({ state: "active", timing: "immediately" })).toMatch(/not carried over/);
+    expect(pauseMessage({ state: "active", timing: "end_of_period" })).not.toMatch(/not carried over/);
+  });
+
+  it("always says a paused subscription is not billed and can be resumed", () => {
+    for (const timing of ["immediately", "end_of_period"]) {
+      expect(pauseMessage({ state: "active", timing })).toMatch(/won't be billed while it's paused.*resume it/);
+    }
+  });
+});
 
 const PRORATIONS = [
   "prorated_immediately",

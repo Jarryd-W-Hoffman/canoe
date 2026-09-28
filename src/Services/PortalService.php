@@ -91,6 +91,8 @@ class PortalService implements PortalServiceContract
                     BillKit::cancellationPolicy()->timings(),
                 ),
             ],
+            // Whether the customer may pause, and when a pause takes effect.
+            'pausing' => BillKit::pausePolicy()->value,
             // How a plan change is billed, so the portal describes the charge
             // the customer will actually see.
             'proration' => BillKit::prorates()->value,
@@ -158,6 +160,7 @@ class PortalService implements PortalServiceContract
             'subscribe' => $route('subscription.store'),
             'changePlan' => $route('subscription.update'),
             'cancel' => $route('subscription.cancel'),
+            'pause' => $route('subscription.pause'),
             'resume' => $route('subscription.resume'),
             'paymentMethod' => $route('subscription.payment-method.update'),
             'pendingCheckout' => $route('pending-checkout.store'),

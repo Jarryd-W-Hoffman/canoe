@@ -88,3 +88,38 @@ export function cancellationChoiceMessage({ state, trialEndsAt }) {
 
   return "End it now and your access stops immediately, or let it run to the end of the period you have already paid for.";
 }
+
+/**
+ * What confirming a pause will do, under the configured pause policy.
+ *
+ * It promises only what Paddle does: when the pause takes effect, that a
+ * paused subscription is not billed, and that it can be resumed. Pausing
+ * on the spot gives up the rest of the period already paid for — Paddle
+ * credits nothing for it, and resuming bills a whole new period — so the
+ * customer is told before they lose it. What a paused customer can still
+ * use is the application's own business.
+ */
+export function pauseMessage({ state, timing }) {
+  const after = "You won't be billed while it's paused, and you can resume it here at any time.";
+
+  if (timing === "immediately") {
+    return `Your subscription will pause straight away, and the rest of the period you have already paid for is not carried over. ${after}`;
+  }
+
+  if (state === "trialing") {
+    return `Your subscription will pause when your free trial ends. ${after}`;
+  }
+
+  return `Your subscription will pause at the end of your current billing period, which you have already paid for. ${after}`;
+}
+
+/**
+ * What resuming a paused subscription will do.
+ *
+ * Paddle starts a new billing period the moment a paused subscription
+ * resumes, and bills it straight away, so the customer is told before
+ * they are charged.
+ */
+export function resumeFromPauseMessage() {
+  return "Resuming starts a new billing period today, and you'll be charged for it straight away.";
+}

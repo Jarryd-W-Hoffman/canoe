@@ -224,6 +224,29 @@ abstract class TestCase extends Orchestra
                 ]]);
             },
 
+            // Pause a subscription.
+            'sandbox-api.paddle.com/subscriptions/*/pause' => function (HttpRequest $request) {
+                // Paddle answers an immediate pause with a paused subscription
+                // and a paused_at, and a scheduled one with a still-active
+                // subscription and a scheduled change.
+                $immediately = ($request['effective_from'] ?? null) === 'immediately';
+
+                return Http::response(['data' => [
+                    'id' => 'sub_test',
+                    'status' => $immediately ? 'paused' : 'active',
+                    'paused_at' => $immediately ? now()->toRfc3339String() : null,
+                    'scheduled_change' => $immediately ? null : [
+                        'action' => 'pause',
+                        'effective_at' => now()->addDays(30)->toRfc3339String(),
+                    ],
+                    'items' => [[
+                        'status' => 'active',
+                        'quantity' => 1,
+                        'price' => ['id' => 'pri_starter_monthly', 'product_id' => 'pro_test'],
+                    ]],
+                ]]);
+            },
+
             // Cancel a subscription.
             'sandbox-api.paddle.com/subscriptions/*/cancel' => function (HttpRequest $request) {
                 // Paddle answers an immediate cancellation with a canceled

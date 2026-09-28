@@ -24,6 +24,12 @@ interface SubscriptionService
     public function isPastDue(Billable $billable): bool;
 
     /**
+     * Determine if the billable's subscription is paused. One only set to
+     * pause is still running until the pause takes effect.
+     */
+    public function isPaused(Billable $billable): bool;
+
+    /**
      * Determine if the billable is entitled to a plan's free trial.
      *
      * A trial is for a customer's first subscription only. Anyone who has
@@ -61,7 +67,16 @@ interface SubscriptionService
     public function cancel(Billable $billable, ?CancellationTiming $timing = null): void;
 
     /**
-     * Call off a cancelation that has not yet taken effect.
+     * Pause the billable's subscription, now or when its billing period
+     * ends, as the configured pause policy says.
+     *
+     * @throws BillingException
+     */
+    public function pause(Billable $billable): void;
+
+    /**
+     * Call off a cancellation or pause that has not yet taken effect, or
+     * start a paused subscription again.
      *
      * @throws BillingException
      */

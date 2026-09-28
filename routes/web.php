@@ -32,6 +32,9 @@ $endpoints = function () {
         Route::put('/cancel', [SubscriptionController::class, 'cancel'])
             ->name('cancel');
 
+        Route::put('/pause', [SubscriptionController::class, 'pause'])
+            ->name('pause');
+
         Route::put('/resume', [SubscriptionController::class, 'resume'])
             ->name('resume');
 

@@ -583,6 +583,33 @@ which is what makes it a way out of both of those.
 Whether Paddle refunds any of the unused period is decided by your Paddle
 account, not by BillKit.
 
+### Pausing
+
+A customer can pause instead of cancel, if you offer it:
+
+```dotenv
+BILLKIT_PAUSING=end_of_period   # or immediately; off by default
+```
+
+With `end_of_period` the subscription keeps running until the period the
+customer paid for ends, then pauses; the portal says when, and the customer
+can call it off until then. With `immediately` it pauses on the spot. A paused
+subscription is not billed, and the customer resumes it from the portal.
+
+Only a running subscription can pause. One whose payment failed, one set to
+cancel, and one already paused or set to pause are refused, each with a
+message saying what to do instead.
+
+What Paddle does on the way back shapes which to choose. Resuming a paused
+subscription starts a new billing period that day and bills it straight away,
+and the portal asks the customer to confirm that before it charges them. So
+pausing `immediately` gives up whatever is left of the period already paid
+for — Paddle credits nothing for it — and the portal says so before the
+customer pauses. `end_of_period` gives up nothing.
+
+The `subscribed` middleware treats a paused customer as not paying, and sends
+them to billing with a `reason` of `paused`.
+
 ### Proration
 
 `prorates` accepts any case of `BillKit\Enums\ProrationBehavior`:

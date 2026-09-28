@@ -64,7 +64,32 @@ class BillingException extends RuntimeException
 
     public static function nothingToResume(): self
     {
-        return new self('Your subscription is not scheduled to be canceled.', self::CONFLICT);
+        return new self('There is nothing to resume: your subscription is running as normal.', self::CONFLICT);
+    }
+
+    public static function pausingNotOffered(): self
+    {
+        return new self('Pausing a subscription is not available.');
+    }
+
+    public static function nothingToPause(): self
+    {
+        return new self('You do not have an active subscription to pause.', self::CONFLICT);
+    }
+
+    public static function alreadyPaused(): self
+    {
+        return new self('Your subscription is already paused, or set to pause.', self::CONFLICT);
+    }
+
+    public static function pastDueSubscriptionCannotBePaused(): self
+    {
+        return new self('Your last payment did not go through. Update your payment method before pausing.', self::CONFLICT);
+    }
+
+    public static function cancelingSubscriptionCannotBePaused(): self
+    {
+        return new self('Your subscription is set to cancel. Resume it before pausing.', self::CONFLICT);
     }
 
     public static function seatsNotOffered(): self

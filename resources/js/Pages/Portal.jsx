@@ -15,7 +15,9 @@ import { request } from "../lib/api";
 import {
   cancellationChoiceMessage,
   cancellationMessage,
+  pauseMessage,
   prorationNotice,
+  resumeFromPauseMessage,
   prorationSummary,
 } from "../lib/billingCopy";
 import { formatDate } from "../lib/format";
@@ -35,6 +37,7 @@ export default function Portal(props) {
     seat,
     invoices,
     cancellation,
+    pausing,
     proration,
     paymentMethod,
     nextPayment,
@@ -84,6 +87,14 @@ export default function Portal(props) {
   // A paused subscription still belongs to the customer, but nothing can be
   // changed on it until it is running again.
   const paused = state === "paused";
+
+  // Only a running, paid-up subscription can pause, and only if the
+  // application offers it.
+  const canPause =
+    Boolean(currentPlan) &&
+    Boolean(pausing) &&
+    pausing !== "off" &&
+    (state === "active" || state === "trialing");
 
   const cancellationTimings = cancellation?.timings ?? ["end_of_period"];
 
@@ -159,12 +170,27 @@ export default function Portal(props) {
       router.reload();
     });
 
+  const pauseSubscription = () =>
+    perform("pause", async () => {
+      await request(routes.pause, { method: "PUT" });
+
+      setConfirming(null);
+      router.reload();
+    });
+
   const resumeSubscription = () =>
     perform("resume", async () => {
       await request(routes.resume, { method: "PUT" });
 
+      setConfirming(null);
       router.reload();
     });
+
+  // Calling off a scheduled cancellation or pause costs nothing, but a paused
+  // subscription resumes into a new billing period that is charged at once,
+  // so that is confirmed first.
+  const requestResume = () =>
+    paused ? setConfirming({ kind: "resume" }) : resumeSubscription();
 
   const updatePaymentMethod = () =>
     perform("payment-method", async () => {
@@ -310,6 +336,15 @@ export default function Portal(props) {
               </div>
 
               <div className="flex flex-col items-start gap-3 sm:items-end">
+                {canPause && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => setConfirming({ kind: "pause" })}
+                  >
+                    Pause subscription
+                  </Button>
+                )}
+
                 {/* A customer whose payment failed can still walk away. */}
                 {currentPlan && (state === "active" || state === "trialing" || pastDue) && (
                   <Button
@@ -320,11 +355,11 @@ export default function Portal(props) {
                   </Button>
                 )}
 
-                {currentPlan && (state === "onGracePeriod" || paused) && (
+                {currentPlan && (state === "onGracePeriod" || state === "onPausedGracePeriod" || paused) && (
                   <Button
                     variant={paused ? "primary" : "secondary"}
                     busy={busy === "resume"}
-                    onClick={resumeSubscription}
+                    onClick={requestResume}
                   >
                     Resume subscription
                   </Button>
@@ -364,6 +399,22 @@ export default function Portal(props) {
                     Your subscription is paused. Resume it to start billing
                     again and to make any changes to your plan.
                   </p>
+                </Banner>
+              )}
+
+              {state === "onPausedGracePeriod" && (
+                <Banner tone="amber">
+                  {customer.pausedAt ? (
+                    <p>
+                      Your subscription will pause on{" "}
+                      <span className="font-semibold">
+                        {formatDate(customer.pausedAt)}
+                      </span>
+                      . Resume it to keep it running.
+                    </p>
+                  ) : (
+                    <p>Your subscription is set to pause. Resume it to keep it running.</p>
+                  )}
                 </Banner>
               )}
 
@@ -544,6 +595,30 @@ export default function Portal(props) {
                 trialEndsAt: trial.endsAt,
               })}
         </p>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={confirming?.kind === "pause"}
+        title="Pause subscription?"
+        confirmLabel="Pause subscription"
+        cancelLabel="Keep it running"
+        busy={busy === "pause"}
+        onConfirm={pauseSubscription}
+        onClose={() => setConfirming(null)}
+      >
+        <p>{pauseMessage({ state, timing: pausing })}</p>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={confirming?.kind === "resume"}
+        title="Resume subscription?"
+        confirmLabel="Resume and pay"
+        cancelLabel="Stay paused"
+        busy={busy === "resume"}
+        onConfirm={resumeSubscription}
+        onClose={() => setConfirming(null)}
+      >
+        <p>{resumeFromPauseMessage()}</p>
       </ConfirmDialog>
 
       <ConfirmDialog

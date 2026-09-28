@@ -6,6 +6,7 @@ use BillKit\Billables\BillableConfiguration;
 use BillKit\Billables\BillableRegistry;
 use BillKit\Contracts\Billable;
 use BillKit\Enums\CancellationPolicy;
+use BillKit\Enums\PausePolicy;
 use BillKit\Enums\ProrationBehavior;
 use Illuminate\Database\Eloquent\Model;
 
@@ -114,6 +115,14 @@ class BillKit
     public static function cancellationPolicy(): CancellationPolicy
     {
         return CancellationPolicy::parse(config('billkit.cancellation'));
+    }
+
+    /**
+     * Whether, and how, the portal lets a customer pause.
+     */
+    public static function pausePolicy(): PausePolicy
+    {
+        return PausePolicy::parse(config('billkit.pausing'));
     }
 
     /**

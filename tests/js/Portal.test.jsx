@@ -95,6 +95,67 @@ describe("Portal", () => {
     expect(screen.queryByText(/prorate/)).not.toBeInTheDocument();
   });
 
+  describe("pausing", () => {
+    it("offers no pause when the application does not", () => {
+      renderPortal({ pausing: "off" });
+
+      expect(screen.queryByRole("button", { name: "Pause subscription" })).not.toBeInTheDocument();
+    });
+
+    it("offers a pause, and says when it takes effect", async () => {
+      renderPortal({ pausing: "end_of_period" });
+
+      await userEvent.click(screen.getByRole("button", { name: "Pause subscription" }));
+
+      expect(screen.getByRole("dialog", { name: "Pause subscription?" })).toHaveTextContent(
+        /pause at the end of your current billing period/
+      );
+    });
+
+    it("does not offer a pause to a customer whose payment failed", () => {
+      renderPortal({ pausing: "end_of_period", state: "past_due" });
+
+      expect(screen.queryByRole("button", { name: "Pause subscription" })).not.toBeInTheDocument();
+    });
+
+    it("warns before resuming a paused subscription that it charges straight away", async () => {
+      renderPortal({ state: "paused", customer: { cancelsAt: null, pausedAt: "2026-09-01 00:00:00" } });
+
+      await userEvent.click(screen.getByRole("button", { name: "Resume subscription" }));
+
+      expect(screen.getByRole("dialog", { name: "Resume subscription?" })).toHaveTextContent(
+        /charged for it straight away/
+      );
+    });
+
+    it("calls off a scheduled pause without asking, since it charges nothing", async () => {
+      global.fetch = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ status: "ok" }) }));
+
+      renderPortal({
+        state: "onPausedGracePeriod",
+        routes: { resume: "/billing/user/1/subscription/resume" },
+        customer: { cancelsAt: null, pausedAt: "2026-10-28 01:46:17" },
+      });
+
+      await userEvent.click(screen.getByRole("button", { name: "Resume subscription" }));
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(global.fetch).toHaveBeenCalledWith("/billing/user/1/subscription/resume", expect.anything());
+    });
+
+    it("says when a scheduled pause starts, and lets the customer call it off", () => {
+      renderPortal({
+        pausing: "end_of_period",
+        state: "onPausedGracePeriod",
+        customer: { cancelsAt: null, pausedAt: "2026-10-28 01:46:17" },
+      });
+
+      expect(screen.getByText(/Your subscription will pause on/)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Resume subscription" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Pause subscription" })).not.toBeInTheDocument();
+    });
+  });
+
   describe("header branding", () => {
     const withBrand = (display, logo = "/logo.svg") => {
       shared.props.brand = { logo, display };

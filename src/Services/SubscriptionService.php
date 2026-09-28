@@ -33,6 +33,11 @@ class SubscriptionService implements SubscriptionServiceContract
         return $billable->isPastDue();
     }
 
+    public function isPaused(Billable $billable): bool
+    {
+        return (bool) $this->subscriptions->for($billable)?->paused();
+    }
+
     public function eligibleForTrial(Billable $billable): bool
     {
         if (! BillKit::configurationFor($billable)?->allowsTrials()) {
@@ -171,12 +176,54 @@ class SubscriptionService implements SubscriptionServiceContract
     }
 
     /**
+     * Pause the billable's subscription, as the configured policy says.
+     *
+     * Only a subscription that is running and paid up can pause: one whose
+     * payment failed must be put right first, one set to cancel has an end
+     * already, and one paused, or set to pause, has nothing left to do.
+     *
+     * @throws BillingException
+     */
+    public function pause(Billable $billable): void
+    {
+        $policy = BillKit::pausePolicy();
+
+        if (! $policy->allowsPausing()) {
+            throw BillingException::pausingNotOffered();
+        }
+
+        $subscription = $this->subscriptions->for($billable);
+
+        if (! $subscription || $subscription->canceled()) {
+            throw BillingException::nothingToPause();
+        }
+
+        if ($subscription->paused() || $subscription->onPausedGracePeriod()) {
+            throw BillingException::alreadyPaused();
+        }
+
+        if ($subscription->pastDue()) {
+            throw BillingException::pastDueSubscriptionCannotBePaused();
+        }
+
+        if ($subscription->onGracePeriod()) {
+            throw BillingException::cancelingSubscriptionCannotBePaused();
+        }
+
+        PaddleRequestFailed::translating(
+            'We are unable to pause your subscription right now.',
+            fn () => $this->paddle->pause($subscription, $policy->isImmediate()),
+        );
+    }
+
+    /**
      * Put a subscription back the way it was.
      *
-     * That means two different things. A subscription scheduled to cancel
-     * has the cancellation called off; a paused one is started again. Both
-     * read as "resume" to the customer, and a subscription that is neither
-     * has nothing to resume.
+     * That means three different things. A subscription scheduled to cancel
+     * has the cancellation called off; one scheduled to pause has the pause
+     * called off; a paused one is started again. All read as "resume" to the
+     * customer, and a subscription that is none of them has nothing to
+     * resume.
      *
      * @throws BillingException
      */

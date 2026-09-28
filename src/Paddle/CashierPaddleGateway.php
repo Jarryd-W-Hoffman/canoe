@@ -105,6 +105,11 @@ class CashierPaddleGateway implements PaddleGateway
         $subscription->stopCancelation();
     }
 
+    public function pause(Subscription $subscription, bool $immediately = false): void
+    {
+        $subscription->pause($immediately);
+    }
+
     public function resume(Subscription $subscription): void
     {
         $subscription->resume();
