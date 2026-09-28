@@ -211,6 +211,7 @@ Plan keys:
 | `yearly_incentive`    | Optional incentive text for the yearly interval (e.g. "Save 2 months"). |
 | `options`             | Arbitrary per-plan options accessible via `$offering->options()`.      |
 | `archived`            | Hide the plan from new subscriptions while keeping existing subs active. |
+| `per_seat`            | Optional. `true` or `false` bills this plan per seat, or not, whatever the billable's `charge_per_seat` says. Unset, the plan follows the billable. |
 
 ### Free trials
 
@@ -417,6 +418,21 @@ allow more, so raise the limit on your Paddle prices when you raise it here.
 
 Without `charge_per_seat`, every subscription is for one: BillKit refuses a
 request for more seats, and opens the checkout for a quantity of one.
+
+A plan can decide for itself with `per_seat`, so one billable can sell a flat
+plan beside per-seat ones — a Starter plan for one, say, and a Team plan per
+member:
+
+```php
+'charge_per_seat' => false,
+'plans' => [
+    ['name' => 'Starter', 'monthly_id' => env('BILLKIT_STARTER_MONTHLY')],
+    ['name' => 'Team', 'monthly_id' => env('BILLKIT_TEAM_MONTHLY'), 'per_seat' => true],
+],
+```
+
+The portal prices each card by its own plan, offers the seat picker when any
+plan is per seat, and checks a flat plan out for one.
 
 Paddle's checkout, though, shows a quantity control the customer can change,
 and Paddle offers no checkout setting to hide it. What locks it is the price:

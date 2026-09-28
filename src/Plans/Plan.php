@@ -29,6 +29,7 @@ final class Plan
         private readonly array $options = [],
         public readonly bool $archived = false,
         private readonly array $trialPrices = [],
+        public readonly ?bool $perSeat = null,
     ) {}
 
     /**
@@ -72,6 +73,8 @@ final class Plan
             options: $config['options'] ?? [],
             archived: (bool) ($config['archived'] ?? false),
             trialPrices: $trialPrices,
+            // Unset follows the billable's charge_per_seat.
+            perSeat: isset($config['per_seat']) ? (bool) $config['per_seat'] : null,
         );
     }
 

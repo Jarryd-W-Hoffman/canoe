@@ -208,6 +208,9 @@ return [
     |                      whatever trial prices the plans name.
     |   plans            - The subscription plans offered to this billable.
     |
+    | A plan may set "per_seat" to true or false to be billed per seat, or
+    | not, whatever the billable's charge_per_seat says.
+    |
     | A plan may offer a free trial by naming a second Paddle price per
     | interval, "monthly_trial_id" or "yearly_trial_id": the same price with
     | a trial period on it. BillKit sells it only to a billable that has

@@ -69,7 +69,17 @@ export default function Portal(props) {
   // changes theirs with the seat manager instead.
   const [newSeats, setNewSeats] = useState(1);
 
-  const choosesSeats = seat.enabled && !currentPlan;
+  const allPlans = Object.values(plans).flat();
+
+  // Seats are chosen for the plans billed per seat, which may be all of
+  // them, some of them, or none.
+  const perSeat = (plan) => plan.perSeat ?? seat.enabled;
+
+  const somePlansPerSeat = allPlans.some(perSeat);
+
+  const everyPlanPerSeat = allPlans.every(perSeat);
+
+  const choosesSeats = somePlansPerSeat && !currentPlan;
 
   const seatsShown = choosesSeats ? newSeats : seat.count;
 
@@ -139,7 +149,7 @@ export default function Portal(props) {
         body: {
           plan: plan.name,
           interval,
-          seats: seat.enabled ? seatsShown : 1,
+          seats: perSeat(plan) ? seatsShown : 1,
         },
       });
 
@@ -496,6 +506,11 @@ export default function Portal(props) {
                 label={seat.label}
                 max={seat.max}
               />
+              {!everyPlanPerSeat && (
+                <p className="text-xs text-gray-500">
+                  Only plans priced per {seat.label} are billed for each one.
+                </p>
+              )}
             </div>
           )}
 
@@ -674,7 +689,7 @@ export default function Portal(props) {
         onConfirm={() => {
           const plan = dialog.plan;
           setConfirming(null);
-          changePlan(plan, seat.enabled ? seat.count : null);
+          changePlan(plan, perSeat(plan) ? seat.count : null);
         }}
         onClose={() => setConfirming(null)}
       >

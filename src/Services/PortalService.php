@@ -64,6 +64,7 @@ class PortalService implements PortalServiceContract
         $cards = $this->once(fn () => new OfferingPresenter(
             PricePreviews::fetch($this->paddle, $billable, $configuration->plans(), $request->ip()),
             $this->subscriptionService->eligibleForTrial($billable),
+            $configuration->chargePerSeat(),
         ));
 
         $upcoming = $this->once(fn () => UpcomingInvoice::fromPaddle(

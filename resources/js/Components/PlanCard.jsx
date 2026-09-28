@@ -41,14 +41,17 @@ export default function PlanCard({
 
   const locked = paused || (isCurrent && !pastDue);
 
-  // The price Paddle previews is for one of the plan, so with seat billing
-  // it is the price of one seat, and the total follows from the seats.
-  const perUnit = seat.enabled
+  // A plan may be billed per seat on its own account; one that does not say
+  // follows the billable. The price Paddle previews is for one of the plan,
+  // so billed per seat it is one seat's price, and the total follows.
+  const perSeat = plan.perSeat ?? seat.enabled;
+
+  const perUnit = perSeat
     ? ` per ${seat.label} / ${intervalNoun(plan.interval)}`
     : ` / ${intervalNoun(plan.interval)}`;
 
   const total =
-    seat.enabled && seats > 1 && plan.rawTotal != null && plan.currency
+    perSeat && seats > 1 && plan.rawTotal != null && plan.currency
       ? `${formatMoney(Number(plan.rawTotal) * seats, plan.currency)} / ${intervalNoun(plan.interval)} for ${seats} ${plural(seats, seat.label)}`
       : null;
 

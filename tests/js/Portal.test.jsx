@@ -175,6 +175,38 @@ describe("Portal", () => {
       expect(JSON.parse(options.body).seats).toBe(3);
     });
 
+    it("offers seats for the plans billed per seat, and checks the others out with one", async () => {
+      window.Paddle.Checkout.open = vi.fn();
+      global.fetch = vi.fn(() =>
+        Promise.resolve({ ok: true, json: () => Promise.resolve({ checkout: { items: [] } }) })
+      );
+
+      const flat = { ...starter, name: "Starter", perSeat: false };
+      const team = { ...starter, name: "Team", perSeat: true };
+
+      renderPortal({
+        state: "none",
+        subscribed: false,
+        currentPlan: null,
+        seat: { enabled: false, count: 1, label: "user", max: 5 },
+        plans: { monthly: [flat, team], yearly: [] },
+        routes: { subscribe: "/billing/user/1/subscription" },
+      });
+
+      expect(screen.getByText(/Only plans priced per user are billed for each one/)).toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole("button", { name: "Add one user" }));
+      await userEvent.click(screen.getByRole("button", { name: "Add one user" }));
+
+      const [subscribeFlat] = screen.getAllByRole("button", { name: "Subscribe" });
+
+      await userEvent.click(subscribeFlat);
+
+      const [, options] = global.fetch.mock.calls.find(([url]) => url === "/billing/user/1/subscription");
+
+      expect(JSON.parse(options.body)).toMatchObject({ plan: "Starter", seats: 1 });
+    });
+
     it("offers no seat choice when seats are not billed", () => {
       renderPortal({ state: "none", subscribed: false, currentPlan: null });
 

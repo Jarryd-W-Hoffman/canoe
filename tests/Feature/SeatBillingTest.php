@@ -128,3 +128,75 @@ it('follows a seat change Paddle reports later', function () {
 
     expect(portalPayload($this->actingAs($user->fresh())->get('/billing'))['seat']['count'])->toBe(3);
 });
+
+/**
+ * One billable, two ways of billing: flat by default, but Pro per seat.
+ */
+function proBilledPerSeat(): void
+{
+    config()->set('billkit.billables.user.charge_per_seat', false);
+    config()->set('billkit.billables.user.plans.1.per_seat', true);
+
+    app()->forgetInstance(BillKit\Billables\BillableRegistry::class);
+}
+
+it('bills seats on a plan that says it is per seat', function () {
+    proBilledPerSeat();
+
+    $user = $this->createBillableUser();
+
+    $this->actingAs($user)->postJson('/'.BillKit::path().'/subscription', [
+        'plan' => 'Pro', 'interval' => 'monthly', 'seats' => 3,
+    ])->assertOk()->assertJsonPath('checkout.items.0.quantity', 3);
+});
+
+it('refuses seats on a plan beside it that is not', function () {
+    proBilledPerSeat();
+
+    $user = $this->createBillableUser();
+
+    $this->actingAs($user)->postJson('/'.BillKit::path().'/subscription', [
+        'plan' => 'Starter', 'interval' => 'monthly', 'seats' => 3,
+    ])->assertStatus(422)->assertJsonValidationErrors('seats');
+
+    $offering = BillKit::billable('user')->plans()->find(BillingInterval::Monthly, 'Starter');
+
+    expect(fn () => app(SubscriptionService::class)->subscribe($user, $offering, 3))
+        ->toThrow(BillingException::class);
+});
+
+it('lets a plan opt out of per-seat billing its billable has on', function () {
+    $this->billPerSeat();
+    config()->set('billkit.billables.user.plans.0.per_seat', false);
+    app()->forgetInstance(BillKit\Billables\BillableRegistry::class);
+
+    $user = $this->createBillableUser();
+
+    $this->actingAs($user)->postJson('/'.BillKit::path().'/subscription', [
+        'plan' => 'Starter', 'interval' => 'monthly', 'seats' => 3,
+    ])->assertStatus(422)->assertJsonValidationErrors('seats');
+});
+
+it('tells the portal which plans are billed per seat', function () {
+    proBilledPerSeat();
+
+    $user = $this->createBillableUser();
+
+    $cards = collect(portalPayload($this->actingAs($user)->get('/billing'))['plans']['monthly'])
+        ->mapWithKeys(fn ($card) => [$card['name'] => $card['perSeat']]);
+
+    expect($cards->all())->toBe(['Starter' => false, 'Pro' => true]);
+});
+
+it('manages seats for a subscriber whose plan is billed per seat, and not otherwise', function () {
+    proBilledPerSeat();
+
+    $onPro = $this->createBillableUser();
+    $this->createSubscription($onPro, 'pri_pro_monthly');
+
+    $onStarter = $this->createBillableUser(['email' => 'starter@example.com']);
+    $this->createSubscription($onStarter, overrides: ['paddle_id' => 'sub_starter']);
+
+    expect(portalPayload($this->actingAs($onPro)->get('/billing'))['seat']['enabled'])->toBeTrue()
+        ->and(portalPayload($this->actingAs($onStarter->fresh())->get('/billing'))['seat']['enabled'])->toBeFalse();
+});
