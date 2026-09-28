@@ -1,0 +1,50 @@
+name: sandbox
+
+# Runs BillKit against Paddle's real sandbox. It is not part of the checks on
+# a pull request: it needs credentials, takes longer, and depends on Paddle
+# being up. It runs on demand, and weekly so a change on Paddle's side is
+# caught even when nothing here has changed.
+#
+# Needs, under Settings -> Secrets and variables -> Actions:
+#   secret    PADDLE_SANDBOX_API_KEY       a sandbox API key
+#   variable  BILLKIT_SANDBOX_PRICE        a recurring monthly price, no trial
+#   variable  BILLKIT_SANDBOX_OTHER_PRICE  another, to swap to
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
+
+jobs:
+  sandbox:
+    runs-on: ubuntu-latest
+
+    name: Paddle sandbox
+
+    # One run at a time, so two never share the sandbox's customers.
+    concurrency: paddle-sandbox
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo, sqlite3, pdo_sqlite, json, openssl, intl
+          coverage: none
+
+      - name: Install dependencies
+        run: composer update --prefer-dist --no-interaction --no-progress
+
+      - name: Run the sandbox suite
+        env:
+          PADDLE_SANDBOX_API_KEY: ${{ secrets.PADDLE_SANDBOX_API_KEY }}
+          BILLKIT_SANDBOX_PRICE: ${{ vars.BILLKIT_SANDBOX_PRICE }}
+          BILLKIT_SANDBOX_OTHER_PRICE: ${{ vars.BILLKIT_SANDBOX_OTHER_PRICE }}
+        run: |
+          if [ -z "$PADDLE_SANDBOX_API_KEY" ]; then
+            echo "::error::Set the PADDLE_SANDBOX_API_KEY secret to run the sandbox suite."
+            exit 1
+          fi
+          composer test:sandbox

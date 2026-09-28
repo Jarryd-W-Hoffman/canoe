@@ -1,9 +1,12 @@
 <?php
 
+use BillKit\Tests\SandboxTestCase;
 use BillKit\Tests\TestCase;
 use Illuminate\Testing\TestResponse;
 
-uses(TestCase::class)->in(__DIR__);
+uses(TestCase::class)->in('Feature', 'Unit');
+
+uses(SandboxTestCase::class)->in('Sandbox');
 
 /**
  * The props the portal page was first rendered with.

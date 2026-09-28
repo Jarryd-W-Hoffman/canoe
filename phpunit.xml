@@ -5,10 +5,16 @@
          colors="true"
          failOnRisky="true"
          failOnWarning="true"
-         cacheDirectory=".phpunit.cache">
+         cacheDirectory=".phpunit.cache"
+         defaultTestSuite="BillKit Test Suite">
     <testsuites>
         <testsuite name="BillKit Test Suite">
             <directory>tests</directory>
+            <exclude>tests/Sandbox</exclude>
+        </testsuite>
+        <!-- Talks to Paddle's sandbox. Run with composer test:sandbox. -->
+        <testsuite name="Sandbox">
+            <directory>tests/Sandbox</directory>
         </testsuite>
     </testsuites>
     <php>
