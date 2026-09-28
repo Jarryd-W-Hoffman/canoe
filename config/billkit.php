@@ -96,6 +96,23 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Past Due Access
+    |--------------------------------------------------------------------------
+    |
+    | When a renewal payment fails, the subscription is past due and Paddle
+    | retries the payment for a while, then cancels or pauses it, as your
+    | Paddle payment recovery settings say. By default the "subscribed"
+    | middleware turns a past-due customer away to billing to fix their
+    | payment method. Set this to true to let them keep using routes
+    | guarded by "subscribed" while Paddle retries; routes guarded by
+    | "subscribed.strict" turn them away either way.
+    |
+    */
+
+    'past_due_access' => (bool) env('BILLKIT_PAST_DUE_ACCESS', false),
+
+    /*
+    |--------------------------------------------------------------------------
     | Checkout Language
     |--------------------------------------------------------------------------
     |

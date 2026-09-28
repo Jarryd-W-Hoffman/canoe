@@ -83,6 +83,15 @@ trait HasBilling
     }
 
     /**
+     * Determine if the billable's latest renewal payment failed and Paddle
+     * is retrying it.
+     */
+    public function isPastDue(): bool
+    {
+        return (bool) $this->subscription()?->pastDue();
+    }
+
+    /**
      * The checkout the billable has completed but not yet had confirmed.
      */
     public function pendingCheckoutId(): ?string

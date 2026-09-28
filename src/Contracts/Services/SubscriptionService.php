@@ -18,6 +18,12 @@ interface SubscriptionService
     public function isSubscribed(Billable $billable): bool;
 
     /**
+     * Determine if the billable's latest renewal payment failed and Paddle
+     * is retrying it, which is not the same as not being subscribed.
+     */
+    public function isPastDue(Billable $billable): bool;
+
+    /**
      * Determine if the billable is entitled to a plan's free trial.
      *
      * A trial is for a customer's first subscription only. Anyone who has

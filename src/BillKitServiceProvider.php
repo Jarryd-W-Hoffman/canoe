@@ -14,6 +14,7 @@ use BillKit\Contracts\Services\InvoiceService;
 use BillKit\Contracts\Services\PaymentMethodService;
 use BillKit\Contracts\Services\PortalService;
 use BillKit\Contracts\Services\SubscriptionService;
+use BillKit\Http\Middleware\VerifyBillableIsPaidUp;
 use BillKit\Http\Middleware\VerifyBillableIsSubscribed;
 use BillKit\Listeners\SubscriptionCreatedListener;
 use BillKit\Listeners\TransactionCompletedListener;
@@ -188,7 +189,11 @@ class BillKitServiceProvider extends ServiceProvider
      */
     protected function registerMiddleware(): void
     {
-        $this->app->make(Router::class)->aliasMiddleware('subscribed', VerifyBillableIsSubscribed::class);
+        $router = $this->app->make(Router::class);
+
+        $router->aliasMiddleware('subscribed', VerifyBillableIsSubscribed::class);
+
+        $router->aliasMiddleware('subscribed.strict', VerifyBillableIsPaidUp::class);
     }
 
     /**

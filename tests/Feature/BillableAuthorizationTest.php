@@ -72,7 +72,8 @@ it('checks the billable type named by the subscribed middleware', function () {
     // The user is subscribed, but the team is not: the middleware must check the team.
     $this->createSubscription($user);
 
-    $this->actingAs($user)->get('/team-protected')->assertRedirect('/billing');
+    // And it is the team's portal the user is sent to, not their own.
+    $this->actingAs($user)->get('/team-protected')->assertRedirect('/billing/team/'.$team->getKey());
 
     $this->createSubscription($team, overrides: ['billable_type' => Team::class, 'billable_id' => $team->getKey(), 'paddle_id' => 'sub_team']);
 
