@@ -1,0 +1,47 @@
+# Keeps BillKit's dependencies, and the tools that build and test it, current.
+#
+# Minor and patch updates are grouped into one pull request per ecosystem a
+# week; a new major version gets a pull request of its own, since it is the
+# kind that needs reading. Each runs the full CI, so an update that breaks
+# anything, or changes what the portal bundle builds to, fails there.
+
+version: 2
+
+updates:
+  # BillKit is a library, installed into applications that resolve its
+  # dependencies themselves, so it keeps no Composer lock. Widening lets a
+  # new major version in beside the ones already supported, rather than
+  # raising the floor and dropping them; CI tests both ends of each range.
+  - package-ecosystem: composer
+    directory: /
+    schedule:
+      interval: weekly
+    versioning-strategy: widen
+    groups:
+      composer-minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: composer
+
+  # The tools the portal is built and tested with. The compiled bundle is
+  # committed, so an update that changes what it builds to fails CI's
+  # bundle check until the bundle is rebuilt and committed with it.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: npm
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: actions
