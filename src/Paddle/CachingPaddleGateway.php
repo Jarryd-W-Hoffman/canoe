@@ -3,10 +3,15 @@
 namespace BillKit\Paddle;
 
 use BillKit\Contracts\Billable;
+use Closure;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Collection;
+use Laravel\Paddle\Customer;
 use Laravel\Paddle\Payment;
+use Laravel\Paddle\PricePreview;
 use Laravel\Paddle\Subscription;
+use Laravel\Paddle\SubscriptionItem;
+use Laravel\Paddle\Transaction;
 
 /**
  * Remembers Paddle's answers for a short while.
@@ -27,7 +32,7 @@ class CachingPaddleGateway implements PaddleGateway
 
     /**
      * @param  array<int, string>  $priceIds
-     * @return Collection<int, object>
+     * @return Collection<int, PricePreview>
      */
     public function previewPrices(Billable $billable, array $priceIds, ?string $ip = null): Collection
     {
@@ -75,7 +80,7 @@ class CachingPaddleGateway implements PaddleGateway
     public function nextTransaction(Subscription $subscription): ?array
     {
         return $this->remember(
-            ['next-transaction', $subscription->paddle_id],
+            ['next-transaction', ...$this->state($subscription)],
             fn () => $this->gateway->nextTransaction($subscription),
         );
     }
@@ -83,7 +88,7 @@ class CachingPaddleGateway implements PaddleGateway
     public function nextPayment(Subscription $subscription): ?Payment
     {
         return $this->remember(
-            ['next-payment', $subscription->paddle_id],
+            ['next-payment', ...$this->state($subscription)],
             fn () => $this->gateway->nextPayment($subscription),
         );
     }
@@ -91,11 +96,85 @@ class CachingPaddleGateway implements PaddleGateway
     /**
      * Cache the callback's result under a key built from the given parts.
      *
+     * @template TValue
+     *
      * @param  array<int, string|null>  $parts
+     * @param  Closure(): TValue  $callback
+     * @return TValue
      */
-    protected function remember(array $parts, callable $callback): mixed
+    protected function remember(array $parts, Closure $callback): mixed
     {
         return $this->cache->remember($this->key($parts), $this->seconds, $callback);
+    }
+
+    // Writes go straight through. What they change is part of the state the
+    // cached reads are keyed on, so a successful write retires those reads.
+
+    public function createCustomer(Billable $billable): Customer
+    {
+        return $this->gateway->createCustomer($billable);
+    }
+
+    public function swap(Subscription $subscription, array $items, string $prorationBehavior): void
+    {
+        $this->gateway->swap($subscription, $items, $prorationBehavior);
+    }
+
+    public function cancel(Subscription $subscription, bool $immediately = false): void
+    {
+        $this->gateway->cancel($subscription, $immediately);
+    }
+
+    public function stopCancelation(Subscription $subscription): void
+    {
+        $this->gateway->stopCancelation($subscription);
+    }
+
+    public function resume(Subscription $subscription): void
+    {
+        $this->gateway->resume($subscription);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function paymentMethodUpdateTransaction(Subscription $subscription): array
+    {
+        return $this->gateway->paymentMethodUpdateTransaction($subscription);
+    }
+
+    public function invoicePdf(Transaction $transaction): ?string
+    {
+        return $this->gateway->invoicePdf($transaction);
+    }
+
+    /**
+     * What a subscription's upcoming charges depend on, as key parts.
+     *
+     * Changing plan or seats, canceling, resuming and pausing each change
+     * one of these locally the moment they succeed, and Cashier's webhooks
+     * change them for anything done at Paddle. Keying on them retires a
+     * cached answer as soon as it could have become wrong, instead of
+     * leaving the customer to see the old charges until it expires.
+     *
+     * @return array<int, string|null>
+     */
+    protected function state(Subscription $subscription): array
+    {
+        /** @var Collection<int, SubscriptionItem> $items */
+        $items = $subscription->items;
+
+        return [
+            $subscription->paddle_id,
+            $subscription->status,
+            $subscription->ends_at?->toIso8601String(),
+            $subscription->paused_at?->toIso8601String(),
+            $subscription->trial_ends_at?->toIso8601String(),
+            $items
+                ->map(fn (SubscriptionItem $item) => $item->price_id.'x'.$item->quantity)
+                ->sort()
+                ->implode(','),
+        ];
     }
 
     /**

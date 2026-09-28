@@ -9,6 +9,8 @@ enum BillingInterval: string
 
     /**
      * Resolve an interval from a value, falling back to the given default.
+     *
+     * @return ($default is null ? self|null : self)
      */
     public static function parse(mixed $value, ?self $default = self::Monthly): ?self
     {

@@ -16,12 +16,6 @@ interface CustomerRepository
     public function for(Billable $billable): ?Customer;
 
     /**
-     * The Paddle customer billing the given billable, creating it when the
-     * billable does not have one yet.
-     */
-    public function ensureExistsFor(Billable $billable): Customer;
-
-    /**
      * Determine if the billable has a Paddle customer to bill.
      */
     public function exists(Billable $billable): bool;

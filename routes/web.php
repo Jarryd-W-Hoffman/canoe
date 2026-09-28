@@ -18,9 +18,10 @@ use Illuminate\Support\Facades\Route;
 $endpoints = function () {
 
     Route::get('/status', [PortalController::class, 'status'])
+        ->middleware('throttle:billkit-status')
         ->name('status');
 
-    Route::prefix('subscription')->name('subscription.')->group(function () {
+    Route::prefix('subscription')->middleware('throttle:billkit')->name('subscription.')->group(function () {
 
         Route::post('/', [SubscriptionController::class, 'store'])
             ->name('store');
@@ -40,6 +41,7 @@ $endpoints = function () {
     });
 
     Route::post('/pending-checkout', [PendingCheckoutController::class, 'store'])
+        ->middleware('throttle:billkit')
         ->name('pending-checkout.store');
 
 };
@@ -53,6 +55,7 @@ Route::middleware(BillKit::middleware())->group(function () use ($endpoints) {
         Route::prefix('{type}/{id}')->name('billable.')->group($endpoints);
 
         Route::get('/{type}/{id}/invoices/{transaction}/download', [InvoiceController::class, 'download'])
+            ->middleware('throttle:billkit')
             ->name('invoices.download');
 
         // Only the portal page itself is an Inertia response; the endpoints

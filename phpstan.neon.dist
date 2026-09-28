@@ -2,14 +2,14 @@ includes:
     - vendor/larastan/larastan/extension.neon
 
 parameters:
-    level: 5
+    level: 8
 
-    # Pest 5 needs PHP 8.4, so the test suite cannot run on 8.3. The package
-    # itself supports 8.3, and analysing across the whole supported range is
-    # what holds that claim up.
+    # Pest 5 needs PHP 8.4, so the test suite runs on 8.4 and 8.5 only. The
+    # package itself supports 8.3, and analysing across the whole supported
+    # range is part of what holds that claim up; CI's PHP 8.3 job is the rest.
     phpVersion:
         min: 80300
-        max: 80400
+        max: 80500
 
     paths:
         - src

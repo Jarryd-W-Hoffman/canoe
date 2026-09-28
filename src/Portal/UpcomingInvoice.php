@@ -10,6 +10,9 @@ use Laravel\Paddle\Cashier;
  * The transaction Paddle will raise next for a subscription, shown at the
  * top of the invoice list before it has actually been billed.
  */
+/**
+ * @implements Arrayable<string, mixed>
+ */
 final class UpcomingInvoice implements Arrayable
 {
     public function __construct(

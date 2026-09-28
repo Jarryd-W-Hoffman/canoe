@@ -56,17 +56,11 @@ Then run the installer:
 php artisan billkit:install
 ```
 
-The installer publishes the configuration, the BillKit migration, the compiled
-portal assets, and an `App\Providers\BillKitServiceProvider` that you can use to
-customize billable behavior. If you are on Laravel 11+, register the provider
-in `bootstrap/providers.php`:
-
-```php
-'providers' => [
-    ...
-    App\Providers\BillKitServiceProvider::class,
-],
-```
+The installer publishes the configuration, the BillKit migrations and the
+compiled portal assets. It also adds an `App\Providers\BillKitServiceProvider`,
+where you customize billable behavior, and registers it in
+`bootstrap/providers.php` for you. An existing provider is never overwritten,
+so running the installer again is safe.
 
 ### Configure Cashier Paddle
 
@@ -102,10 +96,18 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
 
 1. Create your subscription plans in the [Paddle Dashboard][paddle-dashboard]
    and note the generated Price IDs.
-2. Configure the `transaction.completed` webhook to `https://your-app.com/paddle/webhook`
-   with your webhook secret. Cashier keeps your local `subscriptions` and
-   `transactions` tables in sync with these webhook events.
+2. Add a notification destination for `https://your-app.com/paddle/webhook`
+   with your webhook secret, subscribed to every event Cashier handles:
+   `customer.updated`, `transaction.completed`, `transaction.updated`,
+   `subscription.created`, `subscription.updated`, `subscription.paused` and
+   `subscription.canceled`. Cashier keeps your local `customers`,
+   `subscriptions` and `transactions` tables in sync from these; without the
+   subscription events a customer's subscription is never recorded.
 3. Put your Price IDs in `config/billkit.php`.
+4. Run a queue worker. When a new subscription arrives, BillKit cancels any
+   subscription that was billing the customer before, which is a call to
+   Paddle. It runs on the queue and is retried if Paddle fails; on the `sync`
+   driver it runs inside the webhook and a failure is reported but not retried.
 
 ## Configuration
 
@@ -450,12 +452,14 @@ To change the portal itself, edit the React components under `resources/js`
 and rebuild:
 
 ```bash
-npm install
+npm ci
 npm run build
 ```
 
 This compiles the Tailwind CSS and the React bundle into
 `public/vendor/billkit/` and requires Node. `npm run dev` rebuilds on change.
+`npm ci` installs exactly the versions in `package-lock.json`, so the bundle
+you build is the one anyone else would build from the same source.
 
 ### How the frontend is wired
 
@@ -477,6 +481,33 @@ Rendering the portal costs several calls to the Paddle API. Set
 being slightly stale — plan pricing, the next scheduled payment and the
 upcoming invoice. Payment methods are never cached, so a customer always sees
 the method they just added. A TTL of `0`, the default, disables caching.
+
+A cached next payment or upcoming invoice stops being used the moment the
+subscription changes — a new plan or seat count, a cancellation, a resume or
+a pause, whether made in the portal or arriving by webhook — so the TTL only
+bounds how stale an answer can get while nothing about the subscription moves.
+
+### Rate limiting
+
+Every change a customer makes in the portal is a call to Paddle, and each
+payment method update creates a Paddle transaction, so the portal's endpoints
+are throttled per customer (per IP for a guest):
+
+| Limiter          | Limit             | Endpoints                                                                 |
+| ---------------- | ----------------- | ------------------------------------------------------------------------- |
+| `billkit`        | 10 per minute     | subscribe, change plan, cancel, resume, payment method, pending checkout, invoice download |
+| `billkit-status` | 60 per minute     | the status endpoint the portal polls while it waits on a webhook          |
+
+To change either, define a limiter with the same name in one of your own
+service providers. BillKit only defines its own when you have not:
+
+```php
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+
+RateLimiter::for('billkit', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id ?: $request->ip()));
+```
 
 ### Cancellation
 
@@ -547,9 +578,9 @@ wait indefinitely.
    `GET /billing/{type}/{id}/status`. Each endpoint is also available
    unscoped (`/billing/status`, etc.), acting on the default billable.
 4. When Paddle delivers the subscription webhook, Cashier creates the local
-   subscription; BillKit clears the pending checkout id (and cancels any
-   sibling active subscriptions) and the page reloads into the subscribed
-   state.
+   subscription and the page reloads into the subscribed state. A queued
+   listener then clears the pending checkout id and cancels any sibling
+   subscriptions still billing the customer, retrying if Paddle fails.
 5. The portal reads the payment method from the subscription's most recent
    completed transaction that actually took a payment: the original checkout,
    a renewal, or a payment method change once one is made. Paddle exposes none
@@ -565,15 +596,16 @@ wait indefinitely.
 | Namespace | Responsibility |
 | --- | --- |
 | `BillKit\Http\Controllers` | Five controllers grouped by resource: subscriptions, payment methods, pending checkouts, the portal and invoices. |
+| `BillKit\Http\Requests` | `BillableRequest` resolves and authorizes the billable a request acts on; the plan, cancellation and pending checkout requests extend it. |
 | `BillKit\Services` | `SubscriptionService`, `CheckoutService`, `PaymentMethodService`, `InvoiceService`, `PortalService` and `BillableResolver`. |
 | `BillKit\Contracts` | The interfaces everything else is written against: `Billable`, plus the service and repository contracts. |
 | `BillKit\Repositories` | Data access. Eloquent implementations of the billable, customer, subscription and transaction repositories. |
 | `BillKit\Plans` | `Plan` describes a product; `PlanOffering` pairs it with one interval and is what a customer subscribes to. `PlanInventory` holds the plans a billable may buy. |
 | `BillKit\Enums` | `BillingInterval`, `PortalState` and `ProrationBehavior`. |
 | `BillKit\Portal` | Presentation for what the portal renders: `PaymentMethod`, `UpcomingInvoice`, `PricePreviews`, `OfferingPresenter`, `InvoicePresenter`. |
-| `BillKit\Paddle` | `PaddleGateway` is the single seam through which BillKit reaches Paddle, with a caching decorator. |
+| `BillKit\Paddle` | `PaddleGateway` is the single seam through which BillKit reaches Paddle, for reads and writes alike, with a caching decorator for the reads. |
 | `BillKit\Billables` | `BillableRegistry` holds the configured billable types and the configuration for each. |
-| `BillKit\Exceptions` | `BillingException` renders an expected billing failure as a message the portal shows. |
+| `BillKit\Exceptions` | `BillingException` renders an expected billing failure as a message the portal shows: 409 for a subscription in the wrong state, 422 for an option that is not offered, 502 when Paddle fails. |
 
 The dependency direction is one way:
 
@@ -583,10 +615,17 @@ controller  ->  service  ->  repository
 ```
 
 Controllers read the request, call exactly one service, and shape the response.
-They never inject a repository or touch a model. Services hold the business
-rules and coordinate repositories and the Paddle gateway. Repositories are the
-only place that builds a query. `tests/Unit/LayeringTest.php` pins this, so a
-controller that reaches past the service layer fails the suite.
+They never inject a repository or touch a model. Which billable a request acts
+on is the request's job: `BillableRequest` resolves it and authorizes access in
+`authorize()`, so every endpoint is checked before its controller runs.
+
+Services hold the business rules and coordinate repositories and the Paddle
+gateway. They read the state of Cashier's models — whether a subscription is
+on a grace period, say — but every call to Paddle's API goes through
+`PaddleGateway`. Repositories are the only place that builds a query, and never
+call Paddle. `tests/Unit/LayeringTest.php` pins all of this, so a controller
+that reaches past the service layer, or a service that calls Paddle directly,
+fails the suite.
 
 ### Replacing a service or repository
 
@@ -607,7 +646,7 @@ subscriptions are swapped, or where billing records are read from.
 ```bash
 composer test      # Pest + Testbench, in-memory SQLite, all Paddle calls faked
 composer lint      # Pint
-composer analyse   # PHPStan (Larastan) at level 5, across PHP 8.3-8.4
+composer analyse   # PHPStan (Larastan) at level 8, across PHP 8.3-8.5
 composer check     # all three
 
 npm test           # Vitest + Testing Library, for the React components
@@ -631,5 +670,14 @@ inert.
 render to `tests/js/__fixtures__/portal.html`, and the smoke test runs the real
 Inertia client and the real Paddle bootstrap against it — so it has to run
 after `composer test`, which is why CI gives it its own job.
+
+CI also holds up what the package promises:
+
+- the suite runs on PHP 8.4 and 8.5, against both the newest and the lowest
+  dependency versions `composer.json` allows;
+- PHP 8.3, which the test tooling cannot run on, installs BillKit's runtime
+  dependencies and loads every class (`php scripts/load-classes.php`);
+- the portal bundle is rebuilt from source and must match the committed one
+  exactly, so commit `public/vendor/billkit` whenever you change the portal.
 
 [paddle-dashboard]: https://vendor.paddle.com

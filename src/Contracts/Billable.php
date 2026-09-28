@@ -16,12 +16,12 @@ use BillKit\Plans\PlanOffering;
  *
  *
  * @method int|string getKey()
- * @method \Laravel\Paddle\Customer createAsCustomer(array $options = [])
+ * @method \Laravel\Paddle\Customer createAsCustomer(array<string, mixed> $options = [])
  * @method bool subscribed(string $type = 'default')
  * @method \Laravel\Paddle\Subscription|null subscription(string $type = 'default')
  * @method \Illuminate\Database\Eloquent\Relations\MorphMany<\Laravel\Paddle\Subscription, \Illuminate\Database\Eloquent\Model> subscriptions()
  * @method \Illuminate\Database\Eloquent\Relations\MorphMany<\Laravel\Paddle\Transaction, \Illuminate\Database\Eloquent\Model> transactions()
- * @method \Illuminate\Support\Collection previewPrices(array $items, array $options = [])
+ * @method \Illuminate\Support\Collection<int, \Laravel\Paddle\PricePreview> previewPrices(array<int, string> $items, array<string, mixed> $options = [])
  */
 interface Billable
 {

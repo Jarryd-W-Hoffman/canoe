@@ -59,7 +59,7 @@ class PaymentMethodService implements PaymentMethodServiceContract
 
         $transaction = PaddleRequestFailed::translating(
             'We are unable to update your payment method right now.',
-            fn () => $subscription->paymentMethodUpdateTransaction(),
+            fn () => $this->paddle->paymentMethodUpdateTransaction($subscription),
         );
 
         return [
@@ -95,7 +95,10 @@ class PaymentMethodService implements PaymentMethodServiceContract
             // earlier attempt may have been a card that was declined before
             // the customer tried another, so the attempt that was captured
             // is the one that paid, and failing that the most recent one.
-            $attempts = collect($transaction['payments'] ?? [])
+            /** @var array<int, array<string, mixed>> $payments */
+            $payments = $transaction['payments'] ?? [];
+
+            $attempts = collect($payments)
                 ->filter(fn (array $payment) => ! empty($payment['method_details']));
 
             $payment = $attempts->firstWhere('status', 'captured') ?? $attempts->first();

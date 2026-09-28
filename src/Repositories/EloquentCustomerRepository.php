@@ -13,11 +13,6 @@ class EloquentCustomerRepository implements CustomerRepository
         return $billable->paddleCustomer();
     }
 
-    public function ensureExistsFor(Billable $billable): Customer
-    {
-        return $billable->paddleCustomer() ?? $billable->createAsCustomer();
-    }
-
     public function exists(Billable $billable): bool
     {
         return $billable->paddleCustomer() !== null;

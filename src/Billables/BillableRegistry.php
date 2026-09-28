@@ -31,7 +31,10 @@ class BillableRegistry
      */
     protected function discover(): Collection
     {
-        return collect(config('billkit.billables', []))
+        /** @var array<string, array<string, mixed>> $billables */
+        $billables = config('billkit.billables', []);
+
+        return collect($billables)
             ->each(fn (array $configuration, string $type) => $this->assertBillable($configuration['model'], $type))
             ->map(fn (array $configuration, string $type) => new BillableConfiguration(
                 type: $type,

@@ -8,7 +8,7 @@ it('requires an active subscription to change plans', function () {
     $this->actingAs($user)->putJson('/'.BillKit::path().'/subscription', [
         'plan' => 'Pro',
         'interval' => 'monthly',
-    ])->assertStatus(422);
+    ])->assertStatus(409);
 });
 
 it('swaps the subscription to the requested plan', function () {
@@ -48,7 +48,7 @@ it('rejects swapping to the current plan and interval', function () {
         'plan' => 'Starter',
         'interval' => 'monthly',
     ])
-        ->assertStatus(422)
+        ->assertStatus(409)
         ->assertJsonPath('message', 'You are already subscribed to this plan.');
 });
 

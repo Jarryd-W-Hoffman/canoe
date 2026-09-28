@@ -40,6 +40,14 @@ it('only lets a controller depend on service contracts', function () {
     }
 });
 
+it('gives each controller exactly one service to call', function () {
+    // Working out which billable a request acts on is the request's job
+    // (see BillableRequest), so a controller has one service left to call.
+    foreach (sourceFiles('Http/Controllers') as $file) {
+        expect(constructorDependencies($file))->toHaveCount(1, basename($file).' injects more than one service');
+    }
+});
+
 it('never lets a controller reach a repository', function () {
     foreach (sourceFiles('Http/Controllers') as $file) {
         expect(file_get_contents($file))->not->toContain('Repositories', basename($file));
@@ -75,4 +83,27 @@ it('binds a contract for every service and repository', function () {
             expect(class_implements($class))->not->toBeEmpty($class.' implements no contract');
         }
     }
+});
+
+/**
+ * The Cashier calls that go to Paddle's API rather than the database.
+ */
+const PADDLE_CALLS = '/createAsCustomer\(|->swap\(|->cancel\(|->stopCancelation\(|->resume\(|->paymentMethodUpdateTransaction\(|->invoicePdf\(|->previewPrices\(|->nextPayment\(|->asPaddleSubscription\(|Cashier::api\(/';
+
+it('reaches Paddle only through the gateway', function () {
+    $offenders = [];
+
+    foreach (['Services', 'Repositories', 'Portal', 'Billables', 'Listeners', 'Http/Controllers', 'Http/Requests'] as $layer) {
+        foreach (sourceFiles($layer) as $file) {
+            // Calls on the gateway, and on another service's cancel() or
+            // resume(), are not calls to Paddle, so only the rest count.
+            $source = preg_replace('/\$(this->)?(paddle|subscriptions|subscriptionService)->\w+\(/', '', file_get_contents($file));
+
+            if (preg_match(PADDLE_CALLS, $source)) {
+                $offenders[] = $layer.'/'.basename($file);
+            }
+        }
+    }
+
+    expect($offenders)->toBe([]);
 });

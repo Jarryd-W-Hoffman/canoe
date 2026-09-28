@@ -11,8 +11,8 @@ use BillKit\Enums\CancellationTiming;
 use BillKit\Enums\SubscriptionStatus;
 use BillKit\Exceptions\BillingException;
 use BillKit\Exceptions\PaddleRequestFailed;
+use BillKit\Paddle\PaddleGateway;
 use BillKit\Plans\PlanOffering;
-use Laravel\Paddle\Exceptions\PaddleException;
 use Laravel\Paddle\Subscription;
 
 class SubscriptionService implements SubscriptionServiceContract
@@ -20,6 +20,7 @@ class SubscriptionService implements SubscriptionServiceContract
     public function __construct(
         protected SubscriptionRepository $subscriptions,
         protected CheckoutService $checkout,
+        protected PaddleGateway $paddle,
     ) {}
 
     public function isSubscribed(Billable $billable): bool
@@ -84,12 +85,12 @@ class SubscriptionService implements SubscriptionServiceContract
         // a trial is never granted by a swap.
         $priceId = $staying ? $currentPriceId : $offering->priceId;
 
-        $subscription->setProrationBehavior(BillKit::prorates()->value);
-
         PaddleRequestFailed::translating(
             'We are unable to update your plan right now.',
-            fn () => $subscription->swap(
-                $seats === null ? [$priceId] : [$priceId => max(1, $seats)]
+            fn () => $this->paddle->swap(
+                $subscription,
+                $seats === null ? [$priceId] : [$priceId => max(1, $seats)],
+                BillKit::prorates()->value,
             ),
         );
     }
@@ -117,18 +118,22 @@ class SubscriptionService implements SubscriptionServiceContract
 
         $subscription = $this->subscriptions->for($billable);
 
-        $timing->isImmediate()
-            ? $this->assertCanCancelNow($subscription)
-            : $this->assertCanCancelAtPeriodEnd($subscription);
+        if ($timing->isImmediate()) {
+            $this->assertCanCancelNow($subscription);
+        } else {
+            $this->assertCanCancelAtPeriodEnd($subscription);
+        }
 
         PaddleRequestFailed::translating(
             'We are unable to cancel your subscription right now.',
-            fn () => $subscription->cancel($timing->isImmediate()),
+            fn () => $this->paddle->cancel($subscription, $timing->isImmediate()),
         );
     }
 
     /**
      * Anything the customer still holds can be ended on the spot.
+     *
+     * @phpstan-assert Subscription $subscription
      *
      * @throws BillingException
      */
@@ -140,6 +145,8 @@ class SubscriptionService implements SubscriptionServiceContract
     }
 
     /**
+     * @phpstan-assert Subscription $subscription
+     *
      * @throws BillingException
      */
     protected function assertCanCancelAtPeriodEnd(?Subscription $subscription): void
@@ -171,7 +178,7 @@ class SubscriptionService implements SubscriptionServiceContract
         if ($subscription?->paused() || $subscription?->onPausedGracePeriod()) {
             PaddleRequestFailed::translating(
                 'We are unable to resume your subscription right now.',
-                fn () => $subscription->resume(),
+                fn () => $this->paddle->resume($subscription),
             );
 
             return;
@@ -183,7 +190,7 @@ class SubscriptionService implements SubscriptionServiceContract
 
         PaddleRequestFailed::translating(
             'We are unable to resume your subscription right now.',
-            fn () => $subscription->stopCancelation(),
+            fn () => $this->paddle->stopCancelation($subscription),
         );
     }
 
@@ -193,19 +200,20 @@ class SubscriptionService implements SubscriptionServiceContract
      * The checkout it was waiting on is done with, and any subscription
      * that was billing it beforehand is canceled so it is never charged
      * for two plans at once.
+     *
+     * A failure is left to propagate. Swallowing one would leave the
+     * customer paying for both subscriptions with nobody told; thrown, it
+     * is reported and the queued listener tries again. A retry skips any
+     * subscription an earlier attempt already scheduled to cancel, and one
+     * Paddle has canceled since has dropped out of the query by then.
      */
     public function settleOnNewSubscription(Billable $billable, Subscription $subscription): void
     {
         $this->checkout->clearPending($billable);
 
         $this->subscriptions->othersStillBilling($billable, $subscription)
-            ->each(function (Subscription $sibling) {
-                try {
-                    $sibling->cancel();
-                } catch (PaddleException) {
-                    // Paddle may have canceled it already.
-                }
-            });
+            ->reject(fn (Subscription $sibling) => $sibling->onGracePeriod())
+            ->each(fn (Subscription $sibling) => $this->paddle->cancel($sibling));
     }
 
     /**

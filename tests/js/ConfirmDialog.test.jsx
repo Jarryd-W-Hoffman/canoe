@@ -205,3 +205,88 @@ describe("ConfirmDialog actions", () => {
     expect(screen.queryByRole("button", { name: "unused" })).not.toBeInTheDocument();
   });
 });
+
+describe("ConfirmDialog focus", () => {
+  /** The page as it is before the dialog opens, with the button that opens it. */
+  function Page({ open, onClose = () => {} }) {
+    return (
+      <>
+        <button type="button">Cancel subscription</button>
+        <ConfirmDialog
+          open={open}
+          title="Cancel subscription?"
+          confirmLabel="Yes, cancel"
+          onConfirm={() => {}}
+          onClose={onClose}
+        >
+          <p>You will keep access until the end of the period.</p>
+        </ConfirmDialog>
+      </>
+    );
+  }
+
+  const opened = async () => {
+    const view = render(<Page open={false} />);
+
+    screen.getByRole("button", { name: "Cancel subscription" }).focus();
+
+    view.rerender(<Page open />);
+
+    await screen.findByRole("dialog");
+
+    return view;
+  };
+
+  it("is named and described by what it shows", async () => {
+    await opened();
+
+    const dialog = screen.getByRole("dialog", { name: "Cancel subscription?" });
+
+    expect(dialog).toHaveAccessibleDescription("You will keep access until the end of the period.");
+  });
+
+  it("moves focus to the button that backs out when it opens", async () => {
+    await opened();
+
+    expect(screen.getByRole("button", { name: "Keep plan" })).toHaveFocus();
+  });
+
+  it("keeps focus inside while it is open", async () => {
+    const user = userEvent.setup();
+
+    await opened();
+
+    const keep = screen.getByRole("button", { name: "Keep plan" });
+    const confirm = screen.getByRole("button", { name: "Yes, cancel" });
+
+    await user.tab();
+    expect(confirm).toHaveFocus();
+
+    await user.tab();
+    expect(keep).toHaveFocus();
+
+    await user.tab({ shift: true });
+    expect(confirm).toHaveFocus();
+  });
+
+  it("gives focus back to what opened it when it closes", async () => {
+    const view = await opened();
+
+    view.rerender(<Page open={false} />);
+
+    expect(screen.getByRole("button", { name: "Cancel subscription" })).toHaveFocus();
+  });
+
+  it("leaves focus where it is when the page re-renders", async () => {
+    const user = userEvent.setup();
+
+    const view = await opened();
+
+    await user.tab();
+
+    // The portal passes a new close handler on every render.
+    view.rerender(<Page open onClose={() => {}} />);
+
+    expect(screen.getByRole("button", { name: "Yes, cancel" })).toHaveFocus();
+  });
+});

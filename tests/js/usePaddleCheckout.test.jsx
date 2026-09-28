@@ -192,6 +192,26 @@ describe("usePaddleCheckout", () => {
     );
   });
 
+  it("keeps a checkout warning from the customer and completes the checkout", async () => {
+    const onError = vi.fn();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    setup({ onError });
+
+    // Paddle warns about the data a checkout was opened with, then carries
+    // on; the customer can still pay.
+    await paddle("checkout.warning", { code: "checkout_invalid_data" });
+    await paddle("checkout.completed", { id: "chk_after_warning" });
+    await paddle("checkout.closed");
+
+    expect(onError).not.toHaveBeenCalled();
+    expect(warn).toHaveBeenCalled();
+    expect(global.fetch).toHaveBeenCalledWith(
+      "/billing/team/7/pending-checkout",
+      expect.objectContaining({ body: JSON.stringify({ checkout_id: "chk_after_warning" }) })
+    );
+  });
+
   it("does not treat a failed checkout as completed", async () => {
     const onError = vi.fn();
 

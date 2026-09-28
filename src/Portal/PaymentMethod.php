@@ -7,6 +7,9 @@ use Illuminate\Contracts\Support\Arrayable;
 /**
  * The payment method the portal reports a subscription will be billed on.
  */
+/**
+ * @implements Arrayable<string, mixed>
+ */
 final class PaymentMethod implements Arrayable
 {
     /**

@@ -4,11 +4,10 @@ namespace BillKit\Http\Requests;
 
 use BillKit\BillKit;
 use BillKit\Contracts\Billable;
-use BillKit\Contracts\Services\BillableResolver;
 use BillKit\Enums\BillingInterval;
 use BillKit\Plans\PlanOffering;
 use BillKit\Plans\ValidPlan;
-use Illuminate\Foundation\Http\FormRequest;
+use LogicException;
 
 /**
  * A request naming the plan, interval and seat count a customer wants.
@@ -17,21 +16,9 @@ use Illuminate\Foundation\Http\FormRequest;
  * can only tell whether a plan exists once it knows whose inventory to
  * look in.
  */
-abstract class PlanRequest extends FormRequest
+abstract class PlanRequest extends BillableRequest
 {
-    protected ?Billable $billable = null;
-
     protected ?ValidPlan $rule = null;
-
-    /**
-     * The billable this request is subscribing or changing.
-     */
-    public function billable(): Billable
-    {
-        return $this->billable ??= $this->container
-            ->make(BillableResolver::class)
-            ->resolve($this);
-    }
 
     /**
      * The interval to assume when the request does not name a valid one.
@@ -76,7 +63,8 @@ abstract class PlanRequest extends FormRequest
      */
     public function offering(): PlanOffering
     {
-        return $this->rule->offering();
+        return $this->rule?->offering()
+            ?? throw new LogicException('The plan is only known once the request has been validated.');
     }
 
     /**

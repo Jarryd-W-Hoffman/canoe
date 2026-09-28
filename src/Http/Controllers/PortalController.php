@@ -2,28 +2,24 @@
 
 namespace BillKit\Http\Controllers;
 
-use BillKit\Contracts\Services\BillableResolver;
 use BillKit\Contracts\Services\PortalService;
+use BillKit\Http\Requests\BillableRequest;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Inertia\Response;
 
 class PortalController extends Controller
 {
     public function __construct(
-        protected BillableResolver $billables,
         protected PortalService $portal,
     ) {}
 
     /**
      * Render the billing portal for the resolved billable.
      */
-    public function show(Request $request, ?string $type = null, int|string|null $id = null): Response
+    public function show(BillableRequest $request): Response
     {
-        $billable = $this->billables->resolve($request, $type, $id);
-
-        return inertia('Portal', $this->portal->stateFor($billable, $request));
+        return inertia('Portal', $this->portal->stateFor($request->billable(), $request));
     }
 
     /**
@@ -31,10 +27,10 @@ class PortalController extends Controller
      *
      * The portal polls this while it waits on a Paddle webhook.
      */
-    public function status(Request $request): JsonResponse
+    public function status(BillableRequest $request): JsonResponse
     {
         return response()->json(
-            $this->portal->statusFor($this->billables->resolve($request))
+            $this->portal->statusFor($request->billable())
         );
     }
 }

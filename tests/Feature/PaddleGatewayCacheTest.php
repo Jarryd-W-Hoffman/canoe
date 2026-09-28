@@ -98,3 +98,28 @@ it('does not remember a price preview that came back empty', function () {
         ->and($gateway->previewPrices($user, ['pri_starter_monthly']))->toHaveCount(1)
         ->and($gateway->previewPrices($user, ['pri_starter_monthly']))->toHaveCount(1);
 });
+
+it('fetches the upcoming charges again once the subscription changes', function (string $change) {
+    $user = $this->createBillableUser();
+
+    $subscription = $this->createSubscription($user);
+
+    $inner = Mockery::mock(PaddleGateway::class);
+
+    $inner->shouldReceive('nextTransaction')->twice()->andReturn(['id' => 'txn_before'], ['id' => 'txn_after']);
+
+    $gateway = new CachingPaddleGateway($inner, cache()->store('array'), 60);
+
+    expect($gateway->nextTransaction($subscription)['id'])->toBe('txn_before')
+        // Unchanged, the cached answer stands.
+        ->and($gateway->nextTransaction($subscription->fresh())['id'])->toBe('txn_before');
+
+    match ($change) {
+        'plan' => $subscription->items()->update(['price_id' => 'pri_pro_monthly']),
+        'seats' => $subscription->items()->update(['quantity' => 4]),
+        'cancellation' => $subscription->forceFill(['ends_at' => now()->addDays(20)])->save(),
+        'pause' => $subscription->forceFill(['status' => 'paused', 'paused_at' => now()])->save(),
+    };
+
+    expect($gateway->nextTransaction($subscription->fresh())['id'])->toBe('txn_after');
+})->with(['plan', 'seats', 'cancellation', 'pause']);

@@ -13,9 +13,14 @@ use Throwable;
  */
 class PaddleRequestFailed extends BillingException
 {
+    /**
+     * Paddle, not the customer, is what failed.
+     */
+    public const BAD_GATEWAY = 502;
+
     public function __construct(string $message, ?Throwable $previous = null)
     {
-        parent::__construct($message, previous: $previous);
+        parent::__construct($message, self::BAD_GATEWAY, $previous);
     }
 
     /**

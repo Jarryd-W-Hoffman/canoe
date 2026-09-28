@@ -81,7 +81,7 @@ it('refuses to sell the team a second subscription even when the user has none',
         'plan' => 'Pro',
         'interval' => 'monthly',
     ])
-        ->assertStatus(422)
+        ->assertStatus(409)
         ->assertJsonPath('message', 'You are already subscribed.');
 });
 

@@ -23,6 +23,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Laravel\Paddle\Payment;
+use LogicException;
 
 class PortalService implements PortalServiceContract
 {
@@ -42,7 +43,10 @@ class PortalService implements PortalServiceContract
     {
         $type = BillKit::guessBillableType($billable);
 
-        $configuration = BillKit::billable($type);
+        // Guessing the type fails loudly for a model that is not configured,
+        // so by here there is always a configuration.
+        $configuration = BillKit::billable($type)
+            ?? throw new LogicException("No billable is configured as [{$type}].");
 
         $subscription = $this->subscriptions->for($billable);
 
@@ -100,7 +104,7 @@ class PortalService implements PortalServiceContract
             // Everything else Paddle has to be asked for is deferred: the page
             // paints without it, and the client loads each group in parallel.
             'lastPayment' => Inertia::defer(
-                fn () => $this->payment($subscription?->lastPayment()), 'payments',
+                fn () => $this->payment($subscription ? $this->subscriptions->lastPayment($subscription) : null), 'payments',
             ),
             'nextPayment' => Inertia::defer(
                 fn () => $this->payment($subscription ? $this->paddle->nextPayment($subscription) : null), 'payments',
@@ -202,6 +206,7 @@ class PortalService implements PortalServiceContract
                 $resolved = true;
             }
 
+            /** @var TValue $value */
             return $value;
         };
     }

@@ -3,6 +3,7 @@
 namespace BillKit\Portal;
 
 use Illuminate\Support\Arr;
+use Laravel\Paddle\PricePreview as CashierPricePreview;
 
 /**
  * What one Paddle price costs this customer, in their own currency.
@@ -20,14 +21,16 @@ final class PricePreview
     /**
      * Build a preview from one of Cashier's price preview line items.
      */
-    public static function fromPaddle(object $preview): self
+    public static function fromPaddle(CashierPricePreview $preview): self
     {
+        $data = $preview->toArray();
+
         return new self(
-            priceId: $preview->price()->id,
+            priceId: (string) Arr::get($data, 'price.id'),
             formattedTotal: $preview->total(),
             rawTotal: $preview->rawTotal(),
             currency: $preview->price()->currency()->getCode(),
-            trial: self::trialLabel(Arr::get($preview->toArray(), 'price.trial_period')),
+            trial: self::trialLabel(Arr::get($data, 'price.trial_period')),
         );
     }
 

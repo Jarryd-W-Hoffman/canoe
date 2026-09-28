@@ -6,6 +6,7 @@ use BillKit\Contracts\Billable;
 use BillKit\Contracts\Repositories\SubscriptionRepository;
 use BillKit\Enums\SubscriptionStatus;
 use Illuminate\Support\Collection;
+use Laravel\Paddle\Payment;
 use Laravel\Paddle\Subscription;
 
 class EloquentSubscriptionRepository implements SubscriptionRepository
@@ -13,6 +14,11 @@ class EloquentSubscriptionRepository implements SubscriptionRepository
     public function for(Billable $billable): ?Subscription
     {
         return $billable->subscription();
+    }
+
+    public function lastPayment(Subscription $subscription): ?Payment
+    {
+        return $subscription->lastPayment();
     }
 
     public function hasEverSubscribed(Billable $billable): bool

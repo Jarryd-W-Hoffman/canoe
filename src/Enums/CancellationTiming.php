@@ -12,6 +12,8 @@ enum CancellationTiming: string
 
     /**
      * Resolve a timing from a value, falling back to the given default.
+     *
+     * @return ($default is null ? self|null : self)
      */
     public static function parse(mixed $value, ?self $default = self::EndOfPeriod): ?self
     {

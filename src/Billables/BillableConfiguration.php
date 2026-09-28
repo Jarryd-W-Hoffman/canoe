@@ -171,13 +171,19 @@ class BillableConfiguration
      * The billable the given request is acting on.
      *
      * Without a configured resolver the billable is the authenticated user,
-     * which is what an application billing its users wants.
+     * which is what an application billing its users wants — but only when
+     * the user is this billable's model. A Team configured without a
+     * resolver must resolve to nothing, not to the user acting for it.
      */
     public function resolve(Request $request): ?Billable
     {
-        return $this->resolver
-            ? ($this->resolver)($request)
-            : $request->user();
+        if ($this->resolver) {
+            return ($this->resolver)($request);
+        }
+
+        $user = $request->user();
+
+        return $user instanceof Billable && $user instanceof $this->model ? $user : null;
     }
 
     /**
