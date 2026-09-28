@@ -27,7 +27,17 @@ abstract class TestCase extends Orchestra
     {
         parent::setUp();
 
-        $this->fakePaddle();
+        if ($this->fakesPaddle()) {
+            $this->fakePaddle();
+        }
+    }
+
+    /**
+     * Whether Paddle is faked. Only the sandbox suite talks to the real one.
+     */
+    protected function fakesPaddle(): bool
+    {
+        return true;
     }
 
     protected function getPackageProviders($app)

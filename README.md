@@ -680,4 +680,51 @@ CI also holds up what the package promises:
 - the portal bundle is rebuilt from source and must match the committed one
   exactly, so commit `public/vendor/billkit` whenever you change the portal.
 
+### Testing against Paddle's sandbox
+
+The suite above fakes Paddle, so it proves BillKit sends what it means to and
+handles what it is told, but only what the fakes were written to say. The
+sandbox suite asks Paddle itself:
+
+```bash
+PADDLE_SANDBOX_API_KEY=... \
+BILLKIT_SANDBOX_PRICE=pri_... \
+BILLKIT_SANDBOX_OTHER_PRICE=pri_... \
+composer test:sandbox
+```
+
+The two prices are recurring monthly prices without a trial. Each test starts
+a subscription by issuing an invoice — the one way to start one without the
+checkout — records it through Cashier's own webhook handler, drives BillKit's
+services, and then checks what Paddle says happened: pricing, creating the
+customer, changing plan and seats, scheduling and calling off a cancellation,
+canceling on the spot, and the next payment. It cancels everything it created.
+It skips unless all three variables are set, and the `sandbox` workflow runs
+it weekly and on demand.
+
+Some things only a person in a browser can check. Before a release, run
+through these against the sandbox with the portal open:
+
+- [ ] Subscribe with `4242 4242 4242 4242`; the portal shows the pending
+      banner, then the plan once the webhook lands.
+- [ ] Subscribe with `4000 0000 0000 0002`; Paddle declines it, the portal says
+      so, and nothing is recorded as pending.
+- [ ] Subscribe with `4000 0038 0000 0446` and complete the 3D Secure
+      challenge.
+- [ ] Update the payment method; the new card shows once the overlay closes.
+- [ ] Subscribe to a plan with a trial price as a new customer (trial offered),
+      cancel immediately, and subscribe again (no trial offered).
+- [ ] Subscribe with `4000 0027 6000 3184`, which pays once and declines
+      after, then change plan so the change is charged at once. The charge
+      fails: the portal should say the plan could not be changed, or, if Paddle
+      applies the change anyway, show the subscription as past due.
+- [ ] Past due: with a subscription Paddle reports as `past_due`, the portal
+      shows the past-due banner and lets the customer update their card, and
+      cancelling either works or explains why it cannot. Paddle's docs say a
+      past-due subscription cannot be changed without saying whether that
+      includes canceling, so record what it does.
+
+Webhooks need a public URL, so for the steps that wait on one, expose the app
+with a tunnel and point Paddle's notification destination at it.
+
 [paddle-dashboard]: https://vendor.paddle.com
