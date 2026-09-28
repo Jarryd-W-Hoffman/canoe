@@ -58,11 +58,13 @@ class InstallCommand extends Command
         $this->line('  4. Add the BillKit\\HasBilling trait to your billable model(s) and declare them as implementing BillKit\\Contracts\\Billable.');
         $this->line('  5. Configure your plans in [config/billkit.php] and visit ['.url(BillKit::path()).'].');
 
+        $this->warnIfSettlingInline();
+
         if (! is_file(public_path('vendor/billkit/billkit.js'))) {
             $this->newLine();
             $this->warn('The portal assets are not in place yet.');
             $this->line('Publish them again once the package ships them, or build them from source:');
-            $this->line('    npm install && npm run build');
+            $this->line('    npm ci && npm run build');
         }
     }
 
@@ -100,6 +102,24 @@ class InstallCommand extends Command
         if (! ServiceProvider::addProviderToBootstrapFile($provider)) {
             $this->warn("Register [{$provider}::class] in your application's service providers.");
         }
+    }
+
+    /**
+     * Warn when a failure to settle a new subscription would not be retried.
+     *
+     * @return void
+     */
+    protected function warnIfSettlingInline()
+    {
+        if (! BillKit::settlesInline()) {
+            return;
+        }
+
+        $this->newLine();
+        $this->warn('Your queue runs on the [sync] driver.');
+        $this->line('When a new subscription arrives, BillKit cancels the one that was billing the customer before.');
+        $this->line('On the sync driver a failure to cancel it is reported but never retried, and the customer may be billed twice.');
+        $this->line('Configure a queue connection and run a worker so a failure is tried again.');
     }
 
     /**

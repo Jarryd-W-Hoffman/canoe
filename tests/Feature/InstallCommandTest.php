@@ -92,3 +92,27 @@ it('says how to register the provider when it cannot', function () {
 
     expect($this->output->fetch())->toContain('Register [App\\Providers\\BillKitServiceProvider::class]');
 });
+
+function warnAboutQueue($test): string
+{
+    $command = app(InstallCommand::class);
+
+    $command->setLaravel(app());
+    $command->setOutput(new OutputStyle(new ArrayInput([]), $test->output));
+
+    (fn () => $this->warnIfSettlingInline())->call($command);
+
+    return $test->output->fetch();
+}
+
+it('warns that settling is not retried on the sync queue', function () {
+    config(['queue.default' => 'sync']);
+
+    expect(warnAboutQueue($this))->toContain('Your queue runs on the [sync] driver.');
+});
+
+it('says nothing about the queue when there is a real one', function () {
+    config(['queue.default' => 'database', 'queue.connections.database.driver' => 'database']);
+
+    expect(warnAboutQueue($this))->toBe('');
+});

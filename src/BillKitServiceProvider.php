@@ -33,6 +33,7 @@ use BillKit\Services\SubscriptionService as SubscriptionServiceImplementation;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\RateLimiter;
@@ -73,6 +74,8 @@ class BillKitServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
 
         $this->registerCommands();
+
+        $this->registerAbout();
 
         $this->registerMiddleware();
 
@@ -198,6 +201,25 @@ class BillKitServiceProvider extends ServiceProvider
         $events->listen(SubscriptionCreated::class, SubscriptionCreatedListener::class);
 
         $events->listen(TransactionCompleted::class, TransactionCompletedListener::class);
+    }
+
+    /**
+     * Describe BillKit's setup in `php artisan about`.
+     */
+    protected function registerAbout(): void
+    {
+        if (! $this->app->runningInConsole()) {
+            return;
+        }
+
+        AboutCommand::add('BillKit', fn () => [
+            'Portal' => '/'.BillKit::path(),
+            'Billables' => BillKit::registry()->billables()->keys()->implode(', '),
+            'Paddle cache' => BillKit::cacheSeconds() > 0 ? BillKit::cacheSeconds().'s' : 'off',
+            'New subscriptions settle' => BillKit::settlesInline()
+                ? '<fg=yellow;options=bold>inline, not retried (sync queue)</>'
+                : 'on the queue, retried',
+        ]);
     }
 
     /**

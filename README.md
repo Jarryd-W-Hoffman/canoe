@@ -108,6 +108,8 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
    subscription that was billing the customer before, which is a call to
    Paddle. It runs on the queue and is retried if Paddle fails; on the `sync`
    driver it runs inside the webhook and a failure is reported but not retried.
+   The installer warns when your queue is `sync`, and `php artisan about` shows
+   how BillKit will settle new subscriptions, alongside its other settings.
 
 ## Configuration
 

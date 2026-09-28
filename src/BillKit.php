@@ -134,6 +134,21 @@ class BillKit
     }
 
     /**
+     * Determine if queued work runs inline, on the sync queue driver.
+     *
+     * Settling a new subscription cancels the one billing the customer
+     * before, which is a call to Paddle. On a real queue a failure is
+     * retried; inline it is reported and never tried again, because Paddle
+     * does not resend the webhook.
+     */
+    public static function settlesInline(): bool
+    {
+        $connection = config('queue.default');
+
+        return config("queue.connections.{$connection}.driver", 'sync') === 'sync';
+    }
+
+    /**
      * The cache store used to remember Paddle's answers.
      */
     public static function cacheStore(): ?string
