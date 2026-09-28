@@ -1,0 +1,29 @@
+{
+    // TypeScript only checks types here. esbuild bundles the portal and
+    // Vitest runs the tests, and both strip types without checking them, so
+    // `npm run typecheck` is what holds the frontend to these types.
+    "compilerOptions": {
+        "target": "ES2020",
+        "lib": ["ES2022", "DOM", "DOM.Iterable"],
+        "module": "ESNext",
+        "moduleResolution": "Bundler",
+        "jsx": "react-jsx",
+        "types": ["vitest/globals", "@testing-library/jest-dom/vitest", "node"],
+
+        "strict": true,
+        "noUncheckedIndexedAccess": true,
+        "noImplicitOverride": true,
+        "noImplicitReturns": true,
+        "noFallthroughCasesInSwitch": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
+
+        // Each file must compile on its own, as esbuild compiles it.
+        "isolatedModules": true,
+        "verbatimModuleSyntax": true,
+        "resolveJsonModule": true,
+        "skipLibCheck": true,
+        "noEmit": true
+    },
+    "include": ["resources/js", "tests/js", "vitest.config.ts"]
+}

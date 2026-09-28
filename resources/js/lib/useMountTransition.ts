@@ -8,7 +8,10 @@ import { useEffect, useRef, useState } from "react";
  * for whether to render at all, and one for whether the element should
  * be in its visible state, so the same markup can transition both ways.
  */
-export function useMountTransition(open, duration = 200) {
+export function useMountTransition(
+  open: boolean,
+  duration = 200
+): { mounted: boolean; visible: boolean } {
   const [mounted, setMounted] = useState(open);
   const [visible, setVisible] = useState(false);
 
@@ -25,7 +28,7 @@ export function useMountTransition(open, duration = 200) {
 
     // Paint once in the hidden state, so the browser has something to
     // transition from rather than jumping straight to the end state.
-    let second;
+    let second: number | undefined;
 
     const first = requestAnimationFrame(() => {
       second = requestAnimationFrame(() => setVisible(true));
@@ -50,7 +53,7 @@ export function useMountTransition(open, duration = 200) {
  * still on screen while it fades, and it should keep showing what it was
  * asking about rather than emptying out mid-transition.
  */
-export function useRetainedValue(value) {
+export function useRetainedValue<T>(value: T | null | undefined): T | null | undefined {
   const retained = useRef(value);
 
   useEffect(() => {

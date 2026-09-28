@@ -1,32 +1,27 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ComponentProps, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { paginator, plan, routes, seat, sentTo, stubFetch } from "./fixtures";
+import type { SharedProps } from "../../resources/js/types/portal";
+
 // The page's shared props, which a test may change before rendering.
-const shared = vi.hoisted(() => ({ props: {} }));
+const shared = vi.hoisted(() => ({ props: {} as Partial<SharedProps> }));
 
 // The page is rendered on its own here, without an Inertia app around it:
 // the smoke test covers the real client against a real server render.
 vi.mock("@inertiajs/react", () => ({
   usePage: () => ({ props: shared.props }),
-  Deferred: ({ children }) => children,
+  Deferred: ({ children }: { children: ReactNode }) => children,
   router: { reload: vi.fn() },
 }));
 
 const { default: Portal } = await import("../../resources/js/Pages/Portal");
 
-const starter = {
-  name: "Starter",
-  interval: "monthly",
-  shortDescription: null,
-  features: [],
-  unavailableFeatures: [],
-  incentive: null,
-  trial: null,
-  price: "$19.00",
-};
+const starter = plan({ name: "Starter", price: "$19.00" });
 
-const renderPortal = (overrides = {}) =>
+const renderPortal = (overrides: Partial<ComponentProps<typeof Portal>> = {}) =>
   render(
     <Portal
       state="active"
@@ -39,22 +34,25 @@ const renderPortal = (overrides = {}) =>
       customer={{ cancelsAt: null, pausedAt: null }}
       cancellation={{ policy: "end_of_period", timings: ["end_of_period"] }}
       proration="prorated_immediately"
-      seat={{ enabled: false, count: 1, label: "seat", max: 100 }}
-      invoices={{ data: [], links: [] }}
-      paymentMethod={null}
+      pausing="off"
+      seat={seat()}
+      invoices={paginator()}
       nextPayment={null}
       lastPayment={null}
       pendingCheckoutId={null}
-      routes={{}}
+      paddle={{ environment: "sandbox", token: null }}
+      routes={routes()}
       dashboardUrl="/dashboard"
       termsUrl={null}
       privacyUrl={null}
+      brandColor="#10b981"
+      brandLogo={null}
       {...overrides}
     />
   );
 
 beforeEach(() => {
-  shared.props = { brand: {}, appName: "Acme", flash: {} };
+  shared.props = { appName: "Acme", flash: { error: null } };
 });
 
 describe("Portal", () => {
@@ -102,6 +100,7 @@ describe("Portal", () => {
         total: "$69.00",
         credit: "$69.00",
         coveredByCredit: true,
+        currency: "USD",
         date: "2026-10-28T06:30:02.562Z",
       },
     });
@@ -150,47 +149,39 @@ describe("Portal", () => {
   });
 
   describe("choosing seats", () => {
-    const perSeat = { enabled: true, count: 1, label: "user", max: 5 };
+    const perSeat = seat({ enabled: true, label: "user", max: 5 });
 
     it("lets a new subscriber choose how many seats to buy", async () => {
-      window.Paddle.Checkout.open = vi.fn();
-      global.fetch = vi.fn(() =>
-        Promise.resolve({ ok: true, json: () => Promise.resolve({ checkout: { items: [] } }) })
-      );
+      const fetchMock = stubFetch({ checkout: { items: [] } });
 
       renderPortal({
         state: "none",
         subscribed: false,
         currentPlan: null,
         seat: perSeat,
-        routes: { subscribe: "/billing/user/1/subscription" },
+        routes: routes({ subscribe: "/billing/user/1/subscription" }),
       });
 
       await userEvent.click(screen.getByRole("button", { name: "Add one user" }));
       await userEvent.click(screen.getByRole("button", { name: "Add one user" }));
       await userEvent.click(screen.getByRole("button", { name: "Subscribe" }));
 
-      const [, options] = global.fetch.mock.calls.find(([url]) => url === "/billing/user/1/subscription");
-
-      expect(JSON.parse(options.body).seats).toBe(3);
+      expect(sentTo(fetchMock, "/billing/user/1/subscription").seats).toBe(3);
     });
 
     it("offers seats for the plans billed per seat, and checks the others out with one", async () => {
-      window.Paddle.Checkout.open = vi.fn();
-      global.fetch = vi.fn(() =>
-        Promise.resolve({ ok: true, json: () => Promise.resolve({ checkout: { items: [] } }) })
-      );
+      const fetchMock = stubFetch({ checkout: { items: [] } });
 
-      const flat = { ...starter, name: "Starter", perSeat: false };
-      const team = { ...starter, name: "Team", perSeat: true };
+      const flat = plan({ ...starter, name: "Starter", perSeat: false });
+      const team = plan({ ...starter, name: "Team", perSeat: true });
 
       renderPortal({
         state: "none",
         subscribed: false,
         currentPlan: null,
-        seat: { enabled: false, count: 1, label: "user", max: 5 },
+        seat: seat({ label: "user", max: 5 }),
         plans: { monthly: [flat, team], yearly: [] },
-        routes: { subscribe: "/billing/user/1/subscription" },
+        routes: routes({ subscribe: "/billing/user/1/subscription" }),
       });
 
       expect(screen.getByText(/Only plans priced per user are billed for each one/)).toBeInTheDocument();
@@ -200,11 +191,9 @@ describe("Portal", () => {
 
       const [subscribeFlat] = screen.getAllByRole("button", { name: "Subscribe" });
 
-      await userEvent.click(subscribeFlat);
+      await userEvent.click(subscribeFlat!);
 
-      const [, options] = global.fetch.mock.calls.find(([url]) => url === "/billing/user/1/subscription");
-
-      expect(JSON.parse(options.body)).toMatchObject({ plan: "Starter", seats: 1 });
+      expect(sentTo(fetchMock, "/billing/user/1/subscription")).toMatchObject({ plan: "Starter", seats: 1 });
     });
 
     it("offers no seat choice when seats are not billed", () => {
@@ -255,18 +244,18 @@ describe("Portal", () => {
     });
 
     it("calls off a scheduled pause without asking, since it charges nothing", async () => {
-      global.fetch = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ status: "ok" }) }));
+      const fetchMock = stubFetch();
 
       renderPortal({
         state: "onPausedGracePeriod",
-        routes: { resume: "/billing/user/1/subscription/resume" },
+        routes: routes({ resume: "/billing/user/1/subscription/resume" }),
         customer: { cancelsAt: null, pausedAt: "2026-10-28 01:46:17" },
       });
 
       await userEvent.click(screen.getByRole("button", { name: "Resume subscription" }));
 
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-      expect(global.fetch).toHaveBeenCalledWith("/billing/user/1/subscription/resume", expect.anything());
+      expect(fetchMock).toHaveBeenCalledWith("/billing/user/1/subscription/resume", expect.anything());
     });
 
     it("says when a scheduled pause starts, and lets the customer call it off", () => {
@@ -283,8 +272,8 @@ describe("Portal", () => {
   });
 
   describe("header branding", () => {
-    const withBrand = (display, logo = "/logo.svg") => {
-      shared.props.brand = { logo, display };
+    const withBrand = (display: SharedProps["brand"]["display"], logo = "/logo.svg") => {
+      shared.props.brand = { color: "#10b981", logo, display };
 
       renderPortal();
 

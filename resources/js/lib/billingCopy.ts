@@ -1,4 +1,12 @@
 import { formatDate } from "./format";
+import type {
+  AccountCreditBalance,
+  CancellationTiming,
+  CreditBreakdown,
+  PausePolicy,
+  PortalState,
+  ProrationBehavior,
+} from "../types/portal";
 
 /**
  * What the portal tells a customer about money.
@@ -12,7 +20,7 @@ import { formatDate } from "./format";
 /**
  * The line under "Choose your plan", describing how a switch is billed.
  */
-export function prorationSummary(proration) {
+export function prorationSummary(proration: ProrationBehavior): string {
   switch (proration) {
     case "prorated_next_billing_period":
       return "Switch plans at any time; the prorated difference is added to your next invoice.";
@@ -30,7 +38,7 @@ export function prorationSummary(proration) {
 /**
  * The warning in the confirmation before a plan change.
  */
-export function prorationNotice(proration) {
+export function prorationNotice(proration: ProrationBehavior): string {
   switch (proration) {
     case "prorated_next_billing_period":
       return "The prorated difference for the rest of this billing period will be added to your next invoice.";
@@ -52,7 +60,15 @@ export function prorationNotice(proration) {
  * not until a paid period ends, and a past-due subscription has no paid
  * period to speak of — so neither may be told otherwise.
  */
-export function cancellationMessage({ state, timing, trialEndsAt }) {
+export function cancellationMessage({
+  state,
+  timing,
+  trialEndsAt,
+}: {
+  state: PortalState;
+  timing: CancellationTiming | undefined;
+  trialEndsAt?: string | null;
+}): string {
   if (timing === "immediately") {
     return state === "trialing"
       ? "Your free trial will end immediately and you will not be charged."
@@ -75,7 +91,13 @@ export function cancellationMessage({ state, timing, trialEndsAt }) {
 /**
  * The explanation shown when the customer chooses when to cancel.
  */
-export function cancellationChoiceMessage({ state, trialEndsAt }) {
+export function cancellationChoiceMessage({
+  state,
+  trialEndsAt,
+}: {
+  state: PortalState;
+  trialEndsAt?: string | null;
+}): string {
   if (state === "trialing") {
     return trialEndsAt
       ? `End your trial now, or keep it until ${formatDate(trialEndsAt)}. Either way, you will not be charged.`
@@ -99,7 +121,13 @@ export function cancellationChoiceMessage({ state, trialEndsAt }) {
  * customer is told before they lose it. What a paused customer can still
  * use is the application's own business.
  */
-export function pauseMessage({ state, timing }) {
+export function pauseMessage({
+  state,
+  timing,
+}: {
+  state: PortalState;
+  timing: PausePolicy;
+}): string {
   const after = "You won't be billed while it's paused, and you can resume it here at any time.";
 
   if (timing === "immediately") {
@@ -121,7 +149,7 @@ export function pauseMessage({ state, timing }) {
  * less than the plan's price, or nothing at all. Shown alone, that reads as
  * a cheaper or free plan, so the price and the credit are spelled out.
  */
-export function creditNote({ total, credit, coveredByCredit }) {
+export function creditNote({ total, credit, coveredByCredit }: CreditBreakdown): string | null {
   if (!credit) {
     return null;
   }
@@ -137,14 +165,14 @@ export function creditNote({ total, credit, coveredByCredit }) {
  * Paddle spends it on renewals and plan changes before charging the card,
  * and does not spend it on a new checkout, so it promises no more.
  */
-export function accountCreditNote() {
+export function accountCreditNote(): string {
   return "Used toward your renewals and plan changes before your card is charged.";
 }
 
 /**
  * The customer's credit, in each currency they hold it in.
  */
-export function accountCreditAmount(balances) {
+export function accountCreditAmount(balances: AccountCreditBalance[]): string {
   return balances.map((balance) => balance.amount).join(" and ");
 }
 
@@ -155,6 +183,6 @@ export function accountCreditAmount(balances) {
  * resumes, and bills it straight away, so the customer is told before
  * they are charged.
  */
-export function resumeFromPauseMessage() {
+export function resumeFromPauseMessage(): string {
   return "Resuming starts a new billing period today, and you'll be charged for it straight away.";
 }

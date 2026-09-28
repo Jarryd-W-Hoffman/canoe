@@ -2,6 +2,8 @@ import { router } from "@inertiajs/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { request, sleep, waitForPaddle } from "./api";
+import type { CompletedCheckout, PaddleCheckoutOptions } from "../types/paddle";
+import type { CheckoutStatus, PortalRoutes } from "../types/portal";
 
 const POLL_ATTEMPTS = 20;
 const POLL_INTERVAL = 3000;
@@ -17,7 +19,7 @@ const PAYMENT_METHOD_PROPS = ["paymentMethod", "state", "subscribed"];
  * overlay closes and the page looks exactly as it did before, leaving a
  * declined card indistinguishable from a customer changing their mind.
  */
-const FAILURE_EVENTS = [
+const FAILURE_EVENTS: readonly string[] = [
   "checkout.error",
   "checkout.failed",
   "checkout.payment.error",
@@ -35,17 +37,33 @@ const WARNING_EVENT = "checkout.warning";
  * Paddle reports failures as a string on some events and an object on
  * others, so take whichever wording is there.
  */
-function failureMessage(data) {
+function failureMessage(data: unknown): string {
   if (typeof data === "string" && data.trim() !== "") {
     return data;
   }
 
+  const fields = isRecord(data) ? data : {};
+
   const detail =
-    data?.message ?? data?.detail ?? data?.error ?? data?.reason ?? null;
+    fields.message ?? fields.detail ?? fields.error ?? fields.reason ?? null;
 
   return typeof detail === "string" && detail.trim() !== ""
     ? detail
     : "Your payment could not be completed. Please try again.";
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+interface UsePaddleCheckoutOptions {
+  routes: Pick<PortalRoutes, "status" | "pendingCheckout">;
+  initiallyPending: boolean;
+  onError: (error: unknown) => void;
+}
+
+interface OpenOptions {
+  isPaymentMethodUpdate?: boolean;
 }
 
 /**
@@ -65,11 +83,18 @@ function failureMessage(data) {
  * The endpoints come from the server, scoped to the billable the portal is
  * showing, so a team's checkout is recorded against the team.
  */
-export function usePaddleCheckout({ routes, initiallyPending, onError }) {
+export function usePaddleCheckout({
+  routes,
+  initiallyPending,
+  onError,
+}: UsePaddleCheckoutOptions): {
+  pending: boolean;
+  open: (checkout: PaddleCheckoutOptions, options?: OpenOptions) => Promise<void>;
+} {
   const [pending, setPending] = useState(initiallyPending);
 
   const updatingPaymentMethod = useRef(false);
-  const completed = useRef(null);
+  const completed = useRef<CompletedCheckout | null>(null);
   const polling = useRef(false);
 
   const poll = useCallback(async () => {
@@ -85,7 +110,7 @@ export function usePaddleCheckout({ routes, initiallyPending, onError }) {
         await sleep(POLL_INTERVAL);
 
         try {
-          const status = await request(routes.status);
+          const status = await request<CheckoutStatus>(routes.status);
 
           if (!status.pending && status.subscribed) {
             return;
@@ -107,7 +132,10 @@ export function usePaddleCheckout({ routes, initiallyPending, onError }) {
   }, [routes.status]);
 
   const open = useCallback(
-    async (checkout, { isPaymentMethodUpdate = false } = {}) => {
+    async (
+      checkout: PaddleCheckoutOptions,
+      { isPaymentMethodUpdate = false }: OpenOptions = {}
+    ) => {
       updatingPaymentMethod.current = isPaymentMethodUpdate;
       completed.current = null;
 
@@ -125,7 +153,7 @@ export function usePaddleCheckout({ routes, initiallyPending, onError }) {
   }, [initiallyPending, poll]);
 
   useEffect(() => {
-    const onPaddleEvent = async (event) => {
+    const onPaddleEvent = async (event: WindowEventMap["paddle-event"]) => {
       const { name, data } = event.detail ?? {};
 
       if (name === WARNING_EVENT) {
@@ -134,7 +162,7 @@ export function usePaddleCheckout({ routes, initiallyPending, onError }) {
         return;
       }
 
-      if (FAILURE_EVENTS.includes(name)) {
+      if (name !== undefined && FAILURE_EVENTS.includes(name)) {
         // A failed attempt is not a completed one, whatever follows.
         completed.current = null;
 
@@ -144,7 +172,7 @@ export function usePaddleCheckout({ routes, initiallyPending, onError }) {
       }
 
       if (name === "checkout.completed") {
-        completed.current = data ?? {};
+        completed.current = isRecord(data) ? data : {};
 
         return;
       }

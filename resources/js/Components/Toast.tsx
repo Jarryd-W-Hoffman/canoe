@@ -3,7 +3,12 @@ import { useMountTransition, useRetainedValue } from "../lib/useMountTransition"
 
 const DURATION = 200;
 
-export default function Toast({ message, onDismiss }) {
+interface ToastProps {
+  message: string | null;
+  onDismiss: () => void;
+}
+
+export default function Toast({ message, onDismiss }: ToastProps) {
   const { mounted, visible } = useMountTransition(Boolean(message), DURATION);
 
   // Keep the wording on screen while the toast fades back out.

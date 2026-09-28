@@ -1,12 +1,20 @@
+import type { ReactNode } from "react";
+
 import { SpinnerIcon } from "./Icons";
 
 const tones = {
   amber: "bg-amber-50 text-amber-800 border-amber-200",
   red: "bg-red-50 text-red-700 border-red-200",
   emerald: "bg-emerald-50 text-emerald-800 border-emerald-200",
-};
+} as const;
 
-export default function Banner({ tone = "amber", spinning = false, children }) {
+interface BannerProps {
+  tone?: keyof typeof tones;
+  spinning?: boolean;
+  children: ReactNode;
+}
+
+export default function Banner({ tone = "amber", spinning = false, children }: BannerProps) {
   return (
     <div className={`rounded-xl border px-4 py-3 text-sm ${tones[tone]}`}>
       <div className="flex items-center gap-3">

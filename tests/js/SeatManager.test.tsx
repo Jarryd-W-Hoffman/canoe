@@ -2,12 +2,14 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
+import { seat as seatFixture } from "./fixtures";
 import SeatManager from "../../resources/js/Components/SeatManager";
+import type { Seat } from "../../resources/js/types/portal";
 
-const renderManager = (seat) =>
+const renderManager = (seat: Partial<Seat>) =>
   render(
     <SeatManager
-      seat={{ enabled: true, label: "seat", ...seat }}
+      seat={seatFixture({ enabled: true, ...seat })}
       busy={false}
       onUpdate={() => {}}
     />

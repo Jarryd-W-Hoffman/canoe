@@ -3,26 +3,32 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "test": "vitest run --exclude 'tests/js/Portal.smoke.test.jsx'",
+        "test": "vitest run --exclude 'tests/js/Portal.smoke.test.tsx'",
         "test:watch": "vitest",
         "build": "npm run build:css && npm run build:js && npm run build:manifest",
         "build:css": "npx @tailwindcss/cli -i resources/css/billkit.css -o public/vendor/billkit/billkit.css --minify",
-        "build:js": "npx esbuild resources/js/app.jsx --bundle --minify --format=esm --jsx=automatic --target=es2020 --outfile=public/vendor/billkit/billkit.js",
+        "build:js": "npx esbuild resources/js/app.tsx --bundle --minify --format=esm --jsx=automatic --target=es2020 --outfile=public/vendor/billkit/billkit.js",
         "build:manifest": "node scripts/manifest.js",
-        "dev": "npx esbuild resources/js/app.jsx --bundle --format=esm --jsx=automatic --target=es2020 --outfile=public/vendor/billkit/billkit.js --watch",
-        "test:smoke": "vitest run tests/js/Portal.smoke.test.jsx"
+        "dev": "npx esbuild resources/js/app.tsx --bundle --format=esm --jsx=automatic --target=es2020 --outfile=public/vendor/billkit/billkit.js --watch",
+        "test:smoke": "vitest run tests/js/Portal.smoke.test.tsx",
+        "typecheck": "tsc"
     },
     "devDependencies": {
+        "@inertiajs/core": "^3.7.1",
         "@inertiajs/react": "^3.7.1",
         "@tailwindcss/cli": "^4.0.0",
         "@testing-library/jest-dom": "^7.0.1",
         "@testing-library/react": "^16.3.3",
         "@testing-library/user-event": "^14.6.7",
+        "@types/node": "^22.20.4",
+        "@types/react": "^19.3.0",
+        "@types/react-dom": "^19.3.0",
         "esbuild": "^0.28.2",
         "jsdom": "^30.1.1",
         "react": "^19.3.0",
         "react-dom": "^19.3.0",
         "tailwindcss": "^4.0.0",
+        "typescript": "^7.0.2",
         "vitest": "^5.0.1"
     }
 }

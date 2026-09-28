@@ -2,8 +2,15 @@ import { useState } from "react";
 
 import Button from "./Button";
 import SeatStepper from "./SeatStepper";
+import type { Seat } from "../types/portal";
 
-export default function SeatManager({ seat, busy, onUpdate }) {
+interface SeatManagerProps {
+  seat: Seat;
+  busy: boolean;
+  onUpdate: (seats: number) => void;
+}
+
+export default function SeatManager({ seat, busy, onUpdate }: SeatManagerProps) {
   const [seats, setSeats] = useState(seat.count);
 
   return (

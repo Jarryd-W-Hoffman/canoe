@@ -1,11 +1,15 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { router } from "@inertiajs/react";
+import type { AnchorHTMLAttributes } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { Mock } from "vitest";
+
+import { stubFetch } from "./fixtures";
 
 // Component tests care about what is rendered and which visits are asked
 // for, not about Inertia itself. The smoke test uses the real thing.
 vi.mock("@inertiajs/react", () => ({
-  Link: ({ children, href, ...props }) => (
+  Link: ({ children, href, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
     <a href={href} {...props}>
       {children}
     </a>
@@ -17,7 +21,7 @@ vi.mock("@inertiajs/react", () => ({
 import { usePaddleCheckout } from "../../resources/js/lib/usePaddleCheckout";
 
 /** Fire a Paddle event exactly as the root template forwards it. */
-const paddle = async (name, data) =>
+const paddle = async (name: string, data?: unknown) =>
   act(async () => {
     window.dispatchEvent(
       new CustomEvent("paddle-event", { detail: { name, data } })
@@ -27,7 +31,7 @@ const paddle = async (name, data) =>
     await Promise.resolve();
   });
 
-const setup = (overrides = {}) =>
+const setup = (overrides: Partial<Parameters<typeof usePaddleCheckout>[0]> = {}) =>
   renderHook(() =>
     usePaddleCheckout({
       routes: {
@@ -41,11 +45,11 @@ const setup = (overrides = {}) =>
   );
 
 describe("usePaddleCheckout", () => {
+  let fetchMock: Mock<typeof fetch>;
+
   beforeEach(() => {
     router.reload = vi.fn();
-    global.fetch = vi.fn(() =>
-      Promise.resolve({ ok: true, json: () => Promise.resolve({ status: "ok" }) })
-    );
+    fetchMock = stubFetch();
   });
 
   afterEach(() => vi.restoreAllMocks());
@@ -57,7 +61,7 @@ describe("usePaddleCheckout", () => {
     await paddle("checkout.closed", {});
 
     expect(router.reload).not.toHaveBeenCalled();
-    expect(global.fetch).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("waits for the overlay to close before reacting", async () => {
@@ -66,7 +70,7 @@ describe("usePaddleCheckout", () => {
     await paddle("checkout.completed", { id: "che_1" });
 
     expect(router.reload).not.toHaveBeenCalled();
-    expect(global.fetch).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("refreshes only the payment method section after updating one", async () => {
@@ -91,7 +95,7 @@ describe("usePaddleCheckout", () => {
     await paddle("checkout.closed", {});
 
     await waitFor(() =>
-      expect(global.fetch).toHaveBeenCalledWith(
+      expect(fetchMock).toHaveBeenCalledWith(
         "/billing/team/7/pending-checkout",
         expect.objectContaining({
           method: "POST",
@@ -108,7 +112,7 @@ describe("usePaddleCheckout", () => {
     await paddle("checkout.closed", {});
 
     await waitFor(() =>
-      expect(global.fetch).toHaveBeenCalledWith(
+      expect(fetchMock).toHaveBeenCalledWith(
         "/billing/team/7/pending-checkout",
         expect.objectContaining({
           body: JSON.stringify({ checkout_id: "txn_7" }),
@@ -138,7 +142,7 @@ describe("usePaddleCheckout", () => {
     await paddle("checkout.completed", { id: "che_3" });
     await paddle("checkout.closed", {});
 
-    expect(global.fetch).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   it("forgets a completed checkout once it has acted on it", async () => {
@@ -146,12 +150,12 @@ describe("usePaddleCheckout", () => {
 
     await paddle("checkout.completed", { id: "che_4" });
     await paddle("checkout.closed", {});
-    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
 
     // A second close with nothing completed must not replay the first.
     await paddle("checkout.closed", {});
 
-    expect(global.fetch).toHaveBeenCalledTimes(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("surfaces a checkout error the customer would otherwise never see", async () => {
@@ -206,7 +210,7 @@ describe("usePaddleCheckout", () => {
 
     expect(onError).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalled();
-    expect(global.fetch).toHaveBeenCalledWith(
+    expect(fetchMock).toHaveBeenCalledWith(
       "/billing/team/7/pending-checkout",
       expect.objectContaining({ body: JSON.stringify({ checkout_id: "chk_after_warning" }) })
     );
@@ -221,19 +225,14 @@ describe("usePaddleCheckout", () => {
     await paddle("checkout.error", "Something went wrong");
     await paddle("checkout.closed", {});
 
-    expect(global.fetch).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
     expect(router.reload).not.toHaveBeenCalled();
   });
 
   it("calls off the wait when polling finishes", async () => {
     vi.useFakeTimers();
 
-    global.fetch = vi.fn(() =>
-      Promise.resolve({
-        ok: true,
-        json: () => Promise.resolve({ pending: false, subscribed: true }),
-      })
-    );
+    fetchMock = stubFetch({ pending: false, subscribed: true });
 
     const { result } = setup({ initiallyPending: true });
 
@@ -258,6 +257,6 @@ describe("usePaddleCheckout", () => {
     await paddle("checkout.completed", { id: "che_5" });
     await paddle("checkout.closed", {});
 
-    expect(global.fetch).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

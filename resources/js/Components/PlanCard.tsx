@@ -1,8 +1,9 @@
 import Button from "./Button";
 import { CheckIcon, CrossIcon } from "./Icons";
 import { formatMoney, intervalNoun, plural } from "../lib/format";
+import type { Plan, Seat } from "../types/portal";
 
-function Feature({ label, available }) {
+function Feature({ label, available }: { label: string; available: boolean }) {
   const Icon = available ? CheckIcon : CrossIcon;
 
   return (
@@ -21,6 +22,18 @@ function Feature({ label, available }) {
   );
 }
 
+interface PlanCardProps {
+  plan: Plan;
+  isCurrent: boolean;
+  subscribed: boolean;
+  pastDue: boolean;
+  paused?: boolean;
+  seat: Seat;
+  seats?: number;
+  busy: boolean;
+  onSelect: (plan: Plan) => void;
+}
+
 export default function PlanCard({
   plan,
   isCurrent,
@@ -31,7 +44,7 @@ export default function PlanCard({
   seats = seat.count,
   busy,
   onSelect,
-}) {
+}: PlanCardProps) {
   const label = () => {
     if (paused) return isCurrent ? "Current plan" : "Resume to change plan";
     if (isCurrent && !pastDue) return "Current plan";

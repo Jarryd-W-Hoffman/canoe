@@ -1,11 +1,15 @@
+import type { SVGProps } from "react";
+
+type IconProps = SVGProps<SVGSVGElement>;
+
 const base = {
   fill: "none",
   viewBox: "0 0 24 24",
   strokeWidth: 2,
   stroke: "currentColor",
-};
+} satisfies IconProps;
 
-export const ArrowLeftIcon = (props) => (
+export const ArrowLeftIcon = (props: IconProps) => (
   <svg {...base} {...props}>
     <path
       strokeLinecap="round"
@@ -15,7 +19,7 @@ export const ArrowLeftIcon = (props) => (
   </svg>
 );
 
-export const CheckIcon = (props) => (
+export const CheckIcon = (props: IconProps) => (
   <svg {...base} {...props}>
     <path
       strokeLinecap="round"
@@ -25,7 +29,7 @@ export const CheckIcon = (props) => (
   </svg>
 );
 
-export const CrossIcon = (props) => (
+export const CrossIcon = (props: IconProps) => (
   <svg {...base} {...props}>
     <path
       strokeLinecap="round"
@@ -35,7 +39,7 @@ export const CrossIcon = (props) => (
   </svg>
 );
 
-export const AlertIcon = (props) => (
+export const AlertIcon = (props: IconProps) => (
   <svg {...base} {...props}>
     <path
       strokeLinecap="round"
@@ -45,7 +49,7 @@ export const AlertIcon = (props) => (
   </svg>
 );
 
-export const ClockIcon = (props) => (
+export const ClockIcon = (props: IconProps) => (
   <svg {...base} {...props}>
     <path
       strokeLinecap="round"
@@ -55,7 +59,7 @@ export const ClockIcon = (props) => (
   </svg>
 );
 
-export const SpinnerIcon = ({ className = "", ...props }) => (
+export const SpinnerIcon = ({ className = "", ...props }: IconProps) => (
   <svg
     className={`animate-spin ${className}`}
     fill="none"

@@ -27,8 +27,27 @@ import {
 import { formatDate, plural } from "../lib/format";
 import { usePaddleCheckout } from "../lib/usePaddleCheckout";
 import { useRetainedValue } from "../lib/useMountTransition";
+import type { PaddleCheckoutOptions } from "../types/paddle";
+import type {
+  BillingInterval,
+  CancellationTiming,
+  Plan,
+  PortalProps,
+} from "../types/portal";
 
-export default function Portal(props) {
+/** What the open confirmation dialog is asking the customer about. */
+type Confirmation =
+  | { kind: "cancel" }
+  | { kind: "pause" }
+  | { kind: "resume" }
+  | { kind: "change"; plan: Plan };
+
+/** What the subscribe and payment method endpoints answer with. */
+interface CheckoutResponse {
+  checkout?: PaddleCheckoutOptions;
+}
+
+export default function Portal(props: PortalProps) {
   const {
     state,
     subscribed,
@@ -61,9 +80,9 @@ export default function Portal(props) {
   const showName = !showLogo || brand?.display !== "logo";
 
   const [interval, setInterval] = useState(defaultInterval);
-  const [error, setError] = useState(flash?.error ?? null);
-  const [busy, setBusy] = useState(null);
-  const [confirming, setConfirming] = useState(null);
+  const [error, setError] = useState<string | null>(flash?.error ?? null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<Confirmation | null>(null);
 
   // The seats a new subscriber chooses before checking out. A subscriber
   // changes theirs with the seat manager instead.
@@ -73,7 +92,7 @@ export default function Portal(props) {
 
   // Seats are chosen for the plans billed per seat, which may be all of
   // them, some of them, or none.
-  const perSeat = (plan) => plan.perSeat ?? seat.enabled;
+  const perSeat = (plan: Plan) => plan.perSeat ?? seat.enabled;
 
   const somePlansPerSeat = allPlans.some(perSeat);
 
@@ -88,7 +107,8 @@ export default function Portal(props) {
   const dialog = useRetainedValue(confirming);
 
   const onError = useCallback(
-    (thrown) => setError(thrown?.message ?? "Something went wrong."),
+    (thrown: unknown) =>
+      setError(thrown instanceof Error ? thrown.message : "Something went wrong."),
     []
   );
 
@@ -99,7 +119,10 @@ export default function Portal(props) {
   });
 
   const availableIntervals = useMemo(
-    () => Object.keys(plans).filter((key) => plans[key].length > 0),
+    () =>
+      (Object.keys(plans) as BillingInterval[]).filter(
+        (key) => plans[key].length > 0
+      ),
     [plans]
   );
 
@@ -119,17 +142,19 @@ export default function Portal(props) {
     pausing !== "off" &&
     (state === "active" || state === "trialing");
 
-  const cancellationTimings = cancellation?.timings ?? ["end_of_period"];
+  const cancellationTimings: CancellationTiming[] = cancellation?.timings ?? [
+    "end_of_period",
+  ];
 
   const offersCancellationChoice = cancellationTimings.length > 1;
 
-  const isCurrent = (plan) =>
-    Boolean(currentPlan) &&
+  const isCurrent = (plan: Plan) =>
+    currentPlan !== null &&
     currentPlan.name === plan.name &&
     currentInterval === plan.interval;
 
   /** Run a mutation, surfacing any failure as a toast. */
-  const perform = async (key, callback) => {
+  const perform = async (key: string, callback: () => Promise<void>) => {
     setError(null);
     setBusy(key);
 
@@ -142,9 +167,9 @@ export default function Portal(props) {
     }
   };
 
-  const subscribe = (plan) =>
+  const subscribe = (plan: Plan) =>
     perform(`plan:${plan.name}`, async () => {
-      const { checkout } = await request(routes.subscribe, {
+      const { checkout } = await request<CheckoutResponse>(routes.subscribe, {
         method: "POST",
         body: {
           plan: plan.name,
@@ -158,7 +183,7 @@ export default function Portal(props) {
       }
     });
 
-  const changePlan = (plan, seats = null) =>
+  const changePlan = (plan: Plan, seats: number | null = null) =>
     perform(`plan:${plan.name}`, async () => {
       await request(routes.changePlan, {
         method: "PUT",
@@ -168,8 +193,13 @@ export default function Portal(props) {
       router.reload();
     });
 
-  const updateSeats = (seats) =>
+  const updateSeats = (seats: number) =>
     perform("seats", async () => {
+      // The seat manager is only shown to a customer with a plan.
+      if (!currentPlan) {
+        return;
+      }
+
       await request(routes.changePlan, {
         method: "PUT",
         body: {
@@ -182,7 +212,7 @@ export default function Portal(props) {
       router.reload();
     });
 
-  const cancelSubscription = (timing) =>
+  const cancelSubscription = (timing: CancellationTiming | undefined) =>
     perform("cancel", async () => {
       await request(routes.cancel, {
         method: "PUT",
@@ -217,7 +247,7 @@ export default function Portal(props) {
 
   const updatePaymentMethod = () =>
     perform("payment-method", async () => {
-      const { checkout } = await request(
+      const { checkout } = await request<Required<CheckoutResponse>>(
         routes.paymentMethod,
         { method: "PUT" }
       );
@@ -225,7 +255,7 @@ export default function Portal(props) {
       await open(checkout, { isPaymentMethodUpdate: true });
     });
 
-  const selectPlan = (plan) => {
+  const selectPlan = (plan: Plan) => {
     if (paused) {
       return;
     }
@@ -266,7 +296,7 @@ export default function Portal(props) {
           >
             {showLogo && (
               <img
-                src={brand.logo}
+                src={brand.logo ?? undefined}
                 // Beside the name the logo is decoration; alone it is the name.
                 alt={showName ? "" : appName}
                 className="h-7 w-auto"
@@ -351,7 +381,7 @@ export default function Portal(props) {
                   </Deferred>
                   {/* Credit can outlive a subscription, so it shows without one. */}
                   <Deferred data="accountCredit" fallback={<></>}>
-                    {accountCredit?.length > 0 && (
+                    {accountCredit && accountCredit.length > 0 && (
                       <div>
                         <p>
                           Account credit:{" "}
@@ -596,7 +626,7 @@ export default function Portal(props) {
               </div>
             }
           >
-            <InvoiceTable invoices={invoices} />
+            {invoices && <InvoiceTable invoices={invoices} />}
           </Deferred>
         </section>
 
@@ -687,6 +717,10 @@ export default function Portal(props) {
         confirmLabel="Change plan"
         busy={busy?.startsWith("plan:")}
         onConfirm={() => {
+          if (dialog?.kind !== "change") {
+            return;
+          }
+
           const plan = dialog.plan;
           setConfirming(null);
           changePlan(plan, perSeat(plan) ? seat.count : null);
@@ -697,7 +731,7 @@ export default function Portal(props) {
         <p>
           New plan:{" "}
           <span className="font-semibold text-gray-900">
-            {dialog?.plan?.name}
+            {dialog?.kind === "change" ? dialog.plan.name : null}
           </span>{" "}
           <span className="text-gray-400">({interval})</span>
         </p>

@@ -8,6 +8,7 @@ import {
   prorationNotice,
   prorationSummary,
 } from "../../resources/js/lib/billingCopy";
+import type { ProrationBehavior } from "../../resources/js/types/portal";
 
 describe("creditNote", () => {
   it("says nothing when no credit applies", () => {
@@ -46,13 +47,13 @@ describe("pauseMessage", () => {
   });
 
   it("always says a paused subscription is not billed and can be resumed", () => {
-    for (const timing of ["immediately", "end_of_period"]) {
+    for (const timing of ["immediately", "end_of_period"] as const) {
       expect(pauseMessage({ state: "active", timing })).toMatch(/won't be billed while it's paused.*resume it/);
     }
   });
 });
 
-const PRORATIONS = [
+const PRORATIONS: ProrationBehavior[] = [
   "prorated_immediately",
   "prorated_next_billing_period",
   "full_immediately",

@@ -97,8 +97,13 @@ jobs:
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 
+      # esbuild and Vitest strip types without checking them, so this is
+      # the step that holds the frontend to its types.
+      - name: Check types
+        run: npm run typecheck
+
       - name: Run component tests
-        run: npx vitest run --exclude 'tests/js/Portal.smoke.test.jsx'
+        run: npx vitest run --exclude 'tests/js/Portal.smoke.test.tsx'
 
       - name: Build the portal bundle
         run: npm run build
@@ -143,4 +148,4 @@ jobs:
         run: composer test
 
       - name: Run the smoke test against the rendered portal
-        run: npx vitest run tests/js/Portal.smoke.test.jsx
+        run: npx vitest run tests/js/Portal.smoke.test.tsx

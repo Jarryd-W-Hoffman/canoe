@@ -1,12 +1,37 @@
 import { useEffect, useId, useRef } from "react";
+import type { ReactNode } from "react";
 
 import Button from "./Button";
+import type { ButtonVariant } from "./Button";
 import { useMountTransition } from "../lib/useMountTransition";
 
 const DURATION = 200;
 
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/**
+ * A choice offered in place of the single confirm button, such as whether
+ * to cancel now or at the end of the period.
+ */
+export interface DialogAction {
+  label: string;
+  variant?: ButtonVariant;
+  onClick: () => void;
+}
+
+interface ConfirmDialogProps {
+  open: boolean;
+  title: ReactNode;
+  children?: ReactNode;
+  confirmLabel?: ReactNode;
+  cancelLabel?: ReactNode;
+  variant?: ButtonVariant;
+  busy?: boolean;
+  actions?: DialogAction[] | null;
+  onConfirm?: () => void;
+  onClose: () => void;
+}
 
 export default function ConfirmDialog({
   open,
@@ -19,10 +44,10 @@ export default function ConfirmDialog({
   actions = null,
   onConfirm,
   onClose,
-}) {
+}: ConfirmDialogProps) {
   const { mounted, visible } = useMountTransition(open, DURATION);
 
-  const panel = useRef(null);
+  const panel = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const bodyId = useId();
 
@@ -47,11 +72,11 @@ export default function ConfirmDialog({
 
     const opener = document.activeElement;
 
-    const focusables = () => [...(panel.current?.querySelectorAll(FOCUSABLE) ?? [])];
+    const focusables = () => [...(panel.current?.querySelectorAll<HTMLElement>(FOCUSABLE) ?? [])];
 
     focusables()[0]?.focus();
 
-    const onKey = (event) => {
+    const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         close.current();
 
@@ -70,8 +95,9 @@ export default function ConfirmDialog({
         return;
       }
 
-      const first = elements[0];
-      const last = elements[elements.length - 1];
+      // Both exist: the list was checked for being empty above.
+      const first = elements[0]!;
+      const last = elements[elements.length - 1]!;
       const inside = panel.current?.contains(document.activeElement);
 
       if (event.shiftKey && (document.activeElement === first || !inside)) {

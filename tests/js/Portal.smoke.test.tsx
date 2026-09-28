@@ -2,7 +2,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { fireEvent, waitFor, within } from "@testing-library/react";
+import type { Page, PageProps } from "@inertiajs/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { stubFetch } from "./fixtures";
+import type { PaddleEvent } from "../../resources/js/types/paddle";
+import type { PortalProps } from "../../resources/js/types/portal";
 
 const FIXTURE = resolve(process.cwd(), "tests/js/__fixtures__/portal.html");
 
@@ -34,28 +39,47 @@ function fixture() {
 }
 
 /** The page object the server rendered into the fixture. */
-function renderedPage() {
-  return JSON.parse(
-    document.querySelector('script[data-page="app"]').textContent
-  );
+function renderedPage(): Page<PortalProps & PageProps> {
+  const script = document.querySelector('script[data-page="app"]');
+
+  if (!script?.textContent) {
+    throw new Error("The fixture has no page object in it.");
+  }
+
+  return JSON.parse(script.textContent);
+}
+
+/** The element the portal mounts into. */
+function mountPoint(): HTMLElement {
+  const element = document.getElementById("app");
+
+  if (!element) {
+    throw new Error("The fixture has no #app element to mount into.");
+  }
+
+  return element;
 }
 
 /**
  * Answer the client's requests for deferred props with what the server
  * returned for them, recording which props each request asked for.
  */
-async function serveDeferredProps() {
-  const answers = Object.assign({}, ...Object.values(JSON.parse(readFileSync(DEFERRED, "utf8"))));
+async function serveDeferredProps(): Promise<string[][]> {
+  const groups: Record<string, Record<string, unknown>> = JSON.parse(
+    readFileSync(DEFERRED, "utf8")
+  );
+
+  const answers: Record<string, unknown> = Object.assign({}, ...Object.values(groups));
 
   const page = renderedPage();
 
-  const requested = [];
+  const requested: string[][] = [];
 
   const { http } = await import("@inertiajs/core");
 
   http.setClient({
     request: async (config) => {
-      const only = (config.headers?.["X-Inertia-Partial-Data"] ?? "")
+      const only = String(config.headers?.["X-Inertia-Partial-Data"] ?? "")
         .split(",")
         .filter(Boolean);
 
@@ -78,14 +102,16 @@ async function serveDeferredProps() {
 }
 
 /** The inline script the root template uses to start Paddle.js. */
-function paddleBootstrap(html) {
+function paddleBootstrap(html: string): string {
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
     (match) => match[1]
   );
 
-  const bootstrap = scripts.find((script) => script.includes("Paddle.Initialize"));
+  const bootstrap = scripts.find((script) => script?.includes("Paddle.Initialize"));
 
-  expect(bootstrap, "the portal did not render a Paddle bootstrap").toBeTruthy();
+  if (!bootstrap) {
+    throw new Error("the portal did not render a Paddle bootstrap");
+  }
 
   return bootstrap;
 }
@@ -107,11 +133,11 @@ describe("the portal bootstrap the server renders", () => {
   it("forwards a Paddle event the way Paddle actually raises it", () => {
     const script = paddleBootstrap(fixture());
 
-    let registered;
+    let registered: ((event: PaddleEvent) => void) | undefined;
 
     const Paddle = {
       Environment: { set: vi.fn() },
-      Initialize: (options) => {
+      Initialize: (options: { eventCallback: (event: PaddleEvent) => void }) => {
         registered = options.eventCallback;
       },
     };
@@ -119,9 +145,11 @@ describe("the portal bootstrap the server renders", () => {
     // eslint-disable-next-line no-new-func
     new Function("Paddle", "window", script)(Paddle, window);
 
-    expect(registered, "no eventCallback was registered").toBeTypeOf("function");
+    if (!registered) {
+      throw new Error("no eventCallback was registered");
+    }
 
-    const seen = [];
+    const seen: (PaddleEvent | undefined)[] = [];
 
     window.addEventListener("paddle-event", (event) => seen.push(event.detail));
 
@@ -137,7 +165,7 @@ describe("the portal bootstrap the server renders", () => {
 });
 
 describe("the portal the client mounts from it", () => {
-  let requested;
+  let requested: string[][];
 
   beforeEach(async () => {
     const html = fixture();
@@ -157,18 +185,18 @@ describe("the portal the client mounts from it", () => {
   });
 
   it("mounts the page the server named", async () => {
-    await import("../../resources/js/app.jsx");
+    await import("../../resources/js/app");
 
     await waitFor(() =>
-      expect(document.getElementById("app").children.length).toBeGreaterThan(0)
+      expect(mountPoint().children.length).toBeGreaterThan(0)
     );
   });
 
   it("renders the plan the server sent, not a placeholder", async () => {
-    await import("../../resources/js/app.jsx");
+    await import("../../resources/js/app");
 
     await waitFor(() => {
-      const text = document.getElementById("app").textContent;
+      const text = mountPoint().textContent;
 
       expect(text).toContain("Billing");
       expect(text).toContain("Pro");
@@ -176,10 +204,10 @@ describe("the portal the client mounts from it", () => {
   });
 
   it("shows the customer as subscribed rather than offering a first plan", async () => {
-    await import("../../resources/js/app.jsx");
+    await import("../../resources/js/app");
 
     await waitFor(() => {
-      const text = document.getElementById("app").textContent;
+      const text = mountPoint().textContent;
 
       expect(text).toContain("Current plan");
       expect(text).not.toContain("You are not subscribed yet.");
@@ -189,9 +217,9 @@ describe("the portal the client mounts from it", () => {
   it("paints before Paddle has answered, then loads the rest", async () => {
     const page = renderedPage();
 
-    await import("../../resources/js/app.jsx");
+    await import("../../resources/js/app");
 
-    const app = within(document.getElementById("app"));
+    const app = within(mountPoint());
 
     // The first paint has the plans, and placeholders for the rest.
     await app.findByText("Choose your plan");
@@ -206,18 +234,16 @@ describe("the portal the client mounts from it", () => {
 
     // Every group the server deferred was asked for, and nothing else.
     expect(requested.flat().sort()).toEqual(
-      Object.values(page.deferredProps).flat().sort()
+      Object.values(page.deferredProps ?? {}).flat().sort()
     );
   });
 
   it("calls the endpoints the server handed it rather than guessing them", async () => {
     const page = renderedPage();
 
-    global.fetch = vi.fn(() =>
-      Promise.resolve({ ok: true, json: () => Promise.resolve({ status: "ok" }) })
-    );
+    const fetchMock = stubFetch();
 
-    await import("../../resources/js/app.jsx");
+    await import("../../resources/js/app");
 
     // The page reloads itself after the action; that is not under test.
     const { router } = await import("@inertiajs/react");
@@ -225,7 +251,7 @@ describe("the portal the client mounts from it", () => {
     vi.spyOn(router, "reload").mockImplementation(() => {});
 
     // Mounting replaced the document's body, so query the app itself.
-    const app = within(document.getElementById("app"));
+    const app = within(mountPoint());
 
     fireEvent.click(
       await app.findByRole("button", { name: "Cancel subscription" })
@@ -236,13 +262,13 @@ describe("the portal the client mounts from it", () => {
     fireEvent.click(
       [...dialog.querySelectorAll("button")].find(
         (button) => button.textContent === "Cancel subscription"
-      )
+      )!
     );
 
     // A team's portal is only a team's portal if its actions say so: the
     // client must use the billable-scoped url the server rendered.
     await waitFor(() =>
-      expect(global.fetch).toHaveBeenCalledWith(
+      expect(fetchMock).toHaveBeenCalledWith(
         page.props.routes.cancel,
         expect.objectContaining({ method: "PUT" })
       )

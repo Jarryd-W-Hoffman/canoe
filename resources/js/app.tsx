@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 
 import Portal from "./Pages/Portal";
 
-const pages = { Portal };
+const pages: Record<string, typeof Portal> = { Portal };
 
 createInertiaApp({
   progress: { color: "var(--billkit-brand)" },
