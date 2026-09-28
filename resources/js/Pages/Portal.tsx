@@ -256,7 +256,7 @@ export default function Portal(props: PortalProps) {
     });
 
   const selectPlan = (plan: Plan) => {
-    if (paused) {
+    if (paused || pending) {
       return;
     }
 
@@ -554,6 +554,7 @@ export default function Portal(props: PortalProps) {
                 subscribed={subscribed}
                 pastDue={pastDue}
                 paused={paused}
+                confirming={pending}
                 isCurrent={isCurrent(plan)}
                 busy={busy === `plan:${plan.name}`}
                 onSelect={selectPlan}

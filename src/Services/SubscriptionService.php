@@ -61,6 +61,14 @@ class SubscriptionService implements SubscriptionServiceContract
             throw BillingException::alreadySubscribed();
         }
 
+        // A customer who has paid is not subscribed until Paddle's webhook
+        // says so. Selling them another checkout meanwhile would leave them
+        // paying for two subscriptions, and settling on the second only
+        // cancels the first at the end of the period they paid twice for.
+        if ($this->checkout->pendingFor($billable)) {
+            throw BillingException::checkoutPending();
+        }
+
         $this->assertEligible($billable, $offering);
 
         $this->assertSeatsOffered($billable, $offering, $seats);

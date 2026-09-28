@@ -42,6 +42,11 @@ class BillingException extends RuntimeException
         return new self('You are already subscribed.', self::CONFLICT);
     }
 
+    public static function checkoutPending(): self
+    {
+        return new self('We are still confirming your last payment. Your subscription will appear shortly.', self::CONFLICT);
+    }
+
     public static function notSubscribed(): self
     {
         return new self('You are not subscribed.', self::CONFLICT);

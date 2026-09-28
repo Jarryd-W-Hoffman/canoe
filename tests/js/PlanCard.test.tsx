@@ -39,6 +39,21 @@ describe("PlanCard", () => {
     expect(screen.getByRole("button")).toHaveTextContent("Subscribe");
   });
 
+  it("offers no checkout while a payment is being confirmed", async () => {
+    const onSelect = vi.fn();
+
+    renderCard({ confirming: true, onSelect });
+
+    const button = screen.getByRole("button");
+
+    expect(button).toHaveTextContent("Confirming payment");
+    expect(button).toBeDisabled();
+
+    await userEvent.click(button);
+
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
   it("offers a plan change to a subscribed customer", () => {
     renderCard({ subscribed: true });
 
