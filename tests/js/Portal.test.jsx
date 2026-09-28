@@ -51,6 +51,26 @@ const renderPortal = (overrides = {}) =>
   );
 
 describe("Portal", () => {
+  it("lets a customer whose payment failed cancel", () => {
+    renderPortal({ state: "past_due" });
+
+    expect(screen.getByRole("button", { name: "Cancel subscription" })).toBeInTheDocument();
+  });
+
+  it("tells a trialing customer canceling at period end that the trial runs on", async () => {
+    renderPortal({
+      state: "trialing",
+      trial: { onTrial: true, endsAt: "2026-10-05 12:00:00" },
+    });
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancel subscription" }));
+
+    const dialog = screen.getByRole("dialog");
+
+    expect(dialog).toHaveTextContent(/free trial will continue until/);
+    expect(dialog).not.toHaveTextContent(/end immediately/);
+  });
+
   it("describes plan changes by the proration the server applies", () => {
     renderPortal({ proration: "do_not_bill" });
 

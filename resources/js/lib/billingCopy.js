@@ -1,3 +1,5 @@
+import { formatDate } from "./format";
+
 /**
  * What the portal tells a customer about money.
  *
@@ -41,4 +43,48 @@ export function prorationNotice(proration) {
     default:
       return "You will be charged a prorated amount immediately when you change plans.";
   }
+}
+
+/**
+ * What confirming a cancellation with the given timing will do.
+ *
+ * A trial canceled at the end of its period runs until the trial ends,
+ * not until a paid period ends, and a past-due subscription has no paid
+ * period to speak of — so neither may be told otherwise.
+ */
+export function cancellationMessage({ state, timing, trialEndsAt }) {
+  if (timing === "immediately") {
+    return state === "trialing"
+      ? "Your free trial will end immediately and you will not be charged."
+      : "Your subscription and your access will end as soon as you confirm.";
+  }
+
+  if (state === "trialing") {
+    return trialEndsAt
+      ? `Your free trial will continue until ${formatDate(trialEndsAt)}, and you will not be charged when it ends.`
+      : "Your free trial will continue until it ends, and you will not be charged when it does.";
+  }
+
+  if (state === "past_due") {
+    return "Your subscription will be canceled at the end of the current billing period.";
+  }
+
+  return "You will keep access until the end of your current billing period, after which your subscription will be canceled.";
+}
+
+/**
+ * The explanation shown when the customer chooses when to cancel.
+ */
+export function cancellationChoiceMessage({ state, trialEndsAt }) {
+  if (state === "trialing") {
+    return trialEndsAt
+      ? `End your trial now, or keep it until ${formatDate(trialEndsAt)}. Either way, you will not be charged.`
+      : "End your trial now, or keep it until it ends. Either way, you will not be charged.";
+  }
+
+  if (state === "past_due") {
+    return "End your subscription now, or at the end of the current billing period.";
+  }
+
+  return "End it now and your access stops immediately, or let it run to the end of the period you have already paid for.";
 }

@@ -11,7 +11,12 @@ import SeatManager from "../Components/SeatManager";
 import Skeleton from "../Components/Skeleton";
 import Toast from "../Components/Toast";
 import { request } from "../lib/api";
-import { prorationNotice, prorationSummary } from "../lib/billingCopy";
+import {
+  cancellationChoiceMessage,
+  cancellationMessage,
+  prorationNotice,
+  prorationSummary,
+} from "../lib/billingCopy";
 import { formatDate } from "../lib/format";
 import { usePaddleCheckout } from "../lib/usePaddleCheckout";
 import { useRetainedValue } from "../lib/useMountTransition";
@@ -78,9 +83,6 @@ export default function Portal(props) {
   const cancellationTimings = cancellation?.timings ?? ["end_of_period"];
 
   const offersCancellationChoice = cancellationTimings.length > 1;
-
-  const cancelsImmediately =
-    cancellationTimings.length === 1 && cancellationTimings[0] === "immediately";
 
   const isCurrent = (plan) =>
     Boolean(currentPlan) &&
@@ -296,7 +298,8 @@ export default function Portal(props) {
               </div>
 
               <div className="flex flex-col items-start gap-3 sm:items-end">
-                {currentPlan && (state === "active" || state === "trialing") && (
+                {/* A customer whose payment failed can still walk away. */}
+                {currentPlan && (state === "active" || state === "trialing" || pastDue) && (
                   <Button
                     variant="outlineDanger"
                     onClick={() => setConfirming({ kind: "cancel" })}
@@ -520,22 +523,15 @@ export default function Portal(props) {
         onConfirm={() => cancelSubscription(cancellationTimings[0])}
         onClose={() => setConfirming(null)}
       >
-        {offersCancellationChoice ? (
-          <>
-            <p>
-              End it now and your access stops immediately, or let it run to
-              the end of the period you have already paid for.
-            </p>
-          </>
-        ) : (
-          <p>
-            {cancelsImmediately
-              ? "Your subscription and your access will end as soon as you confirm."
-              : state === "trialing"
-                ? "Your free trial will end immediately and you will not be charged when it expires."
-                : "You will keep access until the end of your current billing period, after which your subscription will be canceled."}
-          </p>
-        )}
+        <p>
+          {offersCancellationChoice
+            ? cancellationChoiceMessage({ state, trialEndsAt: trial.endsAt })
+            : cancellationMessage({
+                state,
+                timing: cancellationTimings[0],
+                trialEndsAt: trial.endsAt,
+              })}
+        </p>
       </ConfirmDialog>
 
       <ConfirmDialog
