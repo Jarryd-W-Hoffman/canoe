@@ -17,6 +17,7 @@ class OfferingPresenter
     public function __construct(
         protected PricePreviews $prices,
         protected bool $withTrial = false,
+        protected bool $perSeatByDefault = false,
     ) {}
 
     /**
@@ -37,6 +38,7 @@ class OfferingPresenter
             'incentive' => $offering->incentive(),
             'trial' => $checkout?->trial,
             'options' => $offering->options(),
+            'perSeat' => $offering->plan->perSeat ?? $this->perSeatByDefault,
             'price' => $preview?->formattedTotal,
             'rawTotal' => $preview?->rawTotal,
             'currency' => $preview?->currency,

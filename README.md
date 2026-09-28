@@ -103,7 +103,9 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
    `subscription.canceled`. Cashier keeps your local `customers`,
    `subscriptions` and `transactions` tables in sync from these; without the
    subscription events a customer's subscription is never recorded.
-3. Put your Price IDs in `config/billkit.php`.
+3. Put your Price IDs in `config/billkit.php`, then run
+   `php artisan billkit:check-prices` to check them against Paddle (see
+   [Checking your prices](#checking-your-prices)).
 4. Run a queue worker. When a new subscription arrives, BillKit cancels any
    subscription that was billing the customer before, which is a call to
    Paddle. It runs on the queue and is retried if Paddle fails; on the `sync`
@@ -211,6 +213,7 @@ Plan keys:
 | `yearly_incentive`    | Optional incentive text for the yearly interval (e.g. "Save 2 months"). |
 | `options`             | Arbitrary per-plan options accessible via `$offering->options()`.      |
 | `archived`            | Hide the plan from new subscriptions while keeping existing subs active. |
+| `per_seat`            | Optional. `true` or `false` bills this plan per seat, or not, whatever the billable's `charge_per_seat` says. Unset, the plan follows the billable. |
 
 ### Free trials
 
@@ -418,6 +421,21 @@ allow more, so raise the limit on your Paddle prices when you raise it here.
 Without `charge_per_seat`, every subscription is for one: BillKit refuses a
 request for more seats, and opens the checkout for a quantity of one.
 
+A plan can decide for itself with `per_seat`, so one billable can sell a flat
+plan beside per-seat ones — a Starter plan for one, say, and a Team plan per
+member:
+
+```php
+'charge_per_seat' => false,
+'plans' => [
+    ['name' => 'Starter', 'monthly_id' => env('BILLKIT_STARTER_MONTHLY')],
+    ['name' => 'Team', 'monthly_id' => env('BILLKIT_TEAM_MONTHLY'), 'per_seat' => true],
+],
+```
+
+The portal prices each card by its own plan, offers the seat picker when any
+plan is per seat, and checks a flat plan out for one.
+
 Paddle's checkout, though, shows a quantity control the customer can change,
 and Paddle offers no checkout setting to hide it. What locks it is the price:
 give each price a minimum and maximum quantity in Paddle, and the checkout
@@ -615,6 +633,61 @@ them to billing with a `reason` of `paused`.
 `prorates` accepts any case of `BillKit\Enums\ProrationBehavior`:
 `prorated_immediately` (the default), `prorated_next_billing_period`,
 `full_immediately`, `full_next_billing_period` and `do_not_bill`.
+
+### Checking your prices
+
+BillKit relies on each Paddle price being set up the way your configuration
+says, and Paddle is where it is set up, by hand, out of BillKit's sight. This
+reads every configured price and says where the two disagree:
+
+```bash
+php artisan billkit:check-prices
+```
+
+```
+ ERROR user › Starter › monthly_id (pri_01kd…) carries a 7-day trial, so every
+       customer gets one, returning customers included. Remove it, and put
+       the trial on a separate price as monthly_trial_id.
+ WARN  user › Pro › monthly_id (pri_01m2…) lets the customer change the quantity
+       at checkout, up to 999999, though the plan is not billed per seat.
+       Set its maximum quantity to 1 in Paddle.
+
+Checked 6 prices: 1 error, 1 warning.
+```
+
+Errors are prices that would bill customers wrongly or not at all:
+
+- a price that is missing, archived, or one-time rather than recurring;
+- a `monthly_id` that does not bill monthly, or a `yearly_id` that does not
+  bill yearly;
+- a regular price with a trial period, or a `*_trial_id` price without one;
+- a per-seat plan's price that allows fewer seats than `max_seats`.
+
+Warnings are prices that work but allow what the configuration does not mean:
+a flat plan's price that lets the customer change the quantity at checkout, a
+per-seat price that will not sell a single seat, or a trial price that costs
+something other than its regular price.
+
+It only reads from Paddle, so it is safe to run anywhere. It exits with a
+failure on any error — add `--strict` to fail on warnings too — so it can
+guard a deploy or a CI job run against your sandbox.
+
+### Account credit
+
+When a customer moves to a cheaper plan partway through a period and the
+change is prorated, Paddle does not refund the difference: it keeps it as
+credit on the customer, in that currency. Paddle spends that credit on their
+renewals and plan changes before charging their card — though not on a new
+checkout — and it stays with the customer if they cancel.
+
+The portal shows the credit a customer has, and when a renewal is paid from
+it, says so: "Your $69.00 renewal is covered by your account credit." rather
+than a bare `$0.00`. Credit is read fresh from Paddle each time, never cached.
+
+A large downgrade early in a yearly plan can leave a customer with credit
+that only renewals will use up. If you would rather not create credit, bill
+plan changes with `prorated_next_billing_period` or `do_not_bill`. Refunding
+credit as money is done in Paddle.
 
 ### Waiting on a checkout
 

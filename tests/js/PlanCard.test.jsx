@@ -79,6 +79,25 @@ describe("PlanCard", () => {
     expect(screen.getByText(/\$87\.00 \/ month for 3 members/)).toBeInTheDocument();
   });
 
+  it("prices a plan per seat when the plan says so, whatever the billable", () => {
+    renderCard({
+      plan: plan({ rawTotal: 2900, currency: "USD", perSeat: true }),
+      seat: { enabled: false, count: 3, label: "member" },
+    });
+
+    expect(screen.getByText("per member / month", { exact: false })).toBeInTheDocument();
+  });
+
+  it("prices a plan flat when the plan says so, whatever the billable", () => {
+    renderCard({
+      plan: plan({ rawTotal: 2900, currency: "USD", perSeat: false }),
+      seat: { enabled: true, count: 3, label: "member" },
+    });
+
+    expect(screen.queryByText("per member", { exact: false })).not.toBeInTheDocument();
+    expect(screen.queryByText(/for 3 members/)).not.toBeInTheDocument();
+  });
+
   it("shows no total for a single seat", () => {
     renderCard({
       plan: plan({ rawTotal: 2900, currency: "USD" }),

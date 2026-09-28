@@ -51,7 +51,8 @@ interface Billable
     public function seatName(): string;
 
     /**
-     * Determine if the billable is billed per seat.
+     * Determine if the billable is billed per seat on its current plan, or,
+     * without one, by default.
      */
     public function chargePerSeat(): bool;
 

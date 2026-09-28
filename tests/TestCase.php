@@ -19,6 +19,16 @@ abstract class TestCase extends Orchestra
 
     protected array $paymentMethods = [];
 
+    /**
+     * The customer's credit balances, one per currency, as Paddle lists them.
+     */
+    protected array $creditBalances = [];
+
+    /**
+     * Paddle's prices, keyed by ID, as the prices endpoint returns them.
+     */
+    protected array $paddlePrices = [];
+
     protected array $paymentMethodTransactions = [];
 
     protected ?array $nextTransaction = null;
@@ -30,6 +40,14 @@ abstract class TestCase extends Orchestra
         if ($this->fakesPaddle()) {
             $this->fakePaddle();
         }
+    }
+
+    /**
+     * Change how a price is set up at Paddle, as the prices fake reports it.
+     */
+    protected function changePaddlePrice(string $id, array $changes): void
+    {
+        $this->paddlePrices[$id] = array_replace($this->paddlePrices[$id] ?? [], $changes);
     }
 
     /**
@@ -163,6 +181,20 @@ abstract class TestCase extends Orchestra
                 }
 
                 return Http::response(['data' => $data]);
+            },
+
+            // Get a price. An unknown ID is answered as Paddle answers it.
+            'sandbox-api.paddle.com/prices/*' => function (HttpRequest $request) {
+                $id = rawurldecode(basename(parse_url($request->url(), PHP_URL_PATH)));
+
+                return isset($this->paddlePrices[$id])
+                    ? Http::response(['data' => $this->paddlePrices[$id]])
+                    : Http::response(['error' => ['type' => 'request_error', 'code' => 'entity_not_found', 'detail' => "Price {$id} not found."]], 404);
+            },
+
+            // List the customer's credit balances.
+            'sandbox-api.paddle.com/customers/*/credit-balances' => function () {
+                return Http::response(['data' => $this->creditBalances]);
             },
 
             // List the customer's saved payment methods.

@@ -63,7 +63,7 @@ class SubscriptionService implements SubscriptionServiceContract
 
         $this->assertEligible($billable, $offering);
 
-        $this->assertSeatsOffered($billable, $seats);
+        $this->assertSeatsOffered($billable, $offering, $seats);
 
         return PaddleRequestFailed::translating(
             'Unable to start the checkout session.',
@@ -84,7 +84,7 @@ class SubscriptionService implements SubscriptionServiceContract
 
         $this->assertEligible($billable, $offering);
 
-        $this->assertSeatsOffered($billable, $seats);
+        $this->assertSeatsOffered($billable, $offering, $seats);
 
         $currentPriceId = $billable->currentPriceId();
 
@@ -275,14 +275,16 @@ class SubscriptionService implements SubscriptionServiceContract
     /**
      * Assert the billable may be billed for the given number of seats.
      *
-     * A billable not billed per seat is subscribed for one, whatever it asks
-     * for, so a request for more cannot reach Paddle.
+     * A plan not billed per seat is subscribed to for one, whatever the
+     * request asks for, so a request for more cannot reach Paddle.
      *
      * @throws BillingException
      */
-    protected function assertSeatsOffered(Billable $billable, ?int $seats): void
+    protected function assertSeatsOffered(Billable $billable, PlanOffering $offering, ?int $seats): void
     {
-        if ($seats !== null && $seats > 1 && ! $billable->chargePerSeat()) {
+        $perSeat = (bool) BillKit::configurationFor($billable)?->chargesPerSeat($offering);
+
+        if ($seats !== null && $seats > 1 && ! $perSeat) {
             throw BillingException::seatsNotOffered();
         }
     }

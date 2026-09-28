@@ -39,7 +39,7 @@ abstract class PlanRequest extends BillableRequest
         return [
             'plan' => ['required', 'string', $this->rule],
             'interval' => ['required', BillingInterval::rule()],
-            'seats' => $this->billable()->chargePerSeat()
+            'seats' => $this->billedPerSeat()
                 ? ['nullable', 'integer', 'min:1', 'max:'.$this->maxSeats()]
                 // Not billed per seat: every subscription is for one.
                 : ['nullable', 'integer', 'in:1'],
@@ -54,6 +54,24 @@ abstract class PlanRequest extends BillableRequest
         return [
             'seats.in' => BillingException::seatsNotOffered()->getMessage(),
         ];
+    }
+
+    /**
+     * Determine if the plan the request asks for is billed per seat.
+     *
+     * The rules are built before the plan is validated, so it is looked up
+     * here; an unknown plan falls back to the billable's default, and fails
+     * validation on its own account.
+     */
+    protected function billedPerSeat(): bool
+    {
+        $configuration = BillKit::configurationFor($this->billable());
+
+        $name = $this->input('plan');
+
+        $offering = is_string($name) ? $configuration?->plans()->find($this->billingInterval(), $name) : null;
+
+        return (bool) $configuration?->chargesPerSeat($offering);
     }
 
     /**

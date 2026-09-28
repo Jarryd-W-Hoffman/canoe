@@ -75,11 +75,12 @@ trait HasBilling
     }
 
     /**
-     * Determine if the billable is billed per seat.
+     * Determine if the billable is billed per seat on its current plan, or,
+     * without one, by default.
      */
     public function chargePerSeat(): bool
     {
-        return (bool) BillKit::configurationFor($this)?->chargePerSeat();
+        return (bool) BillKit::configurationFor($this)?->chargesPerSeat($this->currentOffering());
     }
 
     /**

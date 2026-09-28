@@ -3,12 +3,14 @@
 namespace BillKit;
 
 use BillKit\Billables\BillableRegistry;
+use BillKit\Console\CheckPricesCommand;
 use BillKit\Console\InstallCommand;
 use BillKit\Contracts\Repositories\BillableRepository;
 use BillKit\Contracts\Repositories\CustomerRepository;
 use BillKit\Contracts\Repositories\SubscriptionRepository;
 use BillKit\Contracts\Repositories\TransactionRepository;
 use BillKit\Contracts\Services\BillableResolver;
+use BillKit\Contracts\Services\CatalogService;
 use BillKit\Contracts\Services\CheckoutService;
 use BillKit\Contracts\Services\InvoiceService;
 use BillKit\Contracts\Services\PaymentMethodService;
@@ -26,6 +28,7 @@ use BillKit\Repositories\EloquentCustomerRepository;
 use BillKit\Repositories\EloquentSubscriptionRepository;
 use BillKit\Repositories\EloquentTransactionRepository;
 use BillKit\Services\BillableResolver as BillableResolverImplementation;
+use BillKit\Services\CatalogService as CatalogServiceImplementation;
 use BillKit\Services\CheckoutService as CheckoutServiceImplementation;
 use BillKit\Services\InvoiceService as InvoiceServiceImplementation;
 use BillKit\Services\PaymentMethodService as PaymentMethodServiceImplementation;
@@ -152,6 +155,8 @@ class BillKitServiceProvider extends ServiceProvider
     {
         $this->app->singleton(BillableResolver::class, BillableResolverImplementation::class);
 
+        $this->app->singleton(CatalogService::class, CatalogServiceImplementation::class);
+
         $this->app->singleton(CheckoutService::class, CheckoutServiceImplementation::class);
 
         $this->app->singleton(InvoiceService::class, InvoiceServiceImplementation::class);
@@ -233,7 +238,7 @@ class BillKitServiceProvider extends ServiceProvider
     protected function registerCommands(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->commands([InstallCommand::class]);
+            $this->commands([InstallCommand::class, CheckPricesCommand::class]);
         }
     }
 

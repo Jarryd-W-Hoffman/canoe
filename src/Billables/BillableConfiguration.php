@@ -128,6 +128,18 @@ class BillableConfiguration
     }
 
     /**
+     * Determine if the given offering is billed per seat.
+     *
+     * A plan may say so itself, with per_seat, so one billable can sell a
+     * flat plan beside per-seat ones; a plan that does not say follows the
+     * billable's charge_per_seat. Without an offering, that default.
+     */
+    public function chargesPerSeat(?PlanOffering $offering = null): bool
+    {
+        return $offering?->plan->perSeat ?? $this->chargePerSeat;
+    }
+
+    /**
      * The most seats a subscription may be billed for.
      *
      * Paddle caps the quantity of each price too, at 100 unless the price

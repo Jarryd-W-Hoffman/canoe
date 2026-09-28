@@ -16,6 +16,7 @@ use BillKit\Enums\CancellationTiming;
 use BillKit\Enums\PortalState;
 use BillKit\Paddle\PaddleGateway;
 use BillKit\Plans\PlanOffering;
+use BillKit\Portal\AccountCredit;
 use BillKit\Portal\OfferingPresenter;
 use BillKit\Portal\PricePreviews;
 use BillKit\Portal\UpcomingInvoice;
@@ -63,6 +64,7 @@ class PortalService implements PortalServiceContract
         $cards = $this->once(fn () => new OfferingPresenter(
             PricePreviews::fetch($this->paddle, $billable, $configuration->plans(), $request->ip()),
             $this->subscriptionService->eligibleForTrial($billable),
+            $configuration->chargePerSeat(),
         ));
 
         $upcoming = $this->once(fn () => UpcomingInvoice::fromPaddle(
@@ -121,6 +123,9 @@ class PortalService implements PortalServiceContract
             ),
             'upcomingInvoice' => Inertia::defer(
                 fn () => $upcoming()?->toArray(), 'invoices',
+            ),
+            'accountCredit' => Inertia::defer(
+                fn () => $this->accountCredit($billable)?->toArray(), 'account-credit',
             ),
 
             'pendingCheckoutId' => $pendingCheckoutId,
@@ -214,6 +219,19 @@ class PortalService implements PortalServiceContract
             /** @var TValue $value */
             return $value;
         };
+    }
+
+    /**
+     * The account credit the billable has to spend, if any.
+     *
+     * A billable that has never checked out has no customer at Paddle, and
+     * so no credit, and Paddle is not asked.
+     */
+    protected function accountCredit(Billable $billable): ?AccountCredit
+    {
+        $customerId = $billable->paddleId();
+
+        return $customerId ? AccountCredit::fromPaddle($this->paddle->creditBalances($customerId)) : null;
     }
 
     /**
