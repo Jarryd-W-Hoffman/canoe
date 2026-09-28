@@ -1,10 +1,10 @@
 <?php
 
-namespace Payable\Listeners;
+namespace BillKit\Listeners;
 
+use BillKit\Contracts\Billable;
+use BillKit\Contracts\Services\CheckoutService;
 use Laravel\Paddle\Events\TransactionCompleted;
-use Payable\Contracts\Billable;
-use Payable\Contracts\Services\CheckoutService;
 
 /**
  * Releases the portal from its pending state once any checkout completes.

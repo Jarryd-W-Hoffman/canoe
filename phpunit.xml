@@ -7,7 +7,7 @@
          failOnWarning="true"
          cacheDirectory=".phpunit.cache">
     <testsuites>
-        <testsuite name="Payable Test Suite">
+        <testsuite name="BillKit Test Suite">
             <directory>tests</directory>
         </testsuite>
     </testsuites>

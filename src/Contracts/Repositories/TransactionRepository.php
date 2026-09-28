@@ -1,10 +1,10 @@
 <?php
 
-namespace Payable\Contracts\Repositories;
+namespace BillKit\Contracts\Repositories;
 
+use BillKit\Contracts\Billable;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Transaction;
-use Payable\Contracts\Billable;
 
 /**
  * Access to the transactions Cashier keeps for a billable.

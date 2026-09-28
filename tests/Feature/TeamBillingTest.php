@@ -1,8 +1,8 @@
 <?php
 
+use BillKit\Tests\Team;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Payable\Tests\Team;
 
 /**
  * An application billing more than one type of model serves each one its
@@ -17,12 +17,12 @@ beforeEach(function () {
         $table->timestamps();
     });
 
-    config()->set('payable.billables.team', [
+    config()->set('billkit.billables.team', [
         'model' => Team::class,
         'resolver' => fn ($request) => Team::query()->where('owner_id', $request->user()->getKey())->first(),
         'authorize' => fn ($request, $team) => $request->user()?->getKey() === $team->owner_id,
         'charge_per_seat' => true,
-        'plans' => config('payable.billables.user.plans'),
+        'plans' => config('billkit.billables.user.plans'),
     ]);
 
     $this->user = $this->createBillableUser();

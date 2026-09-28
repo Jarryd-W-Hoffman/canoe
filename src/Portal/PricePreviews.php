@@ -1,11 +1,11 @@
 <?php
 
-namespace Payable\Portal;
+namespace BillKit\Portal;
 
+use BillKit\Contracts\Billable;
+use BillKit\Paddle\PaddleGateway;
+use BillKit\Plans\PlanInventory;
 use Illuminate\Support\Collection;
-use Payable\Contracts\Billable;
-use Payable\Paddle\PaddleGateway;
-use Payable\Plans\PlanInventory;
 
 /**
  * The localized prices for every plan a billable may subscribe to, looked

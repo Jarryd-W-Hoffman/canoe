@@ -1,18 +1,18 @@
 <?php
 
-use Payable\Payable;
+use BillKit\BillKit;
 
 /**
  * A free trial is for a customer's first subscription only.
  *
  * Paddle attaches a trial to a price, not to a customer, and will grant it
  * to anyone who checks out on that price. So the trial lives on a price of
- * its own, and Payable only ever sells that price to a customer who has
+ * its own, and BillKit only ever sells that price to a customer who has
  * never subscribed before.
  */
-function subscribeTo(\Payable\Tests\TestCase $test, $user, string $plan): Illuminate\Testing\TestResponse
+function subscribeTo(\BillKit\Tests\TestCase $test, $user, string $plan): Illuminate\Testing\TestResponse
 {
-    return $test->actingAs($user)->postJson('/'.Payable::path().'/subscription', [
+    return $test->actingAs($user)->postJson('/'.BillKit::path().'/subscription', [
         'plan' => $plan,
         'interval' => 'monthly',
     ]);
@@ -112,7 +112,7 @@ it('keeps a trialing subscription on its trial price when its seats change', fun
         'trial_ends_at' => now()->addDays(7),
     ]);
 
-    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription', [
+    $this->actingAs($user)->putJson('/'.BillKit::path().'/subscription', [
         'plan' => 'Starter',
         'interval' => 'monthly',
         'seats' => 3,
@@ -132,7 +132,7 @@ it('treats the trial price as the plan the customer is already on', function () 
         'trial_ends_at' => now()->addDays(7),
     ]);
 
-    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription', [
+    $this->actingAs($user)->putJson('/'.BillKit::path().'/subscription', [
         'plan' => 'Starter',
         'interval' => 'monthly',
     ])
@@ -146,9 +146,9 @@ it('treats the trial price as the plan the customer is already on', function () 
  */
 function disallowTrials(): void
 {
-    config()->set('payable.billables.user.allow_trials', false);
+    config()->set('billkit.billables.user.allow_trials', false);
 
-    app()->forgetInstance(Payable\Billables\BillableRegistry::class);
+    app()->forgetInstance(BillKit\Billables\BillableRegistry::class);
 }
 
 it('bills a first-time customer from the first day when trials are switched off', function () {

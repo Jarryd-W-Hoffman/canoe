@@ -1,10 +1,10 @@
 <?php
 
-namespace Payable\Http\Requests;
+namespace BillKit\Http\Requests;
 
+use BillKit\Contracts\Billable;
+use BillKit\Contracts\Services\BillableResolver;
 use Illuminate\Foundation\Http\FormRequest;
-use Payable\Contracts\Billable;
-use Payable\Contracts\Services\BillableResolver;
 
 /**
  * A request recording the checkout a customer has just completed.

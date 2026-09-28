@@ -1,6 +1,6 @@
 <?php
 
-namespace Payable\Plans;
+namespace BillKit\Plans;
 
 use Stringable;
 

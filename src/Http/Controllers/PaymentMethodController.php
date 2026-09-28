@@ -1,12 +1,12 @@
 <?php
 
-namespace Payable\Http\Controllers;
+namespace BillKit\Http\Controllers;
 
+use BillKit\Contracts\Services\BillableResolver;
+use BillKit\Contracts\Services\PaymentMethodService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Payable\Contracts\Services\BillableResolver;
-use Payable\Contracts\Services\PaymentMethodService;
 
 class PaymentMethodController extends Controller
 {

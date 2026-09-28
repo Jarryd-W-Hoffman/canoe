@@ -1,7 +1,7 @@
 <?php
 
+use BillKit\Enums\PortalState;
 use Laravel\Paddle\Subscription;
-use Payable\Enums\PortalState;
 
 function subscriptionWith(array $attributes = []): Subscription
 {

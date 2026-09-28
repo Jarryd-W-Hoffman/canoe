@@ -1,9 +1,9 @@
 <?php
 
-namespace Payable\Portal;
+namespace BillKit\Portal;
 
+use BillKit\Contracts\Billable;
 use Laravel\Paddle\Transaction;
-use Payable\Contracts\Billable;
 
 /**
  * Renders a transaction as a row in the portal's invoice table.
@@ -21,7 +21,7 @@ class InvoicePresenter
             'tax' => $transaction->tax(),
             'billedAt' => $transaction->billed_at->toDateString(),
             'status' => $transaction->status,
-            'downloadUrl' => route('payable.invoices.download', [
+            'downloadUrl' => route('billkit.invoices.download', [
                 'type' => $type,
                 'id' => $billable->getKey(),
                 'transaction' => $transaction->getKey(),

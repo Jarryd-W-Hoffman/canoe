@@ -1,7 +1,7 @@
 <?php
 
-use Payable\Enums\BillingInterval;
-use Payable\Plans\Plan;
+use BillKit\Enums\BillingInterval;
+use BillKit\Plans\Plan;
 
 it('offers a plan on each interval it has a price for', function () {
     $plan = Plan::fromConfig([

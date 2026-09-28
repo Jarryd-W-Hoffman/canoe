@@ -1,9 +1,9 @@
 <?php
 
-namespace Payable\Contracts\Services;
+namespace BillKit\Contracts\Services;
 
+use BillKit\Contracts\Billable;
 use Illuminate\Http\Request;
-use Payable\Contracts\Billable;
 
 /**
  * Assembles everything the billing portal needs to render itself.

@@ -1,16 +1,16 @@
 <?php
 
-namespace Payable\Services;
+namespace BillKit\Services;
 
+use BillKit\BillKit;
+use BillKit\Contracts\Billable;
+use BillKit\Contracts\Repositories\SubscriptionRepository;
+use BillKit\Contracts\Services\PaymentMethodService as PaymentMethodServiceContract;
+use BillKit\Exceptions\BillingException;
+use BillKit\Exceptions\PaddleRequestFailed;
+use BillKit\Paddle\PaddleGateway;
+use BillKit\Portal\PaymentMethod;
 use Laravel\Paddle\Subscription;
-use Payable\Contracts\Billable;
-use Payable\Contracts\Repositories\SubscriptionRepository;
-use Payable\Contracts\Services\PaymentMethodService as PaymentMethodServiceContract;
-use Payable\Exceptions\BillingException;
-use Payable\Exceptions\PaddleRequestFailed;
-use Payable\Paddle\PaddleGateway;
-use Payable\Payable;
-use Payable\Portal\PaymentMethod;
 
 class PaymentMethodService implements PaymentMethodServiceContract
 {
@@ -67,7 +67,7 @@ class PaymentMethodService implements PaymentMethodServiceContract
                 'settings' => (object) array_filter([
                     'displayMode' => 'overlay',
                     'frameInitialHeight' => '450',
-                    'locale' => Payable::checkoutLocale(),
+                    'locale' => BillKit::checkoutLocale(),
                 ], fn ($value) => $value !== null),
                 'transactionId' => $transaction['id'],
             ],

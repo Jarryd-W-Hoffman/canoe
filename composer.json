@@ -1,5 +1,5 @@
 {
-    "name": "jarryd/payable",
+    "name": "jarryd/bill-kit",
     "description": "A self-contained subscription billing portal for Laravel, powered by Paddle Billing.",
     "keywords": [
         "laravel",
@@ -31,12 +31,12 @@
     },
     "autoload": {
         "psr-4": {
-            "Payable\\": "src/"
+            "BillKit\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Payable\\Tests\\": "tests/"
+            "BillKit\\Tests\\": "tests/"
         }
     },
     "scripts": {
@@ -60,7 +60,7 @@
     "extra": {
         "laravel": {
             "providers": [
-                "Payable\\PayableServiceProvider"
+                "BillKit\\BillKitServiceProvider"
             ]
         }
     },

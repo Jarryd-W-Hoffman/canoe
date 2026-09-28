@@ -1,11 +1,11 @@
 <?php
 
-namespace Payable\Contracts\Services;
+namespace BillKit\Contracts\Services;
 
+use BillKit\Contracts\Billable;
+use BillKit\Exceptions\BillingException;
+use BillKit\Portal\UpcomingInvoice;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Payable\Contracts\Billable;
-use Payable\Exceptions\BillingException;
-use Payable\Portal\UpcomingInvoice;
 
 /**
  * The billable's invoice history and the documents behind it.

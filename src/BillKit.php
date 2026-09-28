@@ -1,22 +1,22 @@
 <?php
 
-namespace Payable;
+namespace BillKit;
 
+use BillKit\Billables\BillableConfiguration;
+use BillKit\Billables\BillableRegistry;
+use BillKit\Contracts\Billable;
+use BillKit\Enums\CancellationPolicy;
+use BillKit\Enums\ProrationBehavior;
 use Illuminate\Database\Eloquent\Model;
-use Payable\Billables\BillableConfiguration;
-use Payable\Billables\BillableRegistry;
-use Payable\Contracts\Billable;
-use Payable\Enums\CancellationPolicy;
-use Payable\Enums\ProrationBehavior;
 
 /**
- * The entry point to Payable's configuration.
+ * The entry point to BillKit's configuration.
  *
  * Reading configuration is the one thing every part of the package needs
  * and none of them should own, so it is reached statically here and
  * resolved through the container.
  */
-class Payable
+class BillKit
 {
     /**
      * The registry of configured billable types.
@@ -71,7 +71,7 @@ class Payable
      */
     public static function path(): string
     {
-        return static::formatPath(config('payable.path', 'billing'));
+        return static::formatPath(config('billkit.path', 'billing'));
     }
 
     /**
@@ -89,7 +89,7 @@ class Payable
      */
     public static function middleware(): array
     {
-        return config('payable.middleware', ['web']);
+        return config('billkit.middleware', ['web']);
     }
 
     /**
@@ -97,7 +97,7 @@ class Payable
      */
     public static function prorates(): ProrationBehavior
     {
-        return ProrationBehavior::parse(config('payable.prorates'));
+        return ProrationBehavior::parse(config('billkit.prorates'));
     }
 
     /**
@@ -105,7 +105,7 @@ class Payable
      */
     public static function cacheSeconds(): int
     {
-        return (int) config('payable.cache.ttl', 0);
+        return (int) config('billkit.cache.ttl', 0);
     }
 
     /**
@@ -113,7 +113,7 @@ class Payable
      */
     public static function cancellationPolicy(): CancellationPolicy
     {
-        return CancellationPolicy::parse(config('payable.cancellation'));
+        return CancellationPolicy::parse(config('billkit.cancellation'));
     }
 
     /**
@@ -121,7 +121,7 @@ class Payable
      */
     public static function pendingCheckoutTtl(): int
     {
-        return (int) config('payable.pending_checkout_ttl', 600);
+        return (int) config('billkit.pending_checkout_ttl', 600);
     }
 
     /**
@@ -130,7 +130,7 @@ class Payable
      */
     public static function checkoutLocale(): ?string
     {
-        return config('payable.checkout_locale', 'en');
+        return config('billkit.checkout_locale', 'en');
     }
 
     /**
@@ -138,32 +138,32 @@ class Payable
      */
     public static function cacheStore(): ?string
     {
-        return config('payable.cache.store');
+        return config('billkit.cache.store');
     }
 
     public static function brandColor(): string
     {
-        return config('payable.brand.color', '#10b981');
+        return config('billkit.brand.color', '#10b981');
     }
 
     public static function brandLogo(): ?string
     {
-        return config('payable.brand.logo');
+        return config('billkit.brand.logo');
     }
 
     public static function dashboardUrl(): string
     {
-        return config('payable.dashboard_url', '/dashboard');
+        return config('billkit.dashboard_url', '/dashboard');
     }
 
     public static function termsUrl(): ?string
     {
-        return config('payable.terms_url');
+        return config('billkit.terms_url');
     }
 
     public static function privacyUrl(): ?string
     {
-        return config('payable.privacy_url');
+        return config('billkit.privacy_url');
     }
 
     /**
@@ -179,7 +179,7 @@ class Payable
      */
     public static function portalRouteName(): string
     {
-        return 'payable.portal';
+        return 'billkit.portal';
     }
 
     /**
@@ -201,7 +201,7 @@ class Payable
      */
     public static function assetVersion(): ?string
     {
-        $manifest = public_path('vendor/payable/manifest.json');
+        $manifest = public_path('vendor/billkit/manifest.json');
 
         if (! is_file($manifest)) {
             return null;
@@ -226,7 +226,7 @@ class Payable
      */
     public static function asset(string $path): string
     {
-        $url = asset('vendor/payable/'.ltrim($path, '/'));
+        $url = asset('vendor/billkit/'.ltrim($path, '/'));
 
         $version = static::assetVersion();
 

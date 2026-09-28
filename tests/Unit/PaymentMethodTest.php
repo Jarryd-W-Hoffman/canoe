@@ -1,6 +1,6 @@
 <?php
 
-use Payable\Portal\PaymentMethod;
+use BillKit\Portal\PaymentMethod;
 
 it('describes a card with its brand, last four digits and expiry', function () {
     $method = PaymentMethod::fromPaddle([

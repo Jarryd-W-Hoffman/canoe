@@ -8,10 +8,10 @@
     <title inertia>{{ config('app.name', 'Billing') }} &mdash; Billing</title>
 
     <style>
-        :root { --payable-brand: {{ \Payable\Payable::brandColor() }}; }
+        :root { --billkit-brand: {{ \BillKit\BillKit::brandColor() }}; }
     </style>
 
-    <link rel="stylesheet" href="{{ \Payable\Payable::asset('payable.css') }}">
+    <link rel="stylesheet" href="{{ \BillKit\BillKit::asset('billkit.css') }}">
 
     @inertiaHead
 </head>
@@ -31,12 +31,12 @@
     --}}
     <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
     <script>
-        @if (\Payable\Payable::paddleConfiguration()['environment'] === 'sandbox')
+        @if (\BillKit\BillKit::paddleConfiguration()['environment'] === 'sandbox')
             Paddle.Environment.set('sandbox');
         @endif
 
         Paddle.Initialize({
-            token: @json(\Payable\Payable::paddleConfiguration()['token']),
+            token: @json(\BillKit\BillKit::paddleConfiguration()['token']),
             // Paddle calls this with a single { name, data } object.
             eventCallback: function (event) {
                 window.dispatchEvent(
@@ -46,6 +46,6 @@
         });
     </script>
 
-    <script type="module" src="{{ \Payable\Payable::asset('payable.js') }}"></script>
+    <script type="module" src="{{ \BillKit\BillKit::asset('billkit.js') }}"></script>
 </body>
 </html>

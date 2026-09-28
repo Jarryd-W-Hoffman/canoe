@@ -1,20 +1,20 @@
 <?php
 
-namespace Payable;
+namespace BillKit;
 
+use BillKit\Enums\SubscriptionStatus;
+use BillKit\Plans\PlanInventory;
+use BillKit\Plans\PlanOffering;
 use Laravel\Paddle\Billable as CashierBillable;
 use Laravel\Paddle\Customer;
 use Laravel\Paddle\SubscriptionItem;
-use Payable\Enums\SubscriptionStatus;
-use Payable\Plans\PlanInventory;
-use Payable\Plans\PlanOffering;
 
 /**
- * Gives a model everything Payable needs to bill it.
+ * Gives a model everything BillKit needs to bill it.
  *
- * This trait supplies every method the Payable\Contracts\Billable
+ * This trait supplies every method the BillKit\Contracts\Billable
  * contract requires, but PHP cannot infer that, so a model using it must
- * also declare `implements \Payable\Contracts\Billable`.
+ * also declare `implements \BillKit\Contracts\Billable`.
  *
  * Creating a model does not create its Paddle customer. That happens when
  * the model first checks out, so signing up never waits on Paddle, and
@@ -54,7 +54,7 @@ trait HasBilling
      */
     public function planInventory(): PlanInventory
     {
-        return Payable::configurationFor($this)?->plans()
+        return BillKit::configurationFor($this)?->plans()
             ?? PlanInventory::empty(static::class);
     }
 
@@ -71,7 +71,7 @@ trait HasBilling
      */
     public function seatName(): string
     {
-        return Payable::configurationFor($this)?->seatName() ?? 'seat';
+        return BillKit::configurationFor($this)?->seatName() ?? 'seat';
     }
 
     /**
@@ -79,7 +79,7 @@ trait HasBilling
      */
     public function chargePerSeat(): bool
     {
-        return (bool) Payable::configurationFor($this)?->chargePerSeat();
+        return (bool) BillKit::configurationFor($this)?->chargePerSeat();
     }
 
     /**

@@ -1,12 +1,12 @@
 <?php
 
-namespace Payable\Services;
+namespace BillKit\Services;
 
+use BillKit\BillKit;
+use BillKit\Contracts\Billable;
+use BillKit\Contracts\Repositories\BillableRepository;
+use BillKit\Contracts\Services\BillableResolver as BillableResolverContract;
 use Illuminate\Http\Request;
-use Payable\Contracts\Billable;
-use Payable\Contracts\Repositories\BillableRepository;
-use Payable\Contracts\Services\BillableResolver as BillableResolverContract;
-use Payable\Payable;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**
@@ -33,7 +33,7 @@ class BillableResolver implements BillableResolverContract
 
         $id ??= $request->route('id');
 
-        $configuration = Payable::billable($type);
+        $configuration = BillKit::billable($type);
 
         abort_if(is_null($configuration), 404);
 

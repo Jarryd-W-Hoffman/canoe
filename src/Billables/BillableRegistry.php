@@ -1,12 +1,12 @@
 <?php
 
-namespace Payable\Billables;
+namespace BillKit\Billables;
 
+use BillKit\Contracts\Billable;
+use BillKit\HasBilling;
+use BillKit\Plans\PlanInventory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
-use Payable\Contracts\Billable;
-use Payable\HasBilling;
-use Payable\Plans\PlanInventory;
 use RuntimeException;
 
 /**
@@ -31,7 +31,7 @@ class BillableRegistry
      */
     protected function discover(): Collection
     {
-        return collect(config('payable.billables', []))
+        return collect(config('billkit.billables', []))
             ->each(fn (array $configuration, string $type) => $this->assertBillable($configuration['model'], $type))
             ->map(fn (array $configuration, string $type) => new BillableConfiguration(
                 type: $type,
@@ -56,7 +56,7 @@ class BillableRegistry
         }
 
         throw new RuntimeException(sprintf(
-            'The billable [%s] configured for [payable.billables.%s] must implement [%s]. %s',
+            'The billable [%s] configured for [billkit.billables.%s] must implement [%s]. %s',
             $model,
             $type,
             Billable::class,
@@ -141,7 +141,7 @@ class BillableRegistry
     public function guessBillableType(Billable|Model $model): string
     {
         return $this->billableTypeForModel($model) ?? throw new RuntimeException(
-            'Unable to determine the Payable billable type for ['.$model::class.'].'
+            'Unable to determine the BillKit billable type for ['.$model::class.'].'
         );
     }
 

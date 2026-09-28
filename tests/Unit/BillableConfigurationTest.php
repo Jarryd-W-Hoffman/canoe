@@ -1,8 +1,8 @@
 <?php
 
-use Payable\Billables\BillableConfiguration;
-use Payable\Plans\PlanInventory;
-use Payable\Tests\User;
+use BillKit\Billables\BillableConfiguration;
+use BillKit\Plans\PlanInventory;
+use BillKit\Tests\User;
 
 it('offers trials unless the configuration switches them off', function () {
     $configure = fn (array $configuration) => new BillableConfiguration(

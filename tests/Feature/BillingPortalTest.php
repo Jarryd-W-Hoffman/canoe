@@ -1,8 +1,8 @@
 <?php
 
+use BillKit\Tests\User;
 use Illuminate\Support\Facades\Http;
 use Laravel\Paddle\Transaction;
-use Payable\Tests\User;
 
 beforeEach(function () {
     $this->user = $this->createBillableUser();
@@ -428,7 +428,7 @@ it('shows the past-due banner, payment method, and recovery labels for a past-du
 });
 
 it('shows the terms and privacy policy links in the footer', function () {
-    config(['payable.terms_url' => 'https://example.com/terms', 'payable.privacy_url' => 'https://example.com/privacy']);
+    config(['billkit.terms_url' => 'https://example.com/terms', 'billkit.privacy_url' => 'https://example.com/privacy']);
 
     $response = $this->actingAs($this->user)->get('/billing')->assertOk();
 
@@ -550,7 +550,7 @@ it('shifts the invoice offset when the upcoming invoice takes the first slot', f
 });
 
 it('tells the portal how a plan change is billed, so it can say so', function () {
-    config()->set('payable.prorates', 'do_not_bill');
+    config()->set('billkit.prorates', 'do_not_bill');
 
     $response = $this->actingAs($this->user)->get('/billing')->assertOk();
 

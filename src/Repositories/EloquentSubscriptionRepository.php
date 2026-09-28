@@ -1,12 +1,12 @@
 <?php
 
-namespace Payable\Repositories;
+namespace BillKit\Repositories;
 
+use BillKit\Contracts\Billable;
+use BillKit\Contracts\Repositories\SubscriptionRepository;
+use BillKit\Enums\SubscriptionStatus;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Subscription;
-use Payable\Contracts\Billable;
-use Payable\Contracts\Repositories\SubscriptionRepository;
-use Payable\Enums\SubscriptionStatus;
 
 class EloquentSubscriptionRepository implements SubscriptionRepository
 {

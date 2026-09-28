@@ -1,14 +1,14 @@
 <?php
 
-namespace Payable\Http\Requests;
+namespace BillKit\Http\Requests;
 
+use BillKit\BillKit;
+use BillKit\Contracts\Billable;
+use BillKit\Contracts\Services\BillableResolver;
+use BillKit\Enums\BillingInterval;
+use BillKit\Plans\PlanOffering;
+use BillKit\Plans\ValidPlan;
 use Illuminate\Foundation\Http\FormRequest;
-use Payable\Contracts\Billable;
-use Payable\Contracts\Services\BillableResolver;
-use Payable\Enums\BillingInterval;
-use Payable\Payable;
-use Payable\Plans\PlanOffering;
-use Payable\Plans\ValidPlan;
 
 /**
  * A request naming the plan, interval and seat count a customer wants.
@@ -60,7 +60,7 @@ abstract class PlanRequest extends FormRequest
      */
     protected function maxSeats(): int
     {
-        return Payable::configurationFor($this->billable())?->maxSeats() ?? 100;
+        return BillKit::configurationFor($this->billable())?->maxSeats() ?? 100;
     }
 
     /**

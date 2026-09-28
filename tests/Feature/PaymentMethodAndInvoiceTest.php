@@ -1,15 +1,15 @@
 <?php
 
+use BillKit\BillKit;
+use BillKit\Tests\User;
 use Laravel\Paddle\Transaction;
-use Payable\Payable;
-use Payable\Tests\User;
 
 it('creates a payment method update transaction for an active subscription', function () {
     $user = $this->createBillableUser();
 
     $this->createSubscription($user);
 
-    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/payment-method')
+    $this->actingAs($user)->putJson('/'.BillKit::path().'/subscription/payment-method')
         ->assertOk()
         ->assertJsonPath('checkout.transactionId', 'txn_update_payment_method');
 });
@@ -22,7 +22,7 @@ it('creates a payment method update transaction for a trialing subscription', fu
         'trial_ends_at' => now()->addDays(5),
     ]);
 
-    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/payment-method')
+    $this->actingAs($user)->putJson('/'.BillKit::path().'/subscription/payment-method')
         ->assertOk()
         ->assertJsonPath('checkout.transactionId', 'txn_update_payment_method');
 });
@@ -34,7 +34,7 @@ it('creates a payment method update transaction for a past-due subscription', fu
         'status' => 'past_due',
     ]);
 
-    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/payment-method')
+    $this->actingAs($user)->putJson('/'.BillKit::path().'/subscription/payment-method')
         ->assertOk()
         ->assertJsonPath('checkout.transactionId', 'txn_update_payment_method');
 });
@@ -42,7 +42,7 @@ it('creates a payment method update transaction for a past-due subscription', fu
 it('rejects payment method updates without an active subscription', function () {
     $user = $this->createBillableUser();
 
-    $this->actingAs($user)->putJson('/'.Payable::path().'/subscription/payment-method')
+    $this->actingAs($user)->putJson('/'.BillKit::path().'/subscription/payment-method')
         ->assertStatus(422);
 });
 
@@ -51,7 +51,7 @@ it('records the pending checkout id for the billable', function () {
 
     $this->createCustomer($user);
 
-    $this->actingAs($user)->postJson('/'.Payable::path().'/pending-checkout', [
+    $this->actingAs($user)->postJson('/'.BillKit::path().'/pending-checkout', [
         'checkout_id' => 'chk_123',
     ])->assertOk();
 
@@ -66,7 +66,7 @@ it('reports pending and subscribed status', function () {
         'pending_checkout_at' => now(),
     ])->save();
 
-    $this->actingAs($user)->getJson('/'.Payable::path().'/status')
+    $this->actingAs($user)->getJson('/'.BillKit::path().'/status')
         ->assertOk()
         ->assertJsonPath('pending', true)
         ->assertJsonPath('subscribed', false);
@@ -201,14 +201,14 @@ it('redirects back to the portal when an invoice PDF is not available yet', func
     ]);
 
     $this->actingAs($user)->get(
-        route('payable.invoices.download', [
+        route('billkit.invoices.download', [
             'type' => 'user',
             'id' => $user->getKey(),
             'transaction' => $transaction->getKey(),
         ])
     )
-        ->assertRedirect(route('payable.portal', ['type' => 'user', 'id' => $user->getKey()]))
-        ->assertSessionHas('payable_error', 'Your invoice is not available for download yet. Please try again shortly.');
+        ->assertRedirect(route('billkit.portal', ['type' => 'user', 'id' => $user->getKey()]))
+        ->assertSessionHas('billkit_error', 'Your invoice is not available for download yet. Please try again shortly.');
 });
 
 it('still reports a Paddle failure it turns into a message on the portal', function () {
@@ -235,12 +235,12 @@ it('still reports a Paddle failure it turns into a message on the portal', funct
     Illuminate\Support\Facades\Log::spy();
 
     $this->actingAs($user)->get(
-        route('payable.invoices.download', [
+        route('billkit.invoices.download', [
             'type' => 'user',
             'id' => $user->getKey(),
             'transaction' => $transaction->getKey(),
         ])
-    )->assertSessionHas('payable_error', 'Your invoice is not available for download yet. Please try again shortly.');
+    )->assertSessionHas('billkit_error', 'Your invoice is not available for download yet. Please try again shortly.');
 
     Illuminate\Support\Facades\Log::shouldHaveReceived('error')
         ->once()

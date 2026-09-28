@@ -2,7 +2,7 @@ const csrfToken = () =>
   document.querySelector('meta[name="csrf-token"]')?.content ?? "";
 
 /**
- * Call one of Payable's JSON endpoints.
+ * Call one of BillKit's JSON endpoints.
  *
  * The portal page itself is an Inertia response, but these endpoints
  * answer with data the frontend needs in hand — a Paddle checkout

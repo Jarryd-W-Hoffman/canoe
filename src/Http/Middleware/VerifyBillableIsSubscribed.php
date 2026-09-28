@@ -1,11 +1,11 @@
 <?php
 
-namespace Payable\Http\Middleware;
+namespace BillKit\Http\Middleware;
 
+use BillKit\BillKit;
+use BillKit\Contracts\Services\SubscriptionService;
 use Closure;
 use Illuminate\Http\Request;
-use Payable\Contracts\Services\SubscriptionService;
-use Payable\Payable;
 use RuntimeException;
 
 class VerifyBillableIsSubscribed
@@ -26,7 +26,7 @@ class VerifyBillableIsSubscribed
      */
     public function handle(Request $request, Closure $next, $type = null)
     {
-        $configuration = Payable::billable($type);
+        $configuration = BillKit::billable($type);
 
         if (is_null($configuration)) {
             throw new RuntimeException(
@@ -39,7 +39,7 @@ class VerifyBillableIsSubscribed
         if (! $billable || ! $this->subscriptions->isSubscribed($billable)) {
             return $request->expectsJson()
                 ? response()->json(['message' => 'You are not subscribed.'], 402)
-                : redirect()->guest(Payable::pathUrl());
+                : redirect()->guest(BillKit::pathUrl());
         }
 
         return $next($request);

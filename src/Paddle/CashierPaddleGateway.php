@@ -1,13 +1,13 @@
 <?php
 
-namespace Payable\Paddle;
+namespace BillKit\Paddle;
 
+use BillKit\Contracts\Billable;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Cashier;
 use Laravel\Paddle\Payment;
 use Laravel\Paddle\Subscription;
-use Payable\Contracts\Billable;
 use Throwable;
 
 /**

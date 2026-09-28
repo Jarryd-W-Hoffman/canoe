@@ -15,7 +15,7 @@ return [
     |
     */
 
-    'path' => env('PAYABLE_PATH', 'billing'),
+    'path' => env('BILLKIT_PATH', 'billing'),
 
     /*
     |--------------------------------------------------------------------------
@@ -37,14 +37,14 @@ return [
     |--------------------------------------------------------------------------
     |
     | How a plan change is billed. Accepted values are the cases of the
-    | Payable\Enums\ProrationBehavior enum: "prorated_immediately",
+    | BillKit\Enums\ProrationBehavior enum: "prorated_immediately",
     | "prorated_next_billing_period", "full_immediately",
     | "full_next_billing_period" and "do_not_bill". The default prorates
     | the price difference and invoices the customer immediately.
     |
     */
 
-    'prorates' => env('PAYABLE_PRORATES', 'prorated_immediately'),
+    'prorates' => env('BILLKIT_PRORATES', 'prorated_immediately'),
 
     /*
     |--------------------------------------------------------------------------
@@ -60,8 +60,8 @@ return [
     */
 
     'cache' => [
-        'store' => env('PAYABLE_CACHE_STORE'),
-        'ttl' => (int) env('PAYABLE_CACHE_TTL', 0),
+        'store' => env('BILLKIT_CACHE_STORE'),
+        'ttl' => (int) env('BILLKIT_CACHE_TTL', 0),
     ],
 
     /*
@@ -77,7 +77,7 @@ return [
     |
     */
 
-    'pending_checkout_ttl' => (int) env('PAYABLE_PENDING_CHECKOUT_TTL', 600),
+    'pending_checkout_ttl' => (int) env('BILLKIT_PENDING_CHECKOUT_TTL', 600),
 
     /*
     |--------------------------------------------------------------------------
@@ -92,7 +92,7 @@ return [
     |
     */
 
-    'cancellation' => env('PAYABLE_CANCELLATION', 'end_of_period'),
+    'cancellation' => env('BILLKIT_CANCELLATION', 'end_of_period'),
 
     /*
     |--------------------------------------------------------------------------
@@ -105,7 +105,7 @@ return [
     |
     */
 
-    'checkout_locale' => env('PAYABLE_CHECKOUT_LOCALE', 'en'),
+    'checkout_locale' => env('BILLKIT_CHECKOUT_LOCALE', 'en'),
 
     /*
     |--------------------------------------------------------------------------
@@ -119,7 +119,7 @@ return [
     */
 
     'brand' => [
-        'color' => env('PAYABLE_BRAND_COLOR', '#10b981'),
+        'color' => env('BILLKIT_BRAND_COLOR', '#10b981'),
         'logo' => null,
     ],
 
@@ -134,11 +134,11 @@ return [
     |
     */
 
-    'dashboard_url' => env('PAYABLE_DASHBOARD_URL', '/dashboard'),
+    'dashboard_url' => env('BILLKIT_DASHBOARD_URL', '/dashboard'),
 
-    'terms_url' => env('PAYABLE_TERMS_URL'),
+    'terms_url' => env('BILLKIT_TERMS_URL'),
 
-    'privacy_url' => env('PAYABLE_PRIVACY_URL'),
+    'privacy_url' => env('BILLKIT_PRIVACY_URL'),
 
     /*
     |--------------------------------------------------------------------------
@@ -152,13 +152,13 @@ return [
     | config:cache". Anything that needs a closure — resolving the billable
     | from a request, authorizing access to it, vetoing a plan — is
     | registered in a service provider instead. See the published
-    | App\Providers\PayableServiceProvider.
+    | App\Providers\BillKitServiceProvider.
     |
     | Each billable may be configured with:
     |
     |   model            - The Eloquent model that will be billed. It must
-    |                      use the Payable\HasBilling trait and implement the
-    |                      Payable\Contracts\Billable interface.
+    |                      use the BillKit\HasBilling trait and implement the
+    |                      BillKit\Contracts\Billable interface.
     |   dashboard_url    - Where the portal sends the customer when done.
     |   seat_name        - The label used when billing per seat.
     |   charge_per_seat  - Determine if the plans support per-seat billing.
@@ -172,7 +172,7 @@ return [
     |
     | A plan may offer a free trial by naming a second Paddle price per
     | interval, "monthly_trial_id" or "yearly_trial_id": the same price with
-    | a trial period on it. Payable sells it only to a billable that has
+    | a trial period on it. BillKit sells it only to a billable that has
     | never subscribed before, and the regular price to everyone else, so
     | the regular "monthly_id" and "yearly_id" prices must not carry a
     | trial themselves.
@@ -200,10 +200,10 @@ return [
                 [
                     'name' => 'Starter',
                     'short_description' => 'For individuals and side projects.',
-                    'monthly_id' => env('PAYABLE_STARTER_MONTHLY'),
-                    'monthly_trial_id' => env('PAYABLE_STARTER_MONTHLY_TRIAL'),
-                    'yearly_id' => env('PAYABLE_STARTER_YEARLY'),
-                    'yearly_trial_id' => env('PAYABLE_STARTER_YEARLY_TRIAL'),
+                    'monthly_id' => env('BILLKIT_STARTER_MONTHLY'),
+                    'monthly_trial_id' => env('BILLKIT_STARTER_MONTHLY_TRIAL'),
+                    'yearly_id' => env('BILLKIT_STARTER_YEARLY'),
+                    'yearly_trial_id' => env('BILLKIT_STARTER_YEARLY_TRIAL'),
                     'features' => [
                         '3 projects',
                         '5 GB storage',
@@ -219,10 +219,10 @@ return [
                 [
                     'name' => 'Pro',
                     'short_description' => 'For growing teams that ship every week.',
-                    'monthly_id' => env('PAYABLE_PRO_MONTHLY'),
-                    'monthly_trial_id' => env('PAYABLE_PRO_MONTHLY_TRIAL'),
-                    'yearly_id' => env('PAYABLE_PRO_YEARLY'),
-                    'yearly_trial_id' => env('PAYABLE_PRO_YEARLY_TRIAL'),
+                    'monthly_id' => env('BILLKIT_PRO_MONTHLY'),
+                    'monthly_trial_id' => env('BILLKIT_PRO_MONTHLY_TRIAL'),
+                    'yearly_id' => env('BILLKIT_PRO_YEARLY'),
+                    'yearly_trial_id' => env('BILLKIT_PRO_YEARLY_TRIAL'),
                     'features' => [
                         'Unlimited projects',
                         '100 GB storage',
@@ -239,10 +239,10 @@ return [
                 [
                     'name' => 'Business',
                     'short_description' => 'For organizations that need control and compliance.',
-                    'monthly_id' => env('PAYABLE_BUSINESS_MONTHLY'),
-                    'monthly_trial_id' => env('PAYABLE_BUSINESS_MONTHLY_TRIAL'),
-                    'yearly_id' => env('PAYABLE_BUSINESS_YEARLY'),
-                    'yearly_trial_id' => env('PAYABLE_BUSINESS_YEARLY_TRIAL'),
+                    'monthly_id' => env('BILLKIT_BUSINESS_MONTHLY'),
+                    'monthly_trial_id' => env('BILLKIT_BUSINESS_MONTHLY_TRIAL'),
+                    'yearly_id' => env('BILLKIT_BUSINESS_YEARLY'),
+                    'yearly_trial_id' => env('BILLKIT_BUSINESS_YEARLY_TRIAL'),
                     'features' => [
                         'Everything in Pro',
                         '1 TB storage',

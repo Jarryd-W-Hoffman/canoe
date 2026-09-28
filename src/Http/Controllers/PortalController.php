@@ -1,13 +1,13 @@
 <?php
 
-namespace Payable\Http\Controllers;
+namespace BillKit\Http\Controllers;
 
+use BillKit\Contracts\Services\BillableResolver;
+use BillKit\Contracts\Services\PortalService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Inertia\Response;
-use Payable\Contracts\Services\BillableResolver;
-use Payable\Contracts\Services\PortalService;
 
 class PortalController extends Controller
 {

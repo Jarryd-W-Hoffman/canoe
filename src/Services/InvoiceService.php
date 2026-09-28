@@ -1,18 +1,18 @@
 <?php
 
-namespace Payable\Services;
+namespace BillKit\Services;
 
+use BillKit\Contracts\Billable;
+use BillKit\Contracts\Repositories\TransactionRepository;
+use BillKit\Contracts\Services\InvoiceService as InvoiceServiceContract;
+use BillKit\Exceptions\BillingException;
+use BillKit\Exceptions\PaddleRequestFailed;
+use BillKit\Portal\InvoicePresenter;
+use BillKit\Portal\UpcomingInvoice;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator as Paginated;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
 use Laravel\Paddle\Transaction;
-use Payable\Contracts\Billable;
-use Payable\Contracts\Repositories\TransactionRepository;
-use Payable\Contracts\Services\InvoiceService as InvoiceServiceContract;
-use Payable\Exceptions\BillingException;
-use Payable\Exceptions\PaddleRequestFailed;
-use Payable\Portal\InvoicePresenter;
-use Payable\Portal\UpcomingInvoice;
 
 class InvoiceService implements InvoiceServiceContract
 {

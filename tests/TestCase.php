@@ -1,7 +1,8 @@
 <?php
 
-namespace Payable\Tests;
+namespace BillKit\Tests;
 
+use BillKit\BillKitServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
@@ -9,7 +10,6 @@ use Laravel\Paddle\Customer;
 use Laravel\Paddle\Subscription;
 use Laravel\Paddle\SubscriptionItem;
 use Orchestra\Testbench\TestCase as Orchestra;
-use Payable\PayableServiceProvider;
 
 abstract class TestCase extends Orchestra
 {
@@ -32,7 +32,7 @@ abstract class TestCase extends Orchestra
 
     protected function getPackageProviders($app)
     {
-        return [PayableServiceProvider::class];
+        return [BillKitServiceProvider::class];
     }
 
     protected function defineEnvironment($app)
@@ -53,9 +53,9 @@ abstract class TestCase extends Orchestra
         $app['config']->set('cashier.currency', 'USD');
         $app['config']->set('cashier.currency_locale', 'en');
 
-        $app['config']->set('payable.path', 'billing');
-        $app['config']->set('payable.middleware', ['web', 'auth']);
-        $app['config']->set('payable.billables', [
+        $app['config']->set('billkit.path', 'billing');
+        $app['config']->set('billkit.middleware', ['web', 'auth']);
+        $app['config']->set('billkit.billables', [
             'user' => [
                 'model' => User::class,
                 'resolver' => fn ($request) => $request->user(),
@@ -183,7 +183,7 @@ abstract class TestCase extends Orchestra
                                     'unit_price' => ['amount' => (string) $amount, 'currency_code' => 'USD'],
                                     'billing_cycle' => ['interval' => 'month', 'frequency' => 1],
                                     // Only the trial price carries a trial, as Paddle
-                                    // would be set up for Payable to gate it.
+                                    // would be set up for BillKit to gate it.
                                     'trial_period' => $item['price_id'] === 'pri_starter_monthly_trial'
                                         ? ['interval' => 'day', 'frequency' => 7, 'requires_payment_method' => true]
                                         : null,

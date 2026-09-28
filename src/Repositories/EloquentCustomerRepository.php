@@ -1,10 +1,10 @@
 <?php
 
-namespace Payable\Repositories;
+namespace BillKit\Repositories;
 
+use BillKit\Contracts\Billable;
+use BillKit\Contracts\Repositories\CustomerRepository;
 use Laravel\Paddle\Customer;
-use Payable\Contracts\Billable;
-use Payable\Contracts\Repositories\CustomerRepository;
 
 class EloquentCustomerRepository implements CustomerRepository
 {

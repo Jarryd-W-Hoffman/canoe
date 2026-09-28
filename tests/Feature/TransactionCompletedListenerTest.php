@@ -1,9 +1,9 @@
 <?php
 
+use BillKit\Tests\User;
 use Illuminate\Support\Facades\Event;
 use Laravel\Paddle\Events\TransactionCompleted;
 use Laravel\Paddle\Transaction;
-use Payable\Tests\User;
 
 it('clears the pending checkout id when a transaction completes', function () {
     $user = $this->createBillableUser();

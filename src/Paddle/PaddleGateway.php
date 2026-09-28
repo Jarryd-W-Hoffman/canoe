@@ -1,11 +1,11 @@
 <?php
 
-namespace Payable\Paddle;
+namespace BillKit\Paddle;
 
+use BillKit\Contracts\Billable;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Payment;
 use Laravel\Paddle\Subscription;
-use Payable\Contracts\Billable;
 
 /**
  * The Paddle API calls the billing portal needs beyond what Cashier keeps
