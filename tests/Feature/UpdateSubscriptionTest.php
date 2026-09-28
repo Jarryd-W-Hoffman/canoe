@@ -25,6 +25,8 @@ it('swaps the subscription to the requested plan', function () {
 });
 
 it('stores the seat quantity when swapping to a plan', function () {
+    $this->billPerSeat();
+
     $user = $this->createBillableUser();
 
     $this->createSubscription($user);
@@ -75,6 +77,8 @@ function archiveStarter(): void
 }
 
 it('lets a customer on an archived plan change its seat count', function () {
+    $this->billPerSeat();
+
     archiveStarter();
 
     $user = $this->createBillableUser();

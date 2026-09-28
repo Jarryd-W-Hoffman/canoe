@@ -67,6 +67,11 @@ class BillingException extends RuntimeException
         return new self('Your subscription is not scheduled to be canceled.', self::CONFLICT);
     }
 
+    public static function seatsNotOffered(): self
+    {
+        return new self('Seats can only be chosen when billing per seat.');
+    }
+
     public static function alreadyOnPlan(): self
     {
         return new self('You are already subscribed to this plan.', self::CONFLICT);

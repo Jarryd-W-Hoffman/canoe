@@ -415,6 +415,16 @@ A subscription may have up to `max_seats` seats, 100 by default. Paddle caps
 the quantity of each price at 100 too, unless the price is configured to
 allow more, so raise the limit on your Paddle prices when you raise it here.
 
+Without `charge_per_seat`, every subscription is for one: BillKit refuses a
+request for more seats, and opens the checkout for a quantity of one.
+
+Paddle's checkout, though, shows a quantity control the customer can change,
+and Paddle offers no checkout setting to hide it. What locks it is the price:
+give each price a minimum and maximum quantity in Paddle, and the checkout
+will not let the customer go outside them. For a billable not billed per
+seat, set both to `1` and the quantity cannot be changed at all; for one
+that is, set the minimum to `1` and the maximum to your `max_seats`.
+
 ### Customizing plan eligibility
 
 In `App\Providers\BillKitServiceProvider`:

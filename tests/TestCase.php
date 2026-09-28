@@ -33,6 +33,16 @@ abstract class TestCase extends Orchestra
     }
 
     /**
+     * Bill the user billable per seat, or not.
+     */
+    protected function billPerSeat(bool $enabled = true): void
+    {
+        config()->set('billkit.billables.user.charge_per_seat', $enabled);
+
+        $this->app->forgetInstance(\BillKit\Billables\BillableRegistry::class);
+    }
+
+    /**
      * Whether Paddle is faked. Only the sandbox suite talks to the real one.
      */
     protected function fakesPaddle(): bool

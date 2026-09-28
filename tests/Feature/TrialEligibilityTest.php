@@ -105,6 +105,8 @@ it('recognises a subscription on the trial price as the plan it belongs to', fun
 });
 
 it('keeps a trialing subscription on its trial price when its seats change', function () {
+    $this->billPerSeat();
+
     $user = $this->createBillableUser();
 
     $this->createSubscription($user, 'pri_starter_monthly_trial', [
