@@ -452,12 +452,14 @@ To change the portal itself, edit the React components under `resources/js`
 and rebuild:
 
 ```bash
-npm install
+npm ci
 npm run build
 ```
 
 This compiles the Tailwind CSS and the React bundle into
 `public/vendor/billkit/` and requires Node. `npm run dev` rebuilds on change.
+`npm ci` installs exactly the versions in `package-lock.json`, so the bundle
+you build is the one anyone else would build from the same source.
 
 ### How the frontend is wired
 
@@ -660,5 +662,14 @@ inert.
 render to `tests/js/__fixtures__/portal.html`, and the smoke test runs the real
 Inertia client and the real Paddle bootstrap against it — so it has to run
 after `composer test`, which is why CI gives it its own job.
+
+CI also holds up what the package promises:
+
+- the suite runs on PHP 8.4 and 8.5, against both the newest and the lowest
+  dependency versions `composer.json` allows;
+- PHP 8.3, which the test tooling cannot run on, installs BillKit's runtime
+  dependencies and loads every class (`php scripts/load-classes.php`);
+- the portal bundle is rebuilt from source and must match the committed one
+  exactly, so commit `public/vendor/billkit` whenever you change the portal.
 
 [paddle-dashboard]: https://vendor.paddle.com

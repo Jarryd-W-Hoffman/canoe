@@ -13,13 +13,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Pest 5 requires PHP 8.4, so the suite cannot run on 8.3. The
-        # package supports 8.3, and static analysis is run across the whole
-        # supported range to hold that up.
-        php: ['8.4']
+        # Pest 5 requires PHP 8.4, so the suite runs from 8.4 up. The
+        # package supports 8.3, which the php-8.3 job below covers.
+        php: ['8.4', '8.5']
         laravel: ['13.*']
+        # The lowest versions composer.json allows must work as well as the
+        # newest, or a constraint promises something it does not deliver.
+        dependencies: ['highest', 'lowest']
 
-    name: PHP ${{ matrix.php }} — Laravel ${{ matrix.laravel }}
+    name: PHP ${{ matrix.php }} — Laravel ${{ matrix.laravel }} — ${{ matrix.dependencies }}
 
     steps:
       - uses: actions/checkout@v4
@@ -34,16 +36,44 @@ jobs:
       - name: Install dependencies
         run: |
           composer require "laravel/framework:${{ matrix.laravel }}" --no-interaction --no-update
-          composer update --prefer-dist --no-interaction --no-progress
+          composer update --prefer-dist --no-interaction --no-progress ${{ matrix.dependencies == 'lowest' && '--prefer-lowest --prefer-stable' || '' }}
 
+      # Formatting and analysis do not depend on the versions installed, so
+      # they run once rather than in every cell of the matrix.
       - name: Check formatting
+        if: matrix.php == '8.4' && matrix.dependencies == 'highest'
         run: composer lint:test
 
       - name: Run static analysis
+        if: matrix.php == '8.4' && matrix.dependencies == 'highest'
         run: composer analyse
 
       - name: Run tests
         run: composer test
+
+  php-8-3:
+    runs-on: ubuntu-latest
+
+    name: PHP 8.3 — installs and loads
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo, json, openssl, intl
+          coverage: none
+
+      # Only the runtime dependencies: the test tooling needs 8.4. This
+      # proves BillKit installs on 8.3, and loading every class proves 8.3
+      # can compile it. PHPStan checks the APIs used against 8.3 too.
+      - name: Install runtime dependencies
+        run: composer update --no-dev --prefer-dist --no-interaction --no-progress
+
+      - name: Load every class
+        run: php scripts/load-classes.php
 
   frontend:
     runs-on: ubuntu-latest
@@ -58,13 +88,23 @@ jobs:
           node-version: '22'
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Run component tests
         run: npx vitest run --exclude 'tests/js/Portal.smoke.test.jsx'
 
       - name: Build the portal bundle
         run: npm run build
+
+      # The bundle is committed, because hosts serve it without building
+      # it. It must be exactly what its source builds, or a change to the
+      # source never reaches them.
+      - name: Check the committed bundle matches its source
+        run: |
+          git diff --exit-code -- public/vendor/billkit || {
+            echo "::error::The committed bundle is out of date. Run npm run build and commit public/vendor/billkit."
+            exit 1
+          }
 
   seam:
     runs-on: ubuntu-latest
@@ -88,7 +128,7 @@ jobs:
       - name: Install dependencies
         run: |
           composer update --prefer-dist --no-interaction --no-progress
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
 
       # The PHP suite writes the portal fixture the smoke test reads, so it
       # has to run first and in the same job.

@@ -1,7 +1,11 @@
 /vendor/
 /node_modules/
+
+# A library's Composer dependencies are resolved by the application that
+# installs it, so its lock is not kept. The npm lock is: it pins the tools
+# the committed bundle below is built with, so the bundle can be rebuilt
+# exactly from source.
 /composer.lock
-/package-lock.json
 /.phpunit.cache/
 /.idea/
 /.vscode/
