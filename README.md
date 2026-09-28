@@ -616,6 +616,23 @@ them to billing with a `reason` of `paused`.
 `prorated_immediately` (the default), `prorated_next_billing_period`,
 `full_immediately`, `full_next_billing_period` and `do_not_bill`.
 
+### Account credit
+
+When a customer moves to a cheaper plan partway through a period and the
+change is prorated, Paddle does not refund the difference: it keeps it as
+credit on the customer, in that currency. Paddle spends that credit on their
+renewals and plan changes before charging their card — though not on a new
+checkout — and it stays with the customer if they cancel.
+
+The portal shows the credit a customer has, and when a renewal is paid from
+it, says so: "Your $69.00 renewal is covered by your account credit." rather
+than a bare `$0.00`. Credit is read fresh from Paddle each time, never cached.
+
+A large downgrade early in a yearly plan can leave a customer with credit
+that only renewals will use up. If you would rather not create credit, bill
+plan changes with `prorated_next_billing_period` or `do_not_bill`. Refunding
+credit as money is done in Paddle.
+
 ### Waiting on a checkout
 
 A completed checkout does not mean the subscription exists: Paddle confirms

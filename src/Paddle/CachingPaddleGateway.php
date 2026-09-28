@@ -75,6 +75,17 @@ class CachingPaddleGateway implements PaddleGateway
     }
 
     /**
+     * Never cached: it is money the customer is about to act on, and it
+     * changes whenever a renewal spends it or a downgrade adds to it.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function creditBalances(string $customerId): array
+    {
+        return $this->gateway->creditBalances($customerId);
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public function nextTransaction(Subscription $subscription): ?array

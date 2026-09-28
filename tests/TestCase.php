@@ -19,6 +19,11 @@ abstract class TestCase extends Orchestra
 
     protected array $paymentMethods = [];
 
+    /**
+     * The customer's credit balances, one per currency, as Paddle lists them.
+     */
+    protected array $creditBalances = [];
+
     protected array $paymentMethodTransactions = [];
 
     protected ?array $nextTransaction = null;
@@ -163,6 +168,11 @@ abstract class TestCase extends Orchestra
                 }
 
                 return Http::response(['data' => $data]);
+            },
+
+            // List the customer's credit balances.
+            'sandbox-api.paddle.com/customers/*/credit-balances' => function () {
+                return Http::response(['data' => $this->creditBalances]);
             },
 
             // List the customer's saved payment methods.

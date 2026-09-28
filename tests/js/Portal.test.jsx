@@ -110,6 +110,45 @@ describe("Portal", () => {
     expect(screen.getByText("Your $69.00 renewal is covered by your account credit.")).toBeInTheDocument();
   });
 
+  describe("account credit", () => {
+    it("shows the credit the customer has, and what it is for", () => {
+      renderPortal({ accountCredit: [{ amount: "$5,689.95", currency: "USD" }] });
+
+      expect(screen.getByText(/Account credit:/)).toHaveTextContent("$5,689.95");
+      expect(
+        screen.getByText("Used toward your renewals and plan changes before your card is charged.")
+      ).toBeInTheDocument();
+    });
+
+    it("shows credit held in more than one currency", () => {
+      renderPortal({
+        accountCredit: [
+          { amount: "$10.00", currency: "USD" },
+          { amount: "€25.00", currency: "EUR" },
+        ],
+      });
+
+      expect(screen.getByText(/Account credit:/)).toHaveTextContent("$10.00 and €25.00");
+    });
+
+    it("shows credit to a customer without a subscription", () => {
+      renderPortal({
+        state: "none",
+        subscribed: false,
+        currentPlan: null,
+        accountCredit: [{ amount: "$5,689.95", currency: "USD" }],
+      });
+
+      expect(screen.getByText(/Account credit:/)).toBeInTheDocument();
+    });
+
+    it("shows nothing when there is no credit", () => {
+      renderPortal({ accountCredit: null });
+
+      expect(screen.queryByText(/Account credit/)).not.toBeInTheDocument();
+    });
+  });
+
   describe("choosing seats", () => {
     const perSeat = { enabled: true, count: 1, label: "user", max: 5 };
 

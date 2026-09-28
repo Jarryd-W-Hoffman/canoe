@@ -14,6 +14,8 @@ import Skeleton from "../Components/Skeleton";
 import Toast from "../Components/Toast";
 import { request } from "../lib/api";
 import {
+  accountCreditAmount,
+  accountCreditNote,
   cancellationChoiceMessage,
   cancellationMessage,
   creditNote,
@@ -44,6 +46,7 @@ export default function Portal(props) {
     paymentMethod,
     nextPayment,
     lastPayment,
+    accountCredit,
     pendingCheckoutId,
     routes,
     dashboardUrl,
@@ -334,6 +337,20 @@ export default function Portal(props) {
                         </span>{" "}
                         {formatDate(lastPayment.date)}
                       </p>
+                    )}
+                  </Deferred>
+                  {/* Credit can outlive a subscription, so it shows without one. */}
+                  <Deferred data="accountCredit" fallback={<></>}>
+                    {accountCredit?.length > 0 && (
+                      <div>
+                        <p>
+                          Account credit:{" "}
+                          <span className="font-medium text-gray-900">
+                            {accountCreditAmount(accountCredit)}
+                          </span>
+                        </p>
+                        <p className="text-xs text-gray-500">{accountCreditNote()}</p>
+                      </div>
                     )}
                   </Deferred>
                   {seat.enabled && currentPlan && (

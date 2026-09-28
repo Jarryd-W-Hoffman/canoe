@@ -67,6 +67,16 @@ class CashierPaddleGateway implements PaddleGateway
     }
 
     /**
+     * @return array<int, array<string, mixed>>
+     */
+    public function creditBalances(string $customerId): array
+    {
+        return $this->attempt(
+            fn () => Cashier::api('GET', "customers/{$customerId}/credit-balances")['data'] ?? [],
+        ) ?? [];
+    }
+
+    /**
      * @return array<string, mixed>|null
      */
     public function nextTransaction(Subscription $subscription): ?array

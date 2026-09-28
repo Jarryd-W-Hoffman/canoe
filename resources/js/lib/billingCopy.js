@@ -132,6 +132,23 @@ export function creditNote({ total, credit, coveredByCredit }) {
 }
 
 /**
+ * What account credit is for.
+ *
+ * Paddle spends it on renewals and plan changes before charging the card,
+ * and does not spend it on a new checkout, so it promises no more.
+ */
+export function accountCreditNote() {
+  return "Used toward your renewals and plan changes before your card is charged.";
+}
+
+/**
+ * The customer's credit, in each currency they hold it in.
+ */
+export function accountCreditAmount(balances) {
+  return balances.map((balance) => balance.amount).join(" and ");
+}
+
+/**
  * What resuming a paused subscription will do.
  *
  * Paddle starts a new billing period the moment a paused subscription

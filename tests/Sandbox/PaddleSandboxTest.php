@@ -150,6 +150,16 @@ it('bills a new period the moment a paused subscription resumes', function () {
     expect($this->waitFor(fn () => $transactions() > $whilePaused ? true : null))->toBeTrue();
 });
 
+it('reads the customer\'s credit balances', function () {
+    $user = $this->sandboxBillable();
+
+    $balances = app(PaddleGateway::class)->creditBalances($user->paddleId());
+
+    // A new customer has no credit to spend, whatever Paddle lists for them.
+    expect($balances)->toBeArray()
+        ->and(BillKit\Portal\AccountCredit::fromPaddle($balances))->toBeNull();
+});
+
 it('reads the next payment Paddle has scheduled', function () {
     $user = $this->sandboxBillable();
     $subscription = $this->subscribeByInvoice($user);

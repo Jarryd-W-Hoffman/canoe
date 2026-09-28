@@ -33,8 +33,9 @@ it('defers what it needs from Paddle beyond pricing', function () {
         'payments' => ['lastPayment', 'nextPayment'],
         'payment-method' => ['paymentMethod'],
         'invoices' => ['invoices', 'upcomingInvoice'],
+        'account-credit' => ['accountCredit'],
     ])->and($page['props'])->not->toHaveKeys([
-        'lastPayment', 'nextPayment', 'paymentMethod', 'invoices', 'upcomingInvoice',
+        'lastPayment', 'nextPayment', 'paymentMethod', 'invoices', 'upcomingInvoice', 'accountCredit',
     ]);
 });
 
@@ -58,6 +59,7 @@ it('loads each deferred group without pricing the plans again', function (array 
     'payment method' => [['paymentMethod'], ['/transactions', '/customers/ctm_test_1/payment-methods']],
     // The upcoming invoice feeds both props, and is fetched once for them.
     'invoices' => [['invoices', 'upcomingInvoice'], ['/subscriptions/sub_test']],
+    'account credit' => [['accountCredit'], ['/customers/ctm_test_1/credit-balances']],
 ]);
 
 it('pages through invoices without pricing the plans again', function () {

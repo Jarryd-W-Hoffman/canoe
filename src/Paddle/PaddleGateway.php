@@ -47,6 +47,14 @@ interface PaddleGateway
     public function savedPaymentMethods(string $customerId): array;
 
     /**
+     * The customer's credit balances, one per currency they have held
+     * credit in.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function creditBalances(string $customerId): array;
+
+    /**
      * The subscription's next transaction, as Paddle projects it.
      *
      * @return array<string, mixed>|null
