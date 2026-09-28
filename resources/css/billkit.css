@@ -1,4 +1,10 @@
-@import "tailwindcss";
+/*
+ * Only the portal's own source is scanned for class names. Tailwind would
+ * otherwise scan the whole package, including the previous build in public/,
+ * so each stylesheet would carry classes from the last one and a build would
+ * depend on whatever was built before it.
+ */
+@import "tailwindcss" source(none);
 
 @source "../js";
 @source "../views";
