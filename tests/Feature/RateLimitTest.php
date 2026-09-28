@@ -18,10 +18,10 @@ function billkitUrl(string $path): string
 it('throttles billing changes to ten a minute', function () {
     $user = $this->createBillableUser();
 
-    // Nothing to resume, so each is refused as a billing failure — but each
+    // Nothing to resume, so each is refused as a conflict — but each
     // still counts against the limit.
     foreach (range(1, 10) as $attempt) {
-        $this->actingAs($user)->putJson(billkitUrl('subscription/resume'))->assertStatus(422);
+        $this->actingAs($user)->putJson(billkitUrl('subscription/resume'))->assertStatus(409);
     }
 
     $this->actingAs($user)->putJson(billkitUrl('subscription/resume'))->assertStatus(429);
@@ -36,7 +36,7 @@ it('counts each customer separately', function () {
     }
 
     $this->actingAs($first)->putJson(billkitUrl('subscription/resume'))->assertStatus(429);
-    $this->actingAs($second)->putJson(billkitUrl('subscription/resume'))->assertStatus(422);
+    $this->actingAs($second)->putJson(billkitUrl('subscription/resume'))->assertStatus(409);
 });
 
 it('allows the status endpoint enough for the portal to poll', function () {
@@ -62,7 +62,7 @@ it('leaves a limit the application has defined in place', function () {
 
     $user = $this->createBillableUser();
 
-    $this->actingAs($user)->putJson(billkitUrl('subscription/resume'))->assertStatus(422);
-    $this->actingAs($user)->putJson(billkitUrl('subscription/resume'))->assertStatus(422);
+    $this->actingAs($user)->putJson(billkitUrl('subscription/resume'))->assertStatus(409);
+    $this->actingAs($user)->putJson(billkitUrl('subscription/resume'))->assertStatus(409);
     $this->actingAs($user)->putJson(billkitUrl('subscription/resume'))->assertStatus(429);
 });

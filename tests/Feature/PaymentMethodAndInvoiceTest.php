@@ -43,7 +43,7 @@ it('rejects payment method updates without an active subscription', function () 
     $user = $this->createBillableUser();
 
     $this->actingAs($user)->putJson('/'.BillKit::path().'/subscription/payment-method')
-        ->assertStatus(422);
+        ->assertStatus(409);
 });
 
 it('records the pending checkout id for the billable', function () {

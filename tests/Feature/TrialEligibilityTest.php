@@ -136,7 +136,7 @@ it('treats the trial price as the plan the customer is already on', function () 
         'plan' => 'Starter',
         'interval' => 'monthly',
     ])
-        ->assertStatus(422)
+        ->assertStatus(409)
         ->assertJsonPath('message', 'You are already subscribed to this plan.');
 });
 

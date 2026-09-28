@@ -77,7 +77,7 @@ it('ends a subscription already scheduled to cancel', function () {
     $this->createSubscription($this->user, overrides: ['ends_at' => now()->addWeek()]);
 
     // Scheduling it again is refused, but ending it now is the point.
-    cancelWith($this, 'end_of_period')->assertStatus(422);
+    cancelWith($this, 'end_of_period')->assertStatus(409);
 
     cancelWith($this, 'immediately')->assertOk();
 
@@ -89,7 +89,7 @@ it('ends a paused subscription', function () {
 
     $this->createSubscription($this->user, overrides: ['status' => 'paused']);
 
-    cancelWith($this, 'end_of_period')->assertStatus(422);
+    cancelWith($this, 'end_of_period')->assertStatus(409);
 
     cancelWith($this, 'immediately')->assertOk();
 
@@ -99,7 +99,7 @@ it('ends a paused subscription', function () {
 it('has nothing to cancel without a subscription', function () {
     config(['billkit.cancellation' => 'immediately']);
 
-    cancelWith($this)->assertStatus(422)
+    cancelWith($this)->assertStatus(409)
         ->assertJsonPath('message', 'You do not have an active subscription to cancel.');
 });
 

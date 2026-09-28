@@ -50,6 +50,6 @@ it('rejects new subscriptions when already subscribed', function () {
         'plan' => 'Pro',
         'interval' => 'monthly',
     ])
-        ->assertStatus(422)
+        ->assertStatus(409)
         ->assertJsonPath('message', 'You are already subscribed.');
 });

@@ -83,6 +83,6 @@ it('lets an application swap in its own repository implementation', function () 
     $user = $this->createBillableUser();
 
     $this->actingAs($user)->postJson('/billing/pending-checkout', ['checkout_id' => 'chk_test'])
-        ->assertStatus(422)
+        ->assertStatus(409)
         ->assertJsonPath('message', 'You do not have a billing profile.');
 });

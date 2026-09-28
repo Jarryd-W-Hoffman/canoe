@@ -37,7 +37,7 @@ it('refuses to sell a second subscription to a paused customer', function () {
     $this->actingAs($this->user)->postJson('/billing/subscription', [
         'plan' => 'Pro',
         'interval' => 'monthly',
-    ])->assertStatus(422)->assertJsonPath('message', 'You are already subscribed.');
+    ])->assertStatus(409)->assertJsonPath('message', 'You are already subscribed.');
 });
 
 it('resumes a paused subscription', function () {
@@ -68,7 +68,7 @@ it('has nothing to resume on a healthy subscription', function () {
     $this->createSubscription($this->user);
 
     $this->actingAs($this->user)->putJson('/billing/subscription/resume')
-        ->assertStatus(422)
+        ->assertStatus(409)
         ->assertJsonPath('message', 'Your subscription is not scheduled to be canceled.');
 });
 
