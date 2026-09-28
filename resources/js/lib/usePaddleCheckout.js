@@ -21,8 +21,15 @@ const FAILURE_EVENTS = [
   "checkout.error",
   "checkout.failed",
   "checkout.payment.error",
-  "checkout.warning",
 ];
+
+/**
+ * Paddle raises this when something is wrong with the data the checkout
+ * was opened with, but opens the checkout anyway. It is for whoever set the
+ * checkout up, not the customer, and it says nothing about whether they
+ * went on to pay.
+ */
+const WARNING_EVENT = "checkout.warning";
 
 /**
  * Paddle reports failures as a string on some events and an object on
@@ -120,6 +127,12 @@ export function usePaddleCheckout({ routes, initiallyPending, onError }) {
   useEffect(() => {
     const onPaddleEvent = async (event) => {
       const { name, data } = event.detail ?? {};
+
+      if (name === WARNING_EVENT) {
+        console.warn("Paddle checkout warning:", data);
+
+        return;
+      }
 
       if (FAILURE_EVENTS.includes(name)) {
         // A failed attempt is not a completed one, whatever follows.
