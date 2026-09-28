@@ -84,3 +84,26 @@ it('binds a contract for every service and repository', function () {
         }
     }
 });
+
+/**
+ * The Cashier calls that go to Paddle's API rather than the database.
+ */
+const PADDLE_CALLS = '/createAsCustomer\(|->swap\(|->cancel\(|->stopCancelation\(|->resume\(|->paymentMethodUpdateTransaction\(|->invoicePdf\(|->previewPrices\(|->nextPayment\(|->asPaddleSubscription\(|Cashier::api\(/';
+
+it('reaches Paddle only through the gateway', function () {
+    $offenders = [];
+
+    foreach (['Services', 'Repositories', 'Portal', 'Billables', 'Listeners', 'Http/Controllers', 'Http/Requests'] as $layer) {
+        foreach (sourceFiles($layer) as $file) {
+            // Calls on the gateway, and on another service's cancel() or
+            // resume(), are not calls to Paddle, so only the rest count.
+            $source = preg_replace('/\$(this->)?(paddle|subscriptions|subscriptionService)->\w+\(/', '', file_get_contents($file));
+
+            if (preg_match(PADDLE_CALLS, $source)) {
+                $offenders[] = $layer.'/'.basename($file);
+            }
+        }
+    }
+
+    expect($offenders)->toBe([]);
+});

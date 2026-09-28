@@ -7,6 +7,7 @@ use BillKit\Contracts\Repositories\TransactionRepository;
 use BillKit\Contracts\Services\InvoiceService as InvoiceServiceContract;
 use BillKit\Exceptions\BillingException;
 use BillKit\Exceptions\PaddleRequestFailed;
+use BillKit\Paddle\PaddleGateway;
 use BillKit\Portal\InvoicePresenter;
 use BillKit\Portal\UpcomingInvoice;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator as Paginated;
@@ -19,6 +20,7 @@ class InvoiceService implements InvoiceServiceContract
     public function __construct(
         protected TransactionRepository $transactions,
         protected InvoicePresenter $presenter,
+        protected PaddleGateway $paddle,
         protected int $perPage = 5,
     ) {}
 
@@ -67,7 +69,7 @@ class InvoiceService implements InvoiceServiceContract
 
         $url = PaddleRequestFailed::translating(
             'Your invoice is not available for download yet. Please try again shortly.',
-            fn () => $transaction->invoicePdf(),
+            fn () => $this->paddle->invoicePdf($transaction),
         );
 
         return $url ?? throw BillingException::invoiceNotAvailable();

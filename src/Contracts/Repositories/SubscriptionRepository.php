@@ -4,6 +4,7 @@ namespace BillKit\Contracts\Repositories;
 
 use BillKit\Contracts\Billable;
 use Illuminate\Support\Collection;
+use Laravel\Paddle\Payment;
 use Laravel\Paddle\Subscription;
 
 /**
@@ -15,6 +16,12 @@ interface SubscriptionRepository
      * The billable's current subscription, whatever state it is in.
      */
     public function for(Billable $billable): ?Subscription;
+
+    /**
+     * The subscription's most recent payment, from the transactions Cashier
+     * has recorded.
+     */
+    public function lastPayment(Subscription $subscription): ?Payment;
 
     /**
      * Determine if the billable has ever held a subscription, including one

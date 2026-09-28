@@ -7,6 +7,7 @@ use BillKit\Contracts\Billable;
 use BillKit\Contracts\Repositories\CustomerRepository;
 use BillKit\Contracts\Services\CheckoutService as CheckoutServiceContract;
 use BillKit\Exceptions\BillingException;
+use BillKit\Paddle\PaddleGateway;
 use BillKit\Plans\PlanOffering;
 use Illuminate\Support\Carbon;
 use Laravel\Paddle\Subscription;
@@ -15,6 +16,7 @@ class CheckoutService implements CheckoutServiceContract
 {
     public function __construct(
         protected CustomerRepository $customers,
+        protected PaddleGateway $paddle,
     ) {}
 
     /**
@@ -22,7 +24,9 @@ class CheckoutService implements CheckoutServiceContract
      */
     public function sessionFor(Billable $billable, PlanOffering $offering, int $seats = 1, bool $withTrial = false): array
     {
-        $customer = $this->customers->ensureExistsFor($billable);
+        // The Paddle customer is created at first checkout, not at sign-up,
+        // so signing up never depends on Paddle.
+        $customer = $this->customers->for($billable) ?? $this->paddle->createCustomer($billable);
 
         return [
             'checkout' => (object) [

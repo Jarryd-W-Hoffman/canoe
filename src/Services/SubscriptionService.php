@@ -11,6 +11,7 @@ use BillKit\Enums\CancellationTiming;
 use BillKit\Enums\SubscriptionStatus;
 use BillKit\Exceptions\BillingException;
 use BillKit\Exceptions\PaddleRequestFailed;
+use BillKit\Paddle\PaddleGateway;
 use BillKit\Plans\PlanOffering;
 use Laravel\Paddle\Subscription;
 
@@ -19,6 +20,7 @@ class SubscriptionService implements SubscriptionServiceContract
     public function __construct(
         protected SubscriptionRepository $subscriptions,
         protected CheckoutService $checkout,
+        protected PaddleGateway $paddle,
     ) {}
 
     public function isSubscribed(Billable $billable): bool
@@ -83,12 +85,12 @@ class SubscriptionService implements SubscriptionServiceContract
         // a trial is never granted by a swap.
         $priceId = $staying ? $currentPriceId : $offering->priceId;
 
-        $subscription->setProrationBehavior(BillKit::prorates()->value);
-
         PaddleRequestFailed::translating(
             'We are unable to update your plan right now.',
-            fn () => $subscription->swap(
-                $seats === null ? [$priceId] : [$priceId => max(1, $seats)]
+            fn () => $this->paddle->swap(
+                $subscription,
+                $seats === null ? [$priceId] : [$priceId => max(1, $seats)],
+                BillKit::prorates()->value,
             ),
         );
     }
@@ -124,7 +126,7 @@ class SubscriptionService implements SubscriptionServiceContract
 
         PaddleRequestFailed::translating(
             'We are unable to cancel your subscription right now.',
-            fn () => $subscription->cancel($timing->isImmediate()),
+            fn () => $this->paddle->cancel($subscription, $timing->isImmediate()),
         );
     }
 
@@ -176,7 +178,7 @@ class SubscriptionService implements SubscriptionServiceContract
         if ($subscription?->paused() || $subscription?->onPausedGracePeriod()) {
             PaddleRequestFailed::translating(
                 'We are unable to resume your subscription right now.',
-                fn () => $subscription->resume(),
+                fn () => $this->paddle->resume($subscription),
             );
 
             return;
@@ -188,7 +190,7 @@ class SubscriptionService implements SubscriptionServiceContract
 
         PaddleRequestFailed::translating(
             'We are unable to resume your subscription right now.',
-            fn () => $subscription->stopCancelation(),
+            fn () => $this->paddle->stopCancelation($subscription),
         );
     }
 
@@ -211,7 +213,7 @@ class SubscriptionService implements SubscriptionServiceContract
 
         $this->subscriptions->othersStillBilling($billable, $subscription)
             ->reject(fn (Subscription $sibling) => $sibling->onGracePeriod())
-            ->each(fn (Subscription $sibling) => $sibling->cancel());
+            ->each(fn (Subscription $sibling) => $this->paddle->cancel($sibling));
     }
 
     /**

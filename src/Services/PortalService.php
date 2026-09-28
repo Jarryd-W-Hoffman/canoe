@@ -104,7 +104,7 @@ class PortalService implements PortalServiceContract
             // Everything else Paddle has to be asked for is deferred: the page
             // paints without it, and the client loads each group in parallel.
             'lastPayment' => Inertia::defer(
-                fn () => $this->payment($subscription?->lastPayment()), 'payments',
+                fn () => $this->payment($subscription ? $this->subscriptions->lastPayment($subscription) : null), 'payments',
             ),
             'nextPayment' => Inertia::defer(
                 fn () => $this->payment($subscription ? $this->paddle->nextPayment($subscription) : null), 'payments',

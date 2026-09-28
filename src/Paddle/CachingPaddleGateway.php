@@ -6,10 +6,12 @@ use BillKit\Contracts\Billable;
 use Closure;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Collection;
+use Laravel\Paddle\Customer;
 use Laravel\Paddle\Payment;
 use Laravel\Paddle\PricePreview;
 use Laravel\Paddle\Subscription;
 use Laravel\Paddle\SubscriptionItem;
+use Laravel\Paddle\Transaction;
 
 /**
  * Remembers Paddle's answers for a short while.
@@ -103,6 +105,47 @@ class CachingPaddleGateway implements PaddleGateway
     protected function remember(array $parts, Closure $callback): mixed
     {
         return $this->cache->remember($this->key($parts), $this->seconds, $callback);
+    }
+
+    // Writes go straight through. What they change is part of the state the
+    // cached reads are keyed on, so a successful write retires those reads.
+
+    public function createCustomer(Billable $billable): Customer
+    {
+        return $this->gateway->createCustomer($billable);
+    }
+
+    public function swap(Subscription $subscription, array $items, string $prorationBehavior): void
+    {
+        $this->gateway->swap($subscription, $items, $prorationBehavior);
+    }
+
+    public function cancel(Subscription $subscription, bool $immediately = false): void
+    {
+        $this->gateway->cancel($subscription, $immediately);
+    }
+
+    public function stopCancelation(Subscription $subscription): void
+    {
+        $this->gateway->stopCancelation($subscription);
+    }
+
+    public function resume(Subscription $subscription): void
+    {
+        $this->gateway->resume($subscription);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function paymentMethodUpdateTransaction(Subscription $subscription): array
+    {
+        return $this->gateway->paymentMethodUpdateTransaction($subscription);
+    }
+
+    public function invoicePdf(Transaction $transaction): ?string
+    {
+        return $this->gateway->invoicePdf($transaction);
     }
 
     /**

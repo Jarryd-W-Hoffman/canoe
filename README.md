@@ -596,15 +596,16 @@ wait indefinitely.
 | Namespace | Responsibility |
 | --- | --- |
 | `BillKit\Http\Controllers` | Five controllers grouped by resource: subscriptions, payment methods, pending checkouts, the portal and invoices. |
+| `BillKit\Http\Requests` | `BillableRequest` resolves and authorizes the billable a request acts on; the plan, cancellation and pending checkout requests extend it. |
 | `BillKit\Services` | `SubscriptionService`, `CheckoutService`, `PaymentMethodService`, `InvoiceService`, `PortalService` and `BillableResolver`. |
 | `BillKit\Contracts` | The interfaces everything else is written against: `Billable`, plus the service and repository contracts. |
 | `BillKit\Repositories` | Data access. Eloquent implementations of the billable, customer, subscription and transaction repositories. |
 | `BillKit\Plans` | `Plan` describes a product; `PlanOffering` pairs it with one interval and is what a customer subscribes to. `PlanInventory` holds the plans a billable may buy. |
 | `BillKit\Enums` | `BillingInterval`, `PortalState` and `ProrationBehavior`. |
 | `BillKit\Portal` | Presentation for what the portal renders: `PaymentMethod`, `UpcomingInvoice`, `PricePreviews`, `OfferingPresenter`, `InvoicePresenter`. |
-| `BillKit\Paddle` | `PaddleGateway` is the single seam through which BillKit reaches Paddle, with a caching decorator. |
+| `BillKit\Paddle` | `PaddleGateway` is the single seam through which BillKit reaches Paddle, for reads and writes alike, with a caching decorator for the reads. |
 | `BillKit\Billables` | `BillableRegistry` holds the configured billable types and the configuration for each. |
-| `BillKit\Exceptions` | `BillingException` renders an expected billing failure as a message the portal shows. |
+| `BillKit\Exceptions` | `BillingException` renders an expected billing failure as a message the portal shows: 409 for a subscription in the wrong state, 422 for an option that is not offered, 502 when Paddle fails. |
 
 The dependency direction is one way:
 
@@ -614,10 +615,17 @@ controller  ->  service  ->  repository
 ```
 
 Controllers read the request, call exactly one service, and shape the response.
-They never inject a repository or touch a model. Services hold the business
-rules and coordinate repositories and the Paddle gateway. Repositories are the
-only place that builds a query. `tests/Unit/LayeringTest.php` pins this, so a
-controller that reaches past the service layer fails the suite.
+They never inject a repository or touch a model. Which billable a request acts
+on is the request's job: `BillableRequest` resolves it and authorizes access in
+`authorize()`, so every endpoint is checked before its controller runs.
+
+Services hold the business rules and coordinate repositories and the Paddle
+gateway. They read the state of Cashier's models — whether a subscription is
+on a grace period, say — but every call to Paddle's API goes through
+`PaddleGateway`. Repositories are the only place that builds a query, and never
+call Paddle. `tests/Unit/LayeringTest.php` pins all of this, so a controller
+that reaches past the service layer, or a service that calls Paddle directly,
+fails the suite.
 
 ### Replacing a service or repository
 
