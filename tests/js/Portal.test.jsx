@@ -110,6 +110,46 @@ describe("Portal", () => {
     expect(screen.getByText("Your $69.00 renewal is covered by your account credit.")).toBeInTheDocument();
   });
 
+  describe("choosing seats", () => {
+    const perSeat = { enabled: true, count: 1, label: "user", max: 5 };
+
+    it("lets a new subscriber choose how many seats to buy", async () => {
+      window.Paddle.Checkout.open = vi.fn();
+      global.fetch = vi.fn(() =>
+        Promise.resolve({ ok: true, json: () => Promise.resolve({ checkout: { items: [] } }) })
+      );
+
+      renderPortal({
+        state: "none",
+        subscribed: false,
+        currentPlan: null,
+        seat: perSeat,
+        routes: { subscribe: "/billing/user/1/subscription" },
+      });
+
+      await userEvent.click(screen.getByRole("button", { name: "Add one user" }));
+      await userEvent.click(screen.getByRole("button", { name: "Add one user" }));
+      await userEvent.click(screen.getByRole("button", { name: "Subscribe" }));
+
+      const [, options] = global.fetch.mock.calls.find(([url]) => url === "/billing/user/1/subscription");
+
+      expect(JSON.parse(options.body).seats).toBe(3);
+    });
+
+    it("offers no seat choice when seats are not billed", () => {
+      renderPortal({ state: "none", subscribed: false, currentPlan: null });
+
+      expect(screen.queryByText(/How many/)).not.toBeInTheDocument();
+    });
+
+    it("leaves a subscriber's seats to the seat manager", () => {
+      renderPortal({ seat: perSeat });
+
+      expect(screen.queryByText(/How many/)).not.toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Manage seats" })).toBeInTheDocument();
+    });
+  });
+
   describe("pausing", () => {
     it("offers no pause when the application does not", () => {
       renderPortal({ pausing: "off" });

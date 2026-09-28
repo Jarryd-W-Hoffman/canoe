@@ -1,6 +1,6 @@
 import Button from "./Button";
 import { CheckIcon, CrossIcon } from "./Icons";
-import { intervalNoun, plural } from "../lib/format";
+import { formatMoney, intervalNoun, plural } from "../lib/format";
 
 function Feature({ label, available }) {
   const Icon = available ? CheckIcon : CrossIcon;
@@ -28,6 +28,7 @@ export default function PlanCard({
   pastDue,
   paused = false,
   seat,
+  seats = seat.count,
   busy,
   onSelect,
 }) {
@@ -40,9 +41,16 @@ export default function PlanCard({
 
   const locked = paused || (isCurrent && !pastDue);
 
+  // The price Paddle previews is for one of the plan, so with seat billing
+  // it is the price of one seat, and the total follows from the seats.
   const perUnit = seat.enabled
-    ? ` / ${plural(seat.count, seat.label)} / ${intervalNoun(plan.interval)}`
+    ? ` per ${seat.label} / ${intervalNoun(plan.interval)}`
     : ` / ${intervalNoun(plan.interval)}`;
+
+  const total =
+    seat.enabled && seats > 1 && plan.rawTotal != null && plan.currency
+      ? `${formatMoney(Number(plan.rawTotal) * seats, plan.currency)} / ${intervalNoun(plan.interval)} for ${seats} ${plural(seats, seat.label)}`
+      : null;
 
   return (
     <div
@@ -78,6 +86,9 @@ export default function PlanCard({
               {plan.price}
             </span>
             <span className="text-sm text-gray-500">{perUnit}</span>
+            {total && (
+              <p className="mt-1 text-sm font-medium text-gray-700">{total}</p>
+            )}
           </div>
         ) : (
           <span className="text-sm text-gray-400">Price unavailable</span>

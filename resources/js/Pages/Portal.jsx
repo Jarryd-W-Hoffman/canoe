@@ -9,6 +9,7 @@ import IntervalToggle from "../Components/IntervalToggle";
 import InvoiceTable from "../Components/InvoiceTable";
 import PlanCard from "../Components/PlanCard";
 import SeatManager from "../Components/SeatManager";
+import SeatStepper from "../Components/SeatStepper";
 import Skeleton from "../Components/Skeleton";
 import Toast from "../Components/Toast";
 import { request } from "../lib/api";
@@ -21,7 +22,7 @@ import {
   resumeFromPauseMessage,
   prorationSummary,
 } from "../lib/billingCopy";
-import { formatDate } from "../lib/format";
+import { formatDate, plural } from "../lib/format";
 import { usePaddleCheckout } from "../lib/usePaddleCheckout";
 import { useRetainedValue } from "../lib/useMountTransition";
 
@@ -60,6 +61,14 @@ export default function Portal(props) {
   const [error, setError] = useState(flash?.error ?? null);
   const [busy, setBusy] = useState(null);
   const [confirming, setConfirming] = useState(null);
+
+  // The seats a new subscriber chooses before checking out. A subscriber
+  // changes theirs with the seat manager instead.
+  const [newSeats, setNewSeats] = useState(1);
+
+  const choosesSeats = seat.enabled && !currentPlan;
+
+  const seatsShown = choosesSeats ? newSeats : seat.count;
 
   // The dialog is closed by taking its subject away, but it is still on
   // screen while it fades, so it keeps rendering what it last asked about.
@@ -127,7 +136,7 @@ export default function Portal(props) {
         body: {
           plan: plan.name,
           interval,
-          seats: seat.enabled ? seat.count : 1,
+          seats: seat.enabled ? seatsShown : 1,
         },
       });
 
@@ -459,12 +468,27 @@ export default function Portal(props) {
             />
           </div>
 
+          {choosesSeats && (
+            <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+              <p className="text-sm font-medium text-gray-900">
+                How many {plural(2, seat.label)}?
+              </p>
+              <SeatStepper
+                value={newSeats}
+                onChange={setNewSeats}
+                label={seat.label}
+                max={seat.max}
+              />
+            </div>
+          )}
+
           <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {visiblePlans.map((plan) => (
               <PlanCard
                 key={`${plan.name}-${plan.interval}`}
                 plan={plan}
                 seat={seat}
+                seats={seatsShown}
                 subscribed={subscribed}
                 pastDue={pastDue}
                 paused={paused}
