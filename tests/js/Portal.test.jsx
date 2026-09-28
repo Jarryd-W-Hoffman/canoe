@@ -95,6 +95,21 @@ describe("Portal", () => {
     expect(screen.queryByText(/prorate/)).not.toBeInTheDocument();
   });
 
+  it("explains a next payment that account credit pays for", () => {
+    renderPortal({
+      nextPayment: {
+        amount: "$0.00",
+        total: "$69.00",
+        credit: "$69.00",
+        coveredByCredit: true,
+        date: "2026-10-28T06:30:02.562Z",
+      },
+    });
+
+    expect(screen.getByText(/Next payment:/)).toHaveTextContent("$0.00");
+    expect(screen.getByText("Your $69.00 renewal is covered by your account credit.")).toBeInTheDocument();
+  });
+
   describe("pausing", () => {
     it("offers no pause when the application does not", () => {
       renderPortal({ pausing: "off" });

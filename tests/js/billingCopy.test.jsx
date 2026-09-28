@@ -3,10 +3,29 @@ import { describe, expect, it } from "vitest";
 import {
   cancellationChoiceMessage,
   cancellationMessage,
+  creditNote,
   pauseMessage,
   prorationNotice,
   prorationSummary,
 } from "../../resources/js/lib/billingCopy";
+
+describe("creditNote", () => {
+  it("says nothing when no credit applies", () => {
+    expect(creditNote({ total: "$69.00", credit: null, coveredByCredit: false })).toBeNull();
+  });
+
+  it("explains a renewal credit pays for in full", () => {
+    expect(creditNote({ total: "$69.00", credit: "$69.00", coveredByCredit: true })).toBe(
+      "Your $69.00 renewal is covered by your account credit."
+    );
+  });
+
+  it("explains a renewal credit pays for in part", () => {
+    expect(creditNote({ total: "$69.00", credit: "$29.00", coveredByCredit: false })).toBe(
+      "$69.00 renewal, less $29.00 account credit."
+    );
+  });
+});
 
 describe("pauseMessage", () => {
   it("pauses straight away only when the policy says so", () => {

@@ -15,6 +15,7 @@ import { request } from "../lib/api";
 import {
   cancellationChoiceMessage,
   cancellationMessage,
+  creditNote,
   pauseMessage,
   prorationNotice,
   resumeFromPauseMessage,
@@ -312,6 +313,9 @@ export default function Portal(props) {
                         </span>{" "}
                         {formatDate(nextPayment.date)}
                       </p>
+                    )}
+                    {nextPayment?.credit && (
+                      <p className="text-xs text-gray-500">{creditNote(nextPayment)}</p>
                     )}
                     {lastPayment && !nextPayment && (
                       <p>

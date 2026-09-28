@@ -114,6 +114,24 @@ export function pauseMessage({ state, timing }) {
 }
 
 /**
+ * How account credit pays a renewal, if it pays any of it.
+ *
+ * Paddle spends a customer's credit balance — from a prorated downgrade,
+ * say — on their renewals before charging them, so the amount due can be
+ * less than the plan's price, or nothing at all. Shown alone, that reads as
+ * a cheaper or free plan, so the price and the credit are spelled out.
+ */
+export function creditNote({ total, credit, coveredByCredit }) {
+  if (!credit) {
+    return null;
+  }
+
+  return coveredByCredit
+    ? `Your ${total} renewal is covered by your account credit.`
+    : `${total} renewal, less ${credit} account credit.`;
+}
+
+/**
  * What resuming a paused subscription will do.
  *
  * Paddle starts a new billing period the moment a paused subscription

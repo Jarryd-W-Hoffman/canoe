@@ -570,3 +570,40 @@ it('tells the portal what its header should show', function (?string $logo, ?str
     'the name when there is no logo to show' => [null, 'logo', 'name'],
     'both for a setting it does not know' => ['/logo.svg', 'banner', 'both'],
 ]);
+
+it('shows how account credit pays the next renewal', function () {
+    $this->createSubscription($this->user);
+
+    // A customer who downgraded mid-period has credit at Paddle, which pays
+    // their renewals first: here all of a $69.00 one.
+    $this->nextTransaction = [
+        'billing_period' => ['starts_at' => '2026-10-28T06:30:02.562Z', 'ends_at' => '2026-11-28T06:30:02.562Z'],
+        'details' => ['totals' => ['currency_code' => 'USD', 'total' => 6900, 'credit' => 6900, 'grand_total' => 0]],
+    ];
+
+    $payload = portalPayload($this->actingAs($this->user)->get('/billing')->assertOk());
+
+    expect($payload['nextPayment'])->toMatchArray([
+        'amount' => '$0.00',
+        'total' => '$69.00',
+        'credit' => '$69.00',
+        'coveredByCredit' => true,
+        'date' => '2026-10-28T06:30:02.562Z',
+    ])->and($payload['upcomingInvoice']['credit'])->toBe('$69.00')
+        ->and($payload['invoices']['data'][0]['credit'])->toBe('$69.00');
+});
+
+it('shows no credit on a renewal the customer pays in full', function () {
+    $this->createSubscription($this->user);
+
+    $this->nextTransaction = [
+        'billing_period' => ['starts_at' => '2026-10-28T06:30:02.562Z', 'ends_at' => '2026-11-28T06:30:02.562Z'],
+        'details' => ['totals' => ['currency_code' => 'USD', 'total' => 6900, 'credit' => 0, 'grand_total' => 6900]],
+    ];
+
+    $payload = portalPayload($this->actingAs($this->user)->get('/billing')->assertOk());
+
+    expect($payload['nextPayment']['amount'])->toBe('$69.00')
+        ->and($payload['nextPayment']['credit'])->toBeNull()
+        ->and($payload['nextPayment']['coveredByCredit'])->toBeFalse();
+});

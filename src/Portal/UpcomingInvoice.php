@@ -15,11 +15,19 @@ use Laravel\Paddle\Cashier;
  */
 final class UpcomingInvoice implements Arrayable
 {
+    /**
+     * @param  string|null  $due  What the customer will be charged, after any credit.
+     * @param  string|null  $total  The renewal's price, before credit.
+     * @param  string|null  $credit  The account credit that pays part or all of it, if any.
+     */
     public function __construct(
         public readonly ?string $startsAt,
         public readonly ?string $endsAt,
         public readonly ?string $due,
         public readonly ?string $currency,
+        public readonly ?string $total = null,
+        public readonly ?string $credit = null,
+        public readonly bool $coveredByCredit = false,
     ) {}
 
     /**
@@ -35,13 +43,26 @@ final class UpcomingInvoice implements Arrayable
 
         $currency = Arr::get($transaction, 'details.totals.currency_code');
 
-        $total = Arr::get($transaction, 'details.totals.grand_total');
+        $due = Arr::get($transaction, 'details.totals.grand_total');
+
+        $total = Arr::get($transaction, 'details.totals.total');
+
+        $credit = (int) Arr::get($transaction, 'details.totals.credit', 0);
+
+        // Paddle pays a renewal from the customer's credit balance first —
+        // credit from a prorated downgrade, say — and grand_total is what is
+        // left to charge. Shown alone, a renewal paid by credit reads as a
+        // free plan, so the price and the credit travel with it.
+        $format = fn (mixed $amount) => is_null($amount) ? null : Cashier::formatAmount((int) $amount, $currency);
 
         return new self(
             startsAt: Arr::get($transaction, 'billing_period.starts_at'),
             endsAt: Arr::get($transaction, 'billing_period.ends_at'),
-            due: is_null($total) ? null : Cashier::formatAmount((int) $total, $currency),
+            due: $format($due),
             currency: $currency,
+            total: $format($total ?? $due),
+            credit: $credit > 0 ? $format($credit) : null,
+            coveredByCredit: $credit > 0 && (int) $due === 0,
         );
     }
 
@@ -54,6 +75,9 @@ final class UpcomingInvoice implements Arrayable
             'startsAt' => $this->startsAt,
             'endsAt' => $this->endsAt,
             'due' => $this->due,
+            'total' => $this->total,
+            'credit' => $this->credit,
+            'coveredByCredit' => $this->coveredByCredit,
             'currency' => $this->currency,
         ];
     }
@@ -70,6 +94,9 @@ final class UpcomingInvoice implements Arrayable
             'startsAt' => $this->startsAt,
             'endsAt' => $this->endsAt,
             'due' => $this->due,
+            'total' => $this->total,
+            'credit' => $this->credit,
+            'coveredByCredit' => $this->coveredByCredit,
         ];
     }
 }
