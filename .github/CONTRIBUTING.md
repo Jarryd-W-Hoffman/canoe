@@ -22,8 +22,9 @@ git push --force-with-lease
 ## Before you open a pull request
 
 ```bash
-composer check   # Pint, PHPStan and the Pest suite
-npm test         # the React component tests
+composer check     # Pint, PHPStan and the Pest suite
+npm run typecheck  # TypeScript, across the portal and its tests
+npm test           # the React component tests
 ```
 
 If you changed anything under `resources/js` or `resources/css`, rebuild the
@@ -43,8 +44,8 @@ CI rebuilds it and fails if the committed one does not match its source.
   dependency versions `composer.json` allows;
 - that BillKit installs on PHP 8.3 and every class loads there;
 - formatting and static analysis;
-- the component tests, the bundle, and the smoke test between the server and
-  the portal;
+- the portal's types, the component tests, the bundle, and the smoke test
+  between the server and the portal;
 - the DCO sign-off on every commit.
 
 Dependabot opens a pull request a week per ecosystem for minor and patch

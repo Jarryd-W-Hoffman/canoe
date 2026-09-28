@@ -1,9 +1,17 @@
-const intervals = [
+import type { BillingInterval } from "../types/portal";
+
+const intervals: { value: BillingInterval; label: string }[] = [
   { value: "monthly", label: "Monthly" },
   { value: "yearly", label: "Yearly" },
 ];
 
-export default function IntervalToggle({ value, onChange, available }) {
+interface IntervalToggleProps {
+  value: BillingInterval;
+  onChange: (interval: BillingInterval) => void;
+  available: BillingInterval[];
+}
+
+export default function IntervalToggle({ value, onChange, available }: IntervalToggleProps) {
   const options = intervals.filter((interval) =>
     available.includes(interval.value)
   );

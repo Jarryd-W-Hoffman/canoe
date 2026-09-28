@@ -2,8 +2,9 @@ import Pagination from "./Pagination";
 import { ClockIcon } from "./Icons";
 import { creditNote } from "../lib/billingCopy";
 import { formatDate } from "../lib/format";
+import type { InvoiceRow as Invoice, Paginator, UpcomingInvoiceRow } from "../types/portal";
 
-function UpcomingRow({ invoice }) {
+function UpcomingRow({ invoice }: { invoice: UpcomingInvoiceRow }) {
   return (
     <tr className="bg-emerald-50/50">
       <td className="px-6 py-4">
@@ -32,7 +33,7 @@ function UpcomingRow({ invoice }) {
   );
 }
 
-function InvoiceRow({ invoice }) {
+function InvoiceRow({ invoice }: { invoice: Invoice }) {
   return (
     <tr className="transition-colors hover:bg-gray-50">
       <td className="px-6 py-4 font-medium text-gray-900">
@@ -52,7 +53,11 @@ function InvoiceRow({ invoice }) {
   );
 }
 
-export default function InvoiceTable({ invoices }) {
+interface InvoiceTableProps {
+  invoices: Paginator<Invoice | UpcomingInvoiceRow>;
+}
+
+export default function InvoiceTable({ invoices }: InvoiceTableProps) {
   if (!invoices.data.length) {
     return (
       <div className="mt-5 rounded-2xl border border-gray-200 bg-white p-6 text-sm text-gray-500 shadow-sm">

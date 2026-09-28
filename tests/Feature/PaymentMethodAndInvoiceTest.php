@@ -179,7 +179,7 @@ it('reports the page window metadata the paginator is drawn from', function () {
     $invoices = portalPayload($this->actingAs($user)->get('/billing?page=3')->assertOk())['invoices'];
 
     // Which page links and ellipses this produces is the paginator
-    // component's job, covered in tests/js/Pagination.test.jsx.
+    // component's job, covered in tests/js/Pagination.test.tsx.
     expect($invoices['current_page'])->toBe(3)
         ->and($invoices['last_page'])->toBe(6)
         ->and($invoices['total'])->toBe(30)

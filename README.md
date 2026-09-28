@@ -483,7 +483,9 @@ php artisan vendor:publish --tag="billkit-source"
 ```
 
 That drops the components into `resources/js/vendor/billkit`, and you take on
-resolving and compiling them. Note this is a fork: later package updates will
+resolving and compiling them. They are written in TypeScript (`.ts` and
+`.tsx`), which Vite and esbuild compile without further setup; the props the
+server sends are typed in `types/portal.ts`. Note this is a fork: later package updates will
 not reach the published copies.
 
 ### Keeping the portal assets up to date
@@ -524,8 +526,12 @@ and rebuild:
 
 ```bash
 npm ci
+npm run typecheck
 npm run build
 ```
+
+The portal is written in TypeScript. esbuild strips the types as it bundles
+without checking them, so `npm run typecheck` is what checks them.
 
 This compiles the Tailwind CSS and the React bundle into
 `public/vendor/billkit/` and requires Node. `npm run dev` rebuilds on change.

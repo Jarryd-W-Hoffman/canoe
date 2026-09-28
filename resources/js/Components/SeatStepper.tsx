@@ -11,10 +11,17 @@ const DEFAULT_MAX_SEATS = 100;
  * server allows. Shared by the seat manager, which changes the seats on a
  * subscription, and the picker a new subscriber chooses their seats with.
  */
-export default function SeatStepper({ value, onChange, label, max }) {
+interface SeatStepperProps {
+  value: number;
+  onChange: (seats: number) => void;
+  label: string;
+  max?: number | null;
+}
+
+export default function SeatStepper({ value, onChange, label, max }: SeatStepperProps) {
   const maxSeats = max ?? DEFAULT_MAX_SEATS;
 
-  const step = (delta) =>
+  const step = (delta: number) =>
     onChange(Math.min(maxSeats, Math.max(MIN_SEATS, value + delta)));
 
   return (

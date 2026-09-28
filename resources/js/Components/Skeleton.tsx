@@ -4,7 +4,7 @@
  * The lines are hidden from assistive technology; the wrapper announces
  * the wait once instead.
  */
-export function SkeletonLine({ className = "w-48" }) {
+export function SkeletonLine({ className = "w-48" }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
@@ -13,7 +13,14 @@ export function SkeletonLine({ className = "w-48" }) {
   );
 }
 
-export default function Skeleton({ label, lines = ["w-48"], className = "" }) {
+interface SkeletonProps {
+  label: string;
+  /** The width class of each placeholder line. */
+  lines?: string[];
+  className?: string;
+}
+
+export default function Skeleton({ label, lines = ["w-48"], className = "" }: SkeletonProps) {
   return (
     <div role="status" aria-label={label} className={`space-y-2 ${className}`}>
       {lines.map((width, index) => (

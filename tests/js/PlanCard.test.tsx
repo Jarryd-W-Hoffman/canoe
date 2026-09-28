@@ -2,23 +2,23 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
+import type { ComponentProps } from "react";
+
+import * as fixtures from "./fixtures";
 import PlanCard from "../../resources/js/Components/PlanCard";
+import type { Plan } from "../../resources/js/types/portal";
 
-const plan = (overrides = {}) => ({
-  name: "Pro",
-  interval: "monthly",
-  shortDescription: "For growing teams",
-  features: ["Unlimited projects"],
-  unavailableFeatures: ["Priority support"],
-  incentive: null,
-  trial: null,
-  price: "$29.00",
-  ...overrides,
-});
+const plan = (overrides: Partial<Plan> = {}) =>
+  fixtures.plan({
+    shortDescription: "For growing teams",
+    features: ["Unlimited projects"],
+    unavailableFeatures: ["Priority support"],
+    ...overrides,
+  });
 
-const seat = { enabled: false, count: 1, label: "seat" };
+const seat = fixtures.seat();
 
-const renderCard = (props = {}) =>
+const renderCard = (props: Partial<ComponentProps<typeof PlanCard>> = {}) =>
   render(
     <PlanCard
       plan={plan()}
@@ -71,7 +71,7 @@ describe("PlanCard", () => {
   it("prices per seat when the billable is billed per seat", () => {
     renderCard({
       plan: plan({ rawTotal: 2900, currency: "USD" }),
-      seat: { enabled: true, count: 3, label: "member" },
+      seat: fixtures.seat({ enabled: true, count: 3, label: "member" }),
     });
 
     // The previewed price is one seat's; three members cost three times it.
@@ -82,7 +82,7 @@ describe("PlanCard", () => {
   it("prices a plan per seat when the plan says so, whatever the billable", () => {
     renderCard({
       plan: plan({ rawTotal: 2900, currency: "USD", perSeat: true }),
-      seat: { enabled: false, count: 3, label: "member" },
+      seat: fixtures.seat({ enabled: false, count: 3, label: "member" }),
     });
 
     expect(screen.getByText("per member / month", { exact: false })).toBeInTheDocument();
@@ -91,7 +91,7 @@ describe("PlanCard", () => {
   it("prices a plan flat when the plan says so, whatever the billable", () => {
     renderCard({
       plan: plan({ rawTotal: 2900, currency: "USD", perSeat: false }),
-      seat: { enabled: true, count: 3, label: "member" },
+      seat: fixtures.seat({ enabled: true, count: 3, label: "member" }),
     });
 
     expect(screen.queryByText("per member", { exact: false })).not.toBeInTheDocument();
@@ -101,7 +101,7 @@ describe("PlanCard", () => {
   it("shows no total for a single seat", () => {
     renderCard({
       plan: plan({ rawTotal: 2900, currency: "USD" }),
-      seat: { enabled: true, count: 1, label: "member" },
+      seat: fixtures.seat({ enabled: true, count: 1, label: "member" }),
     });
 
     expect(screen.queryByText(/for 1 member/)).not.toBeInTheDocument();
@@ -110,7 +110,7 @@ describe("PlanCard", () => {
   it("prices a currency without cents by its own units", () => {
     renderCard({
       plan: plan({ price: "¥1,000", rawTotal: 1000, currency: "JPY" }),
-      seat: { enabled: true, count: 2, label: "member" },
+      seat: fixtures.seat({ enabled: true, count: 2, label: "member" }),
     });
 
     expect(screen.getByText(/2,000 \/ month for 2 members/)).toBeInTheDocument();

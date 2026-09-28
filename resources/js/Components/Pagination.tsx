@@ -1,5 +1,7 @@
 import { Link } from "@inertiajs/react";
 
+import type { Paginator } from "../types/portal";
+
 const linkClasses =
   "inline-flex items-center rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-500 transition-colors hover:bg-gray-50";
 
@@ -12,7 +14,7 @@ const disabledClasses =
  * Each link is an Inertia partial visit that replaces only the invoices
  * prop, so paging never re-queries Paddle for prices or payment methods.
  */
-function PageLink({ page, url, active }) {
+function PageLink({ page, url, active }: { page: number; url: string; active: boolean }) {
   if (active) {
     return (
       <span
@@ -31,7 +33,7 @@ function PageLink({ page, url, active }) {
   );
 }
 
-export default function Pagination({ paginator }) {
+export default function Pagination({ paginator }: { paginator: Paginator<unknown> }) {
   const { current_page: current, last_page: last, total, from, to } = paginator;
 
   if (last <= 1) {
@@ -40,16 +42,16 @@ export default function Pagination({ paginator }) {
 
   const start = Math.max(1, current - 1);
   const end = Math.min(last, current + 1);
-  const pages = [];
+  const pages: number[] = [];
 
   for (let page = start; page <= end; page++) {
     pages.push(page);
   }
 
-  const urlFor = (page) => {
+  const urlFor = (page: number) => {
     const url = new URL(paginator.path, window.location.origin);
 
-    url.search = new URLSearchParams({ page }).toString();
+    url.search = new URLSearchParams({ page: String(page) }).toString();
 
     return url.pathname + url.search;
   };

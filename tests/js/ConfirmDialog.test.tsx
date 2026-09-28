@@ -208,7 +208,7 @@ describe("ConfirmDialog actions", () => {
 
 describe("ConfirmDialog focus", () => {
   /** The page as it is before the dialog opens, with the button that opens it. */
-  function Page({ open, onClose = () => {} }) {
+  function Page({ open, onClose = () => {} }: { open: boolean; onClose?: () => void }) {
     return (
       <>
         <button type="button">Cancel subscription</button>

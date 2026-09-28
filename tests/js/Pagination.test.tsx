@@ -1,10 +1,14 @@
 import { render, screen } from "@testing-library/react";
+import type { AnchorHTMLAttributes } from "react";
 import { describe, expect, it, vi } from "vitest";
+
+import * as fixtures from "./fixtures";
+import type { Paginator } from "../../resources/js/types/portal";
 
 // Component tests care about what is rendered and which visits are asked
 // for, not about Inertia itself. The smoke test uses the real thing.
 vi.mock("@inertiajs/react", () => ({
-  Link: ({ children, href, ...props }) => (
+  Link: ({ children, href, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
     <a href={href} {...props}>
       {children}
     </a>
@@ -19,16 +23,8 @@ import Pagination from "../../resources/js/Components/Pagination";
  * The page window used to be rendered by a Blade component. It now lives
  * here, so this is where the ellipses and adjacent-page rules are pinned.
  */
-const paginator = (overrides = {}) => ({
-  current_page: 1,
-  last_page: 6,
-  total: 30,
-  from: 1,
-  to: 5,
-  path: "http://localhost/billing",
-  data: [],
-  ...overrides,
-});
+const paginator = (overrides: Partial<Paginator<unknown>> = {}) =>
+  fixtures.paginator<unknown>({ last_page: 6, total: 30, from: 1, to: 5, ...overrides });
 
 const pageLinks = () =>
   screen

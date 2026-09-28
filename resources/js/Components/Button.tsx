@@ -1,3 +1,5 @@
+import type { ButtonHTMLAttributes } from "react";
+
 import { SpinnerIcon } from "./Icons";
 
 const variants = {
@@ -10,7 +12,14 @@ const variants = {
   outlineDanger:
     "border border-red-200 bg-white text-red-600 hover:bg-red-50 focus-visible:outline-red-400",
   muted: "cursor-default bg-gray-100 text-gray-400",
-};
+} as const;
+
+export type ButtonVariant = keyof typeof variants;
+
+interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: ButtonVariant;
+  busy?: boolean;
+}
 
 export default function Button({
   variant = "primary",
@@ -19,7 +28,7 @@ export default function Button({
   className = "",
   children,
   ...props
-}) {
+}: ButtonProps) {
   return (
     <button
       type="button"
