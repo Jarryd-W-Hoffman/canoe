@@ -132,3 +132,26 @@ it('reports no method when Paddle knows of none', function () {
 
     expect(portalPaymentMethod($this)['hasPaymentMethod'])->toBeFalse();
 });
+
+it('shows the card that paid, not one declined before it', function () {
+    // Paddle lists a transaction's payment attempts newest first: here the
+    // customer's first card was declined and they paid with a second.
+    $this->paymentMethodTransactions = [[
+        'id' => 'txn_retried',
+        'created_at' => '2026-09-20T10:00:00Z',
+        'status' => 'completed',
+        'origin' => 'web',
+        'payments' => [
+            ['status' => 'captured', 'method_details' => [
+                'type' => 'card',
+                'card' => ['type' => 'visa', 'last4' => '4242', 'expiry_month' => 3, 'expiry_year' => 2031],
+            ]],
+            ['status' => 'error', 'method_details' => [
+                'type' => 'card',
+                'card' => ['type' => 'mastercard', 'last4' => '0002', 'expiry_month' => 1, 'expiry_year' => 2027],
+            ]],
+        ],
+    ]];
+
+    expect(portalPaymentMethod($this)['last4'])->toBe('4242');
+});
