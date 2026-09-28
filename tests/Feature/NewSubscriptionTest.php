@@ -19,6 +19,8 @@ it('creates a checkout session for the requested plan', function () {
 });
 
 it('creates a checkout session with the requested seat quantity', function () {
+    $this->billPerSeat();
+
     $this->actingAs($this->user)->postJson('/'.BillKit::path().'/subscription', [
         'plan' => 'Pro',
         'interval' => 'yearly',

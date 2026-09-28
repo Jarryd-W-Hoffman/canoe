@@ -87,6 +87,69 @@ it('cancels a subscription on the spot', function () {
         ->and($subscription->fresh()->canceled())->toBeTrue();
 });
 
+it('schedules a pause and calls it off again', function () {
+    config(['billkit.pausing' => 'end_of_period']);
+
+    $user = $this->sandboxBillable();
+    $subscription = $this->subscribeByInvoice($user);
+
+    app(SubscriptionService::class)->pause($user);
+
+    expect($this->paddleSubscription($subscription)['scheduled_change']['action'] ?? null)->toBe('pause')
+        ->and($subscription->fresh()->onPausedGracePeriod())->toBeTrue();
+
+    app(SubscriptionService::class)->resume($user->fresh());
+
+    expect($this->paddleSubscription($subscription)['scheduled_change'])->toBeNull()
+        ->and($subscription->fresh()->onPausedGracePeriod())->toBeFalse();
+});
+
+it('pauses on the spot and resumes', function () {
+    config(['billkit.pausing' => 'immediately']);
+
+    $user = $this->sandboxBillable();
+    $subscription = $this->subscribeByInvoice($user);
+
+    $before = $this->paddleSubscription($subscription);
+
+    app(SubscriptionService::class)->pause($user);
+
+    expect($this->paddleSubscription($subscription)['status'])->toBe('paused')
+        ->and($subscription->fresh()->paused())->toBeTrue();
+
+    app(SubscriptionService::class)->resume($user->fresh());
+
+    $after = $this->paddleSubscription($subscription);
+
+    expect($after['status'])->toBe('active')
+        ->and($subscription->fresh()->paused())->toBeFalse();
+
+    // The portal warns that resuming starts a new billing period, charged at
+    // once. That is Paddle's behaviour, so it is pinned here: if Paddle ever
+    // carries the old period on instead, the warning has become untrue.
+    expect($after['current_billing_period']['starts_at'])
+        ->not->toBe($before['current_billing_period']['starts_at']);
+});
+
+it('bills a new period the moment a paused subscription resumes', function () {
+    config(['billkit.pausing' => 'immediately']);
+
+    $user = $this->sandboxBillable();
+    $subscription = $this->subscribeByInvoice($user);
+
+    $transactions = fn () => count(Cashier::api('GET', 'transactions', [
+        'subscription_id' => $subscription->paddle_id,
+    ])['data']);
+
+    app(SubscriptionService::class)->pause($user);
+
+    $whilePaused = $transactions();
+
+    app(SubscriptionService::class)->resume($user->fresh());
+
+    expect($this->waitFor(fn () => $transactions() > $whilePaused ? true : null))->toBeTrue();
+});
+
 it('reads the next payment Paddle has scheduled', function () {
     $user = $this->sandboxBillable();
     $subscription = $this->subscribeByInvoice($user);

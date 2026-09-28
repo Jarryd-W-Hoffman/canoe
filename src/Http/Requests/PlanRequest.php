@@ -5,6 +5,7 @@ namespace BillKit\Http\Requests;
 use BillKit\BillKit;
 use BillKit\Contracts\Billable;
 use BillKit\Enums\BillingInterval;
+use BillKit\Exceptions\BillingException;
 use BillKit\Plans\PlanOffering;
 use BillKit\Plans\ValidPlan;
 use LogicException;
@@ -38,7 +39,20 @@ abstract class PlanRequest extends BillableRequest
         return [
             'plan' => ['required', 'string', $this->rule],
             'interval' => ['required', BillingInterval::rule()],
-            'seats' => ['nullable', 'integer', 'min:1', 'max:'.$this->maxSeats()],
+            'seats' => $this->billable()->chargePerSeat()
+                ? ['nullable', 'integer', 'min:1', 'max:'.$this->maxSeats()]
+                // Not billed per seat: every subscription is for one.
+                : ['nullable', 'integer', 'in:1'],
+        ];
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'seats.in' => BillingException::seatsNotOffered()->getMessage(),
         ];
     }
 

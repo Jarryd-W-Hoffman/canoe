@@ -1,11 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// The page's shared props, which a test may change before rendering.
+const shared = vi.hoisted(() => ({ props: {} }));
 
 // The page is rendered on its own here, without an Inertia app around it:
 // the smoke test covers the real client against a real server render.
 vi.mock("@inertiajs/react", () => ({
-  usePage: () => ({ props: { brand: {}, appName: "Acme", flash: {} } }),
+  usePage: () => ({ props: shared.props }),
   Deferred: ({ children }) => children,
   router: { reload: vi.fn() },
 }));
@@ -50,7 +53,21 @@ const renderPortal = (overrides = {}) =>
     />
   );
 
+beforeEach(() => {
+  shared.props = { brand: {}, appName: "Acme", flash: {} };
+});
+
 describe("Portal", () => {
+  it("offers a way back to the application instead of a breadcrumb", () => {
+    renderPortal();
+
+    expect(screen.getByRole("link", { name: "Return to application" })).toHaveAttribute(
+      "href",
+      "/dashboard"
+    );
+    expect(screen.queryByText("Dashboard")).not.toBeInTheDocument();
+  });
+
   it("lets a customer whose payment failed cancel", () => {
     renderPortal({ state: "past_due" });
 
@@ -76,5 +93,152 @@ describe("Portal", () => {
 
     expect(screen.getByText(/new price applies from your next renewal/)).toBeInTheDocument();
     expect(screen.queryByText(/prorate/)).not.toBeInTheDocument();
+  });
+
+  it("explains a next payment that account credit pays for", () => {
+    renderPortal({
+      nextPayment: {
+        amount: "$0.00",
+        total: "$69.00",
+        credit: "$69.00",
+        coveredByCredit: true,
+        date: "2026-10-28T06:30:02.562Z",
+      },
+    });
+
+    expect(screen.getByText(/Next payment:/)).toHaveTextContent("$0.00");
+    expect(screen.getByText("Your $69.00 renewal is covered by your account credit.")).toBeInTheDocument();
+  });
+
+  describe("choosing seats", () => {
+    const perSeat = { enabled: true, count: 1, label: "user", max: 5 };
+
+    it("lets a new subscriber choose how many seats to buy", async () => {
+      window.Paddle.Checkout.open = vi.fn();
+      global.fetch = vi.fn(() =>
+        Promise.resolve({ ok: true, json: () => Promise.resolve({ checkout: { items: [] } }) })
+      );
+
+      renderPortal({
+        state: "none",
+        subscribed: false,
+        currentPlan: null,
+        seat: perSeat,
+        routes: { subscribe: "/billing/user/1/subscription" },
+      });
+
+      await userEvent.click(screen.getByRole("button", { name: "Add one user" }));
+      await userEvent.click(screen.getByRole("button", { name: "Add one user" }));
+      await userEvent.click(screen.getByRole("button", { name: "Subscribe" }));
+
+      const [, options] = global.fetch.mock.calls.find(([url]) => url === "/billing/user/1/subscription");
+
+      expect(JSON.parse(options.body).seats).toBe(3);
+    });
+
+    it("offers no seat choice when seats are not billed", () => {
+      renderPortal({ state: "none", subscribed: false, currentPlan: null });
+
+      expect(screen.queryByText(/How many/)).not.toBeInTheDocument();
+    });
+
+    it("leaves a subscriber's seats to the seat manager", () => {
+      renderPortal({ seat: perSeat });
+
+      expect(screen.queryByText(/How many/)).not.toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Manage seats" })).toBeInTheDocument();
+    });
+  });
+
+  describe("pausing", () => {
+    it("offers no pause when the application does not", () => {
+      renderPortal({ pausing: "off" });
+
+      expect(screen.queryByRole("button", { name: "Pause subscription" })).not.toBeInTheDocument();
+    });
+
+    it("offers a pause, and says when it takes effect", async () => {
+      renderPortal({ pausing: "end_of_period" });
+
+      await userEvent.click(screen.getByRole("button", { name: "Pause subscription" }));
+
+      expect(screen.getByRole("dialog", { name: "Pause subscription?" })).toHaveTextContent(
+        /pause at the end of your current billing period/
+      );
+    });
+
+    it("does not offer a pause to a customer whose payment failed", () => {
+      renderPortal({ pausing: "end_of_period", state: "past_due" });
+
+      expect(screen.queryByRole("button", { name: "Pause subscription" })).not.toBeInTheDocument();
+    });
+
+    it("warns before resuming a paused subscription that it charges straight away", async () => {
+      renderPortal({ state: "paused", customer: { cancelsAt: null, pausedAt: "2026-09-01 00:00:00" } });
+
+      await userEvent.click(screen.getByRole("button", { name: "Resume subscription" }));
+
+      expect(screen.getByRole("dialog", { name: "Resume subscription?" })).toHaveTextContent(
+        /charged for it straight away/
+      );
+    });
+
+    it("calls off a scheduled pause without asking, since it charges nothing", async () => {
+      global.fetch = vi.fn(() => Promise.resolve({ ok: true, json: () => Promise.resolve({ status: "ok" }) }));
+
+      renderPortal({
+        state: "onPausedGracePeriod",
+        routes: { resume: "/billing/user/1/subscription/resume" },
+        customer: { cancelsAt: null, pausedAt: "2026-10-28 01:46:17" },
+      });
+
+      await userEvent.click(screen.getByRole("button", { name: "Resume subscription" }));
+
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(global.fetch).toHaveBeenCalledWith("/billing/user/1/subscription/resume", expect.anything());
+    });
+
+    it("says when a scheduled pause starts, and lets the customer call it off", () => {
+      renderPortal({
+        pausing: "end_of_period",
+        state: "onPausedGracePeriod",
+        customer: { cancelsAt: null, pausedAt: "2026-10-28 01:46:17" },
+      });
+
+      expect(screen.getByText(/Your subscription will pause on/)).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Resume subscription" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Pause subscription" })).not.toBeInTheDocument();
+    });
+  });
+
+  describe("header branding", () => {
+    const withBrand = (display, logo = "/logo.svg") => {
+      shared.props.brand = { logo, display };
+
+      renderPortal();
+
+      return screen.getByRole("banner");
+    };
+
+    it("shows the logo and the name", () => {
+      const header = withBrand("both");
+
+      expect(header.querySelector('img[src="/logo.svg"]')).toBeInTheDocument();
+      expect(header).toHaveTextContent("Acme");
+    });
+
+    it("shows the logo alone, named for screen readers", () => {
+      const header = withBrand("logo");
+
+      expect(screen.getByRole("img", { name: "Acme" })).toHaveAttribute("src", "/logo.svg");
+      expect(header).not.toHaveTextContent("Acme");
+    });
+
+    it("shows the name alone", () => {
+      const header = withBrand("name");
+
+      expect(header.querySelector("img")).not.toBeInTheDocument();
+      expect(header).toHaveTextContent("Acme");
+    });
   });
 });

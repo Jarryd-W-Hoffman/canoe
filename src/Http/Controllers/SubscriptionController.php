@@ -53,7 +53,18 @@ class SubscriptionController extends Controller
     }
 
     /**
-     * Call off a cancelation that has not yet taken effect.
+     * Pause the subscription, as the configured pause policy says.
+     */
+    public function pause(BillableRequest $request): JsonResponse
+    {
+        $this->subscriptions->pause($request->billable());
+
+        return response()->json(['status' => 'ok']);
+    }
+
+    /**
+     * Call off a cancellation or pause that has not yet taken effect, or
+     * start a paused subscription again.
      */
     public function resume(BillableRequest $request): JsonResponse
     {

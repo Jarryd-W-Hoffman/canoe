@@ -6,6 +6,7 @@ use BillKit\Billables\BillableConfiguration;
 use BillKit\Billables\BillableRegistry;
 use BillKit\Contracts\Billable;
 use BillKit\Enums\CancellationPolicy;
+use BillKit\Enums\PausePolicy;
 use BillKit\Enums\ProrationBehavior;
 use Illuminate\Database\Eloquent\Model;
 
@@ -117,6 +118,14 @@ class BillKit
     }
 
     /**
+     * Whether, and how, the portal lets a customer pause.
+     */
+    public static function pausePolicy(): PausePolicy
+    {
+        return PausePolicy::parse(config('billkit.pausing'));
+    }
+
+    /**
      * Whether a past-due customer keeps access to routes guarded by the
      * "subscribed" middleware while Paddle retries their payment.
      */
@@ -173,6 +182,23 @@ class BillKit
     public static function brandLogo(): ?string
     {
         return config('billkit.brand.logo');
+    }
+
+    /**
+     * What the portal header shows: "both", "logo" or "name".
+     *
+     * Without a logo there is only the name to show, and an unknown value
+     * shows both, as the header always has.
+     */
+    public static function brandDisplay(): string
+    {
+        if (! static::brandLogo()) {
+            return 'name';
+        }
+
+        $display = config('billkit.brand.display', 'both');
+
+        return in_array($display, ['both', 'logo', 'name'], true) ? $display : 'both';
     }
 
     public static function dashboardUrl(): string

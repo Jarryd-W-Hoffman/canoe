@@ -134,13 +134,20 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
 
 'brand' => [
     'color' => env('BILLKIT_BRAND_COLOR', '#10b981'),
-    'logo' => null,
+    'logo' => env('BILLKIT_BRAND_LOGO'),
+    // "both", "logo" or "name": what the portal header shows.
+    'display' => env('BILLKIT_BRAND_DISPLAY', 'both'),
 ],
 
 'dashboard_url' => env('BILLKIT_DASHBOARD_URL', '/dashboard'),
 'terms_url' => env('BILLKIT_TERMS_URL'),
 'privacy_url' => env('BILLKIT_PRIVACY_URL'),
 ```
+
+The portal header shows your logo beside your application's name by default.
+Set `BILLKIT_BRAND_DISPLAY` to `logo` to show the logo alone — it keeps its
+proportions, so a wide wordmark works — or to `name` to show the name alone.
+Without a logo the name is shown whatever the setting says.
 
 ### Authorizing access
 
@@ -408,6 +415,16 @@ A subscription may have up to `max_seats` seats, 100 by default. Paddle caps
 the quantity of each price at 100 too, unless the price is configured to
 allow more, so raise the limit on your Paddle prices when you raise it here.
 
+Without `charge_per_seat`, every subscription is for one: BillKit refuses a
+request for more seats, and opens the checkout for a quantity of one.
+
+Paddle's checkout, though, shows a quantity control the customer can change,
+and Paddle offers no checkout setting to hide it. What locks it is the price:
+give each price a minimum and maximum quantity in Paddle, and the checkout
+will not let the customer go outside them. For a billable not billed per
+seat, set both to `1` and the quantity cannot be changed at all; for one
+that is, set the minimum to `1` and the maximum to your `max_seats`.
+
 ### Customizing plan eligibility
 
 In `App\Providers\BillKitServiceProvider`:
@@ -565,6 +582,33 @@ which is what makes it a way out of both of those.
 
 Whether Paddle refunds any of the unused period is decided by your Paddle
 account, not by BillKit.
+
+### Pausing
+
+A customer can pause instead of cancel, if you offer it:
+
+```dotenv
+BILLKIT_PAUSING=end_of_period   # or immediately; off by default
+```
+
+With `end_of_period` the subscription keeps running until the period the
+customer paid for ends, then pauses; the portal says when, and the customer
+can call it off until then. With `immediately` it pauses on the spot. A paused
+subscription is not billed, and the customer resumes it from the portal.
+
+Only a running subscription can pause. One whose payment failed, one set to
+cancel, and one already paused or set to pause are refused, each with a
+message saying what to do instead.
+
+What Paddle does on the way back shapes which to choose. Resuming a paused
+subscription starts a new billing period that day and bills it straight away,
+and the portal asks the customer to confirm that before it charges them. So
+pausing `immediately` gives up whatever is left of the period already paid
+for — Paddle credits nothing for it — and the portal says so before the
+customer pauses. `end_of_period` gives up nothing.
+
+The `subscribed` middleware treats a paused customer as not paying, and sends
+them to billing with a `reason` of `paused`.
 
 ### Proration
 

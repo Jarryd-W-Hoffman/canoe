@@ -33,6 +33,16 @@ abstract class TestCase extends Orchestra
     }
 
     /**
+     * Bill the user billable per seat, or not.
+     */
+    protected function billPerSeat(bool $enabled = true): void
+    {
+        config()->set('billkit.billables.user.charge_per_seat', $enabled);
+
+        $this->app->forgetInstance(\BillKit\Billables\BillableRegistry::class);
+    }
+
+    /**
      * Whether Paddle is faked. Only the sandbox suite talks to the real one.
      */
     protected function fakesPaddle(): bool
@@ -211,6 +221,29 @@ abstract class TestCase extends Orchestra
                             ];
                         }, $items),
                     ],
+                ]]);
+            },
+
+            // Pause a subscription.
+            'sandbox-api.paddle.com/subscriptions/*/pause' => function (HttpRequest $request) {
+                // Paddle answers an immediate pause with a paused subscription
+                // and a paused_at, and a scheduled one with a still-active
+                // subscription and a scheduled change.
+                $immediately = ($request['effective_from'] ?? null) === 'immediately';
+
+                return Http::response(['data' => [
+                    'id' => 'sub_test',
+                    'status' => $immediately ? 'paused' : 'active',
+                    'paused_at' => $immediately ? now()->toRfc3339String() : null,
+                    'scheduled_change' => $immediately ? null : [
+                        'action' => 'pause',
+                        'effective_at' => now()->addDays(30)->toRfc3339String(),
+                    ],
+                    'items' => [[
+                        'status' => 'active',
+                        'quantity' => 1,
+                        'price' => ['id' => 'pri_starter_monthly', 'product_id' => 'pro_test'],
+                    ]],
                 ]]);
             },
 

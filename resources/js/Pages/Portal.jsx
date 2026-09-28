@@ -4,20 +4,25 @@ import { useCallback, useMemo, useState } from "react";
 import Banner from "../Components/Banner";
 import Button from "../Components/Button";
 import ConfirmDialog from "../Components/ConfirmDialog";
+import { ArrowLeftIcon } from "../Components/Icons";
 import IntervalToggle from "../Components/IntervalToggle";
 import InvoiceTable from "../Components/InvoiceTable";
 import PlanCard from "../Components/PlanCard";
 import SeatManager from "../Components/SeatManager";
+import SeatStepper from "../Components/SeatStepper";
 import Skeleton from "../Components/Skeleton";
 import Toast from "../Components/Toast";
 import { request } from "../lib/api";
 import {
   cancellationChoiceMessage,
   cancellationMessage,
+  creditNote,
+  pauseMessage,
   prorationNotice,
+  resumeFromPauseMessage,
   prorationSummary,
 } from "../lib/billingCopy";
-import { formatDate } from "../lib/format";
+import { formatDate, plural } from "../lib/format";
 import { usePaddleCheckout } from "../lib/usePaddleCheckout";
 import { useRetainedValue } from "../lib/useMountTransition";
 
@@ -34,6 +39,7 @@ export default function Portal(props) {
     seat,
     invoices,
     cancellation,
+    pausing,
     proration,
     paymentMethod,
     nextPayment,
@@ -47,10 +53,22 @@ export default function Portal(props) {
 
   const { brand, appName, flash } = usePage().props;
 
+  // The server has already fallen back to the name where there is no logo.
+  const showLogo = Boolean(brand?.logo) && brand?.display !== "name";
+  const showName = !showLogo || brand?.display !== "logo";
+
   const [interval, setInterval] = useState(defaultInterval);
   const [error, setError] = useState(flash?.error ?? null);
   const [busy, setBusy] = useState(null);
   const [confirming, setConfirming] = useState(null);
+
+  // The seats a new subscriber chooses before checking out. A subscriber
+  // changes theirs with the seat manager instead.
+  const [newSeats, setNewSeats] = useState(1);
+
+  const choosesSeats = seat.enabled && !currentPlan;
+
+  const seatsShown = choosesSeats ? newSeats : seat.count;
 
   // The dialog is closed by taking its subject away, but it is still on
   // screen while it fades, so it keeps rendering what it last asked about.
@@ -79,6 +97,14 @@ export default function Portal(props) {
   // A paused subscription still belongs to the customer, but nothing can be
   // changed on it until it is running again.
   const paused = state === "paused";
+
+  // Only a running, paid-up subscription can pause, and only if the
+  // application offers it.
+  const canPause =
+    Boolean(currentPlan) &&
+    Boolean(pausing) &&
+    pausing !== "off" &&
+    (state === "active" || state === "trialing");
 
   const cancellationTimings = cancellation?.timings ?? ["end_of_period"];
 
@@ -110,7 +136,7 @@ export default function Portal(props) {
         body: {
           plan: plan.name,
           interval,
-          seats: seat.enabled ? seat.count : 1,
+          seats: seat.enabled ? seatsShown : 1,
         },
       });
 
@@ -154,12 +180,27 @@ export default function Portal(props) {
       router.reload();
     });
 
+  const pauseSubscription = () =>
+    perform("pause", async () => {
+      await request(routes.pause, { method: "PUT" });
+
+      setConfirming(null);
+      router.reload();
+    });
+
   const resumeSubscription = () =>
     perform("resume", async () => {
       await request(routes.resume, { method: "PUT" });
 
+      setConfirming(null);
       router.reload();
     });
+
+  // Calling off a scheduled cancellation or pause costs nothing, but a paused
+  // subscription resumes into a new billing period that is charged at once,
+  // so that is confirmed first.
+  const requestResume = () =>
+    paused ? setConfirming({ kind: "resume" }) : resumeSubscription();
 
   const updatePaymentMethod = () =>
     perform("payment-method", async () => {
@@ -210,17 +251,24 @@ export default function Portal(props) {
             href={dashboardUrl}
             className="flex items-center gap-3 text-base font-semibold text-gray-900"
           >
-            {brand?.logo && <img src={brand.logo} alt="" className="h-7 w-7" />}
-            <span>{appName}</span>
+            {showLogo && (
+              <img
+                src={brand.logo}
+                // Beside the name the logo is decoration; alone it is the name.
+                alt={showName ? "" : appName}
+                className="h-7 w-auto"
+              />
+            )}
+            {showName && <span>{appName}</span>}
           </a>
 
-          <nav className="flex items-center gap-2 text-sm">
-            <a href={dashboardUrl} className="text-gray-500 transition-colors hover:text-gray-900">
-              Dashboard
-            </a>
-            <span className="text-gray-300">/</span>
-            <span className="font-medium text-gray-900">Billing</span>
-          </nav>
+          <a
+            href={dashboardUrl}
+            className="inline-flex items-center gap-2 rounded-lg py-2 text-sm font-medium text-gray-600 transition-colors hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-400"
+          >
+            <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
+            Return to application
+          </a>
         </div>
       </header>
 
@@ -275,6 +323,9 @@ export default function Portal(props) {
                         {formatDate(nextPayment.date)}
                       </p>
                     )}
+                    {nextPayment?.credit && (
+                      <p className="text-xs text-gray-500">{creditNote(nextPayment)}</p>
+                    )}
                     {lastPayment && !nextPayment && (
                       <p>
                         Last payment:{" "}
@@ -298,6 +349,15 @@ export default function Portal(props) {
               </div>
 
               <div className="flex flex-col items-start gap-3 sm:items-end">
+                {canPause && (
+                  <Button
+                    variant="secondary"
+                    onClick={() => setConfirming({ kind: "pause" })}
+                  >
+                    Pause subscription
+                  </Button>
+                )}
+
                 {/* A customer whose payment failed can still walk away. */}
                 {currentPlan && (state === "active" || state === "trialing" || pastDue) && (
                   <Button
@@ -308,11 +368,11 @@ export default function Portal(props) {
                   </Button>
                 )}
 
-                {currentPlan && (state === "onGracePeriod" || paused) && (
+                {currentPlan && (state === "onGracePeriod" || state === "onPausedGracePeriod" || paused) && (
                   <Button
                     variant={paused ? "primary" : "secondary"}
                     busy={busy === "resume"}
-                    onClick={resumeSubscription}
+                    onClick={requestResume}
                   >
                     Resume subscription
                   </Button>
@@ -355,6 +415,22 @@ export default function Portal(props) {
                 </Banner>
               )}
 
+              {state === "onPausedGracePeriod" && (
+                <Banner tone="amber">
+                  {customer.pausedAt ? (
+                    <p>
+                      Your subscription will pause on{" "}
+                      <span className="font-semibold">
+                        {formatDate(customer.pausedAt)}
+                      </span>
+                      . Resume it to keep it running.
+                    </p>
+                  ) : (
+                    <p>Your subscription is set to pause. Resume it to keep it running.</p>
+                  )}
+                </Banner>
+              )}
+
               {state === "onGracePeriod" && (
                 <Banner tone="amber">
                   {customer.cancelsAt ? (
@@ -392,12 +468,27 @@ export default function Portal(props) {
             />
           </div>
 
+          {choosesSeats && (
+            <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+              <p className="text-sm font-medium text-gray-900">
+                How many {plural(2, seat.label)}?
+              </p>
+              <SeatStepper
+                value={newSeats}
+                onChange={setNewSeats}
+                label={seat.label}
+                max={seat.max}
+              />
+            </div>
+          )}
+
           <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {visiblePlans.map((plan) => (
               <PlanCard
                 key={`${plan.name}-${plan.interval}`}
                 plan={plan}
                 seat={seat}
+                seats={seatsShown}
                 subscribed={subscribed}
                 pastDue={pastDue}
                 paused={paused}
@@ -532,6 +623,30 @@ export default function Portal(props) {
                 trialEndsAt: trial.endsAt,
               })}
         </p>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={confirming?.kind === "pause"}
+        title="Pause subscription?"
+        confirmLabel="Pause subscription"
+        cancelLabel="Keep it running"
+        busy={busy === "pause"}
+        onConfirm={pauseSubscription}
+        onClose={() => setConfirming(null)}
+      >
+        <p>{pauseMessage({ state, timing: pausing })}</p>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={confirming?.kind === "resume"}
+        title="Resume subscription?"
+        confirmLabel="Resume and pay"
+        cancelLabel="Stay paused"
+        busy={busy === "resume"}
+        onConfirm={resumeSubscription}
+        onClose={() => setConfirming(null)}
+      >
+        <p>{resumeFromPauseMessage()}</p>
       </ConfirmDialog>
 
       <ConfirmDialog

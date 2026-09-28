@@ -49,6 +49,11 @@ it('lets an application swap in its own service implementation', function () {
             return false;
         }
 
+        public function isPaused(Billable $billable): bool
+        {
+            return false;
+        }
+
         public function eligibleForTrial(Billable $billable): bool
         {
             return false;
@@ -62,6 +67,8 @@ it('lets an application swap in its own service implementation', function () {
         public function changePlan(Billable $billable, PlanOffering $offering, ?int $seats = null): void {}
 
         public function cancel(Billable $billable, ?CancellationTiming $timing = null): void {}
+
+        public function pause(Billable $billable): void {}
 
         public function resume(Billable $billable): void {}
 

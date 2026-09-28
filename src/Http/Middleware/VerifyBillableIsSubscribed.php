@@ -64,6 +64,10 @@ class VerifyBillableIsSubscribed
                 : $next($request);
         }
 
+        if ($this->subscriptions->isPaused($billable)) {
+            return $this->turnAway($request, $billable, 'paused', 'Your subscription is paused. Resume it to keep using this.');
+        }
+
         if (! $this->subscriptions->isSubscribed($billable)) {
             return $this->turnAway($request, $billable, 'not_subscribed', 'You are not subscribed.');
         }

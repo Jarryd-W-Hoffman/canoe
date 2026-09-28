@@ -44,12 +44,16 @@ it('opens the payment method checkout in the configured locale too', function ()
 });
 
 it('caps seats at 100 by default, as Paddle does', function () {
+    $this->billPerSeat();
+
     subscribeWith(['seats' => 100])->assertOk();
 
     subscribeWith(['seats' => 101])->assertStatus(422)->assertJsonValidationErrors('seats');
 });
 
 it('caps seats at the maximum configured for the billable', function () {
+    $this->billPerSeat();
+
     config(['billkit.billables.user.max_seats' => 250]);
 
     subscribeWith(['seats' => 250])->assertOk();
@@ -58,6 +62,8 @@ it('caps seats at the maximum configured for the billable', function () {
 });
 
 it('caps the seats a plan change asks for too', function () {
+    $this->billPerSeat();
+
     config(['billkit.billables.user.max_seats' => 5]);
 
     $this->createSubscription($this->user);

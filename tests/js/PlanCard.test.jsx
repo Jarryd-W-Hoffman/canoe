@@ -69,9 +69,32 @@ describe("PlanCard", () => {
   });
 
   it("prices per seat when the billable is billed per seat", () => {
-    renderCard({ seat: { enabled: true, count: 3, label: "member" } });
+    renderCard({
+      plan: plan({ rawTotal: 2900, currency: "USD" }),
+      seat: { enabled: true, count: 3, label: "member" },
+    });
 
-    expect(screen.getByText("/ members / month")).toBeInTheDocument();
+    // The previewed price is one seat's; three members cost three times it.
+    expect(screen.getByText("per member / month", { exact: false })).toBeInTheDocument();
+    expect(screen.getByText(/\$87\.00 \/ month for 3 members/)).toBeInTheDocument();
+  });
+
+  it("shows no total for a single seat", () => {
+    renderCard({
+      plan: plan({ rawTotal: 2900, currency: "USD" }),
+      seat: { enabled: true, count: 1, label: "member" },
+    });
+
+    expect(screen.queryByText(/for 1 member/)).not.toBeInTheDocument();
+  });
+
+  it("prices a currency without cents by its own units", () => {
+    renderCard({
+      plan: plan({ price: "¥1,000", rawTotal: 1000, currency: "JPY" }),
+      seat: { enabled: true, count: 2, label: "member" },
+    });
+
+    expect(screen.getByText(/2,000 \/ month for 2 members/)).toBeInTheDocument();
   });
 
   it("says so when Paddle did not return a price", () => {

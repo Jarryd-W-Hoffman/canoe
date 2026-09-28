@@ -69,7 +69,7 @@ it('has nothing to resume on a healthy subscription', function () {
 
     $this->actingAs($this->user)->putJson('/billing/subscription/resume')
         ->assertStatus(409)
-        ->assertJsonPath('message', 'Your subscription is not scheduled to be canceled.');
+        ->assertJsonPath('message', 'There is nothing to resume: your subscription is running as normal.');
 });
 
 it('forgets the plan once the subscription is truly cancelled', function () {

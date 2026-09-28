@@ -1,5 +1,6 @@
 import Pagination from "./Pagination";
 import { ClockIcon } from "./Icons";
+import { creditNote } from "../lib/billingCopy";
 import { formatDate } from "../lib/format";
 
 function UpcomingRow({ invoice }) {
@@ -15,7 +16,12 @@ function UpcomingRow({ invoice }) {
         </span>
       </td>
       <td className="px-6 py-4 text-gray-500">{formatDate(invoice.startsAt)}</td>
-      <td className="px-6 py-4 text-gray-700">{invoice.due}</td>
+      <td className="px-6 py-4 text-gray-700">
+        {invoice.due}
+        {invoice.credit && (
+          <span className="mt-1 block text-xs text-gray-500">{creditNote(invoice)}</span>
+        )}
+      </td>
       <td className="px-6 py-4 text-right">
         <span className="inline-flex items-center gap-1.5 font-medium text-gray-400">
           <ClockIcon className="h-4 w-4" />

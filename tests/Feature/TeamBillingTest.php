@@ -49,6 +49,7 @@ it('hands the team portal urls that act on the team', function () {
         'subscribe' => url($this->teamUrl.'/subscription'),
         'changePlan' => url($this->teamUrl.'/subscription'),
         'cancel' => url($this->teamUrl.'/subscription/cancel'),
+        'pause' => url($this->teamUrl.'/subscription/pause'),
         'resume' => url($this->teamUrl.'/subscription/resume'),
         'paymentMethod' => url($this->teamUrl.'/subscription/payment-method'),
         'pendingCheckout' => url($this->teamUrl.'/pending-checkout'),

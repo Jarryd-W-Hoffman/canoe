@@ -91,6 +91,8 @@ class PortalService implements PortalServiceContract
                     BillKit::cancellationPolicy()->timings(),
                 ),
             ],
+            // Whether the customer may pause, and when a pause takes effect.
+            'pausing' => BillKit::pausePolicy()->value,
             // How a plan change is billed, so the portal describes the charge
             // the customer will actually see.
             'proration' => BillKit::prorates()->value,
@@ -106,8 +108,10 @@ class PortalService implements PortalServiceContract
             'lastPayment' => Inertia::defer(
                 fn () => $this->payment($subscription ? $this->subscriptions->lastPayment($subscription) : null), 'payments',
             ),
+            // Built from the upcoming invoice, which carries the account credit
+            // that may pay for it, rather than from a second call to Paddle.
             'nextPayment' => Inertia::defer(
-                fn () => $this->payment($subscription ? $this->paddle->nextPayment($subscription) : null), 'payments',
+                fn () => $this->presentNextPayment($upcoming()), 'payments',
             ),
             'paymentMethod' => Inertia::defer(
                 fn () => $this->paymentMethods->currentFor($billable)->toArray(), 'payment-method',
@@ -158,6 +162,7 @@ class PortalService implements PortalServiceContract
             'subscribe' => $route('subscription.store'),
             'changePlan' => $route('subscription.update'),
             'cancel' => $route('subscription.cancel'),
+            'pause' => $route('subscription.pause'),
             'resume' => $route('subscription.resume'),
             'paymentMethod' => $route('subscription.payment-method.update'),
             'pendingCheckout' => $route('pending-checkout.store'),
@@ -209,6 +214,23 @@ class PortalService implements PortalServiceContract
             /** @var TValue $value */
             return $value;
         };
+    }
+
+    /**
+     * The next payment, with the account credit that pays part or all of it.
+     *
+     * @return array<string, mixed>|null
+     */
+    protected function presentNextPayment(?UpcomingInvoice $upcoming): ?array
+    {
+        return $upcoming ? [
+            'amount' => $upcoming->due,
+            'total' => $upcoming->total,
+            'credit' => $upcoming->credit,
+            'coveredByCredit' => $upcoming->coveredByCredit,
+            'currency' => $upcoming->currency,
+            'date' => $upcoming->startsAt,
+        ] : null;
     }
 
     /**

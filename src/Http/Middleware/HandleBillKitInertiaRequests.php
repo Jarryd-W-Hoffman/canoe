@@ -41,6 +41,7 @@ class HandleBillKitInertiaRequests extends Middleware
             'brand' => [
                 'color' => BillKit::brandColor(),
                 'logo' => BillKit::brandLogo(),
+                'display' => BillKit::brandDisplay(),
             ],
             'paddle' => BillKit::paddleConfiguration(),
             'appName' => config('app.name', 'Billing'),
