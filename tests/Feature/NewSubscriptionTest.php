@@ -55,3 +55,36 @@ it('rejects new subscriptions when already subscribed', function () {
         ->assertStatus(409)
         ->assertJsonPath('message', 'You are already subscribed.');
 });
+
+it('rejects a second checkout while the first waits on Paddle', function () {
+    // The customer has paid, and the portal is waiting for the webhook that
+    // creates their subscription. Until it arrives they are not subscribed,
+    // so without this a plan card would sell them a second subscription.
+    $this->createCustomer($this->user)->forceFill([
+        'pending_checkout_id' => 'chk_paid',
+        'pending_checkout_at' => now(),
+    ])->save();
+
+    $this->actingAs($this->user)->postJson('/'.BillKit::path().'/subscription', [
+        'plan' => 'Pro',
+        'interval' => 'monthly',
+    ])
+        ->assertStatus(409)
+        ->assertJsonPath('message', 'We are still confirming your last payment. Your subscription will appear shortly.');
+});
+
+it('lets the customer check out again once a lost checkout has expired', function () {
+    config(['billkit.pending_checkout_ttl' => 600]);
+
+    // The webhook never came, and the wait has run out, so the portal has
+    // stopped waiting and the customer may try again.
+    $this->createCustomer($this->user)->forceFill([
+        'pending_checkout_id' => 'chk_lost',
+        'pending_checkout_at' => now()->subMinutes(11),
+    ])->save();
+
+    $this->actingAs($this->user)->postJson('/'.BillKit::path().'/subscription', [
+        'plan' => 'Pro',
+        'interval' => 'monthly',
+    ])->assertOk();
+});

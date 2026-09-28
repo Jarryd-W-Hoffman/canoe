@@ -109,6 +109,23 @@ describe("Portal", () => {
     expect(screen.getByText("Your $69.00 renewal is covered by your account credit.")).toBeInTheDocument();
   });
 
+  it("sells no second subscription while the first payment is confirmed", () => {
+    vi.useFakeTimers();
+
+    renderPortal({
+      state: "pending",
+      subscribed: false,
+      currentPlan: null,
+      pendingCheckoutId: "chk_paid",
+    });
+
+    expect(screen.getByText(/We are confirming your payment/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Subscribe" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Confirming payment" })).toBeDisabled();
+
+    vi.useRealTimers();
+  });
+
   describe("account credit", () => {
     it("shows the credit the customer has, and what it is for", () => {
       renderPortal({ accountCredit: [{ amount: "$5,689.95", currency: "USD" }] });

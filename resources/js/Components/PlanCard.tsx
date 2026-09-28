@@ -28,6 +28,8 @@ interface PlanCardProps {
   subscribed: boolean;
   pastDue: boolean;
   paused?: boolean;
+  /** Set while a payment is confirmed, so no card offers another checkout. */
+  confirming?: boolean;
   seat: Seat;
   seats?: number;
   busy: boolean;
@@ -40,19 +42,23 @@ export default function PlanCard({
   subscribed,
   pastDue,
   paused = false,
+  confirming = false,
   seat,
   seats = seat.count,
   busy,
   onSelect,
 }: PlanCardProps) {
   const label = () => {
+    if (confirming) return "Confirming payment";
     if (paused) return isCurrent ? "Current plan" : "Resume to change plan";
     if (isCurrent && !pastDue) return "Current plan";
     if (pastDue) return "Update payment method";
     return subscribed ? "Change plan" : "Subscribe";
   };
 
-  const locked = paused || (isCurrent && !pastDue);
+  // While a payment is being confirmed the customer is about to be
+  // subscribed, so no card offers them another checkout.
+  const locked = confirming || paused || (isCurrent && !pastDue);
 
   // A plan may be billed per seat on its own account; one that does not say
   // follows the billable. The price Paddle previews is for one of the plan,
