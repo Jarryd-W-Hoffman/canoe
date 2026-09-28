@@ -1,10 +1,10 @@
 <?php
 
-namespace Payable\Contracts\Services;
+namespace BillKit\Contracts\Services;
 
-use Payable\Contracts\Billable;
-use Payable\Exceptions\BillingException;
-use Payable\Portal\PaymentMethod;
+use BillKit\Contracts\Billable;
+use BillKit\Exceptions\BillingException;
+use BillKit\Portal\PaymentMethod;
 
 /**
  * Reports and updates the payment method a subscription is billed on.

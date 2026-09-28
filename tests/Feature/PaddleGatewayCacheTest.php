@@ -1,24 +1,24 @@
 <?php
 
+use BillKit\Paddle\CachingPaddleGateway;
+use BillKit\Paddle\CashierPaddleGateway;
+use BillKit\Paddle\PaddleGateway;
 use Illuminate\Support\Facades\Http;
-use Payable\Paddle\CachingPaddleGateway;
-use Payable\Paddle\CashierPaddleGateway;
-use Payable\Paddle\PaddleGateway;
 
 it('talks to Paddle directly when no cache ttl is configured', function () {
-    config()->set('payable.cache.ttl', 0);
+    config()->set('billkit.cache.ttl', 0);
 
     expect(app(PaddleGateway::class))->toBeInstanceOf(CashierPaddleGateway::class);
 });
 
 it('wraps the gateway in the caching decorator once a ttl is configured', function () {
-    config()->set('payable.cache.ttl', 60);
+    config()->set('billkit.cache.ttl', 60);
 
     expect(app(PaddleGateway::class))->toBeInstanceOf(CachingPaddleGateway::class);
 });
 
 it('previews each set of prices only once while the cache is warm', function () {
-    config()->set('payable.cache.ttl', 60);
+    config()->set('billkit.cache.ttl', 60);
 
     $user = $this->createBillableUser();
 
@@ -35,7 +35,7 @@ it('previews each set of prices only once while the cache is warm', function () 
 });
 
 it('previews a different set of prices separately', function () {
-    config()->set('payable.cache.ttl', 60);
+    config()->set('billkit.cache.ttl', 60);
 
     $user = $this->createBillableUser();
 
@@ -51,7 +51,7 @@ it('previews a different set of prices separately', function () {
 });
 
 it('never caches payment methods, so a customer sees the one they just added', function () {
-    config()->set('payable.cache.ttl', 60);
+    config()->set('billkit.cache.ttl', 60);
 
     $user = $this->createBillableUser();
 
@@ -71,7 +71,15 @@ it('never caches payment methods, so a customer sees the one they just added', f
 });
 
 it('degrades to an empty answer when Paddle is unreachable', function () {
-    Http::fake(['sandbox-api.paddle.com/customers/*/payment-methods' => Http::response([], 500)]);
+    // A saved method Paddle would report if it answered, so an empty answer
+    // can only come from the failure.
+    $this->paymentMethods = [
+        ['type' => 'card', 'card' => ['type' => 'visa', 'last4' => '4242', 'expiry_month' => 1, 'expiry_year' => 2030]],
+    ];
+
+    $this->fakePaddleWith([
+        'sandbox-api.paddle.com/customers/*/payment-methods' => Http::response([], 500),
+    ]);
 
     expect(app(CashierPaddleGateway::class)->savedPaymentMethods('ctm_test_1'))->toBe([]);
 });

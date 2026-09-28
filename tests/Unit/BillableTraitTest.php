@@ -1,8 +1,8 @@
 <?php
 
-use Payable\Enums\BillingInterval;
-use Payable\Plans\PlanInventory;
-use Payable\Tests\User;
+use BillKit\Enums\BillingInterval;
+use BillKit\Plans\PlanInventory;
+use BillKit\Tests\User;
 
 it('resolves the current offering for a subscribed billable', function () {
     $user = $this->createBillableUser();
@@ -44,6 +44,6 @@ it('exposes billing configuration through the billable', function () {
 });
 
 it('guesses the billable type from the model instance', function () {
-    expect(Payable\Payable::guessBillableType($this->createBillableUser()))->toBe('user')
-        ->and(Payable\Payable::configurationFor(User::class)->model())->toBe(User::class);
+    expect(BillKit\BillKit::guessBillableType($this->createBillableUser()))->toBe('user')
+        ->and(BillKit\BillKit::configurationFor(User::class)->model())->toBe(User::class);
 });

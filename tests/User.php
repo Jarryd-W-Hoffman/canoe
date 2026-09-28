@@ -1,10 +1,10 @@
 <?php
 
-namespace Payable\Tests;
+namespace BillKit\Tests;
 
+use BillKit\Contracts\Billable;
+use BillKit\HasBilling;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Payable\Contracts\Billable;
-use Payable\HasBilling;
 
 class User extends Authenticatable implements Billable
 {

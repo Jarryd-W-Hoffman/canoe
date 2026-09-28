@@ -1,10 +1,10 @@
 <?php
 
-namespace Payable\Listeners;
+namespace BillKit\Listeners;
 
+use BillKit\Contracts\Billable;
+use BillKit\Contracts\Services\SubscriptionService;
 use Laravel\Paddle\Events\SubscriptionCreated;
-use Payable\Contracts\Billable;
-use Payable\Contracts\Services\SubscriptionService;
 
 /**
  * Settles a billable onto the subscription Paddle has just confirmed.

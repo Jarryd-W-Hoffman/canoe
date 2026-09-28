@@ -1,13 +1,13 @@
 <?php
 
-namespace Payable\Billables;
+namespace BillKit\Billables;
 
+use BillKit\Contracts\Billable;
+use BillKit\Plans\PlanInventory;
+use BillKit\Plans\PlanOffering;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
-use Payable\Contracts\Billable;
-use Payable\Plans\PlanInventory;
-use Payable\Plans\PlanOffering;
 
 /**
  * How one type of model is billed: the plans it may buy, how a request
@@ -154,7 +154,7 @@ class BillableConfiguration
      */
     public function dashboardUrl(): string
     {
-        return $this->dashboardUrl ?? config('payable.dashboard_url') ?? '/dashboard';
+        return $this->dashboardUrl ?? config('billkit.dashboard_url') ?? '/dashboard';
     }
 
     /**

@@ -1,7 +1,7 @@
 <?php
 
+use BillKit\Tests\TestCase;
 use Illuminate\Testing\TestResponse;
-use Payable\Tests\TestCase;
 
 uses(TestCase::class)->in(__DIR__);
 

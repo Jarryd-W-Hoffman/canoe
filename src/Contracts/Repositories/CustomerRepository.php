@@ -1,9 +1,9 @@
 <?php
 
-namespace Payable\Contracts\Repositories;
+namespace BillKit\Contracts\Repositories;
 
+use BillKit\Contracts\Billable;
 use Laravel\Paddle\Customer;
-use Payable\Contracts\Billable;
 
 /**
  * Access to the Paddle customer record behind a billable.

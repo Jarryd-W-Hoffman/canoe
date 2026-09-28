@@ -1,11 +1,11 @@
 <?php
 
-namespace Payable\Contracts\Services;
+namespace BillKit\Contracts\Services;
 
-use Payable\Contracts\Billable;
-use Payable\Enums\CancellationTiming;
-use Payable\Exceptions\BillingException;
-use Payable\Plans\PlanOffering;
+use BillKit\Contracts\Billable;
+use BillKit\Enums\CancellationTiming;
+use BillKit\Exceptions\BillingException;
+use BillKit\Plans\PlanOffering;
 
 /**
  * The subscription operations the billing portal offers a customer.

@@ -1,19 +1,19 @@
 <?php
 
-namespace Payable\Services;
+namespace BillKit\Services;
 
+use BillKit\BillKit;
+use BillKit\Contracts\Billable;
+use BillKit\Contracts\Repositories\SubscriptionRepository;
+use BillKit\Contracts\Services\CheckoutService;
+use BillKit\Contracts\Services\SubscriptionService as SubscriptionServiceContract;
+use BillKit\Enums\CancellationTiming;
+use BillKit\Enums\SubscriptionStatus;
+use BillKit\Exceptions\BillingException;
+use BillKit\Exceptions\PaddleRequestFailed;
+use BillKit\Plans\PlanOffering;
 use Laravel\Paddle\Exceptions\PaddleException;
 use Laravel\Paddle\Subscription;
-use Payable\Contracts\Billable;
-use Payable\Contracts\Repositories\SubscriptionRepository;
-use Payable\Contracts\Services\CheckoutService;
-use Payable\Contracts\Services\SubscriptionService as SubscriptionServiceContract;
-use Payable\Enums\CancellationTiming;
-use Payable\Enums\SubscriptionStatus;
-use Payable\Exceptions\BillingException;
-use Payable\Exceptions\PaddleRequestFailed;
-use Payable\Payable;
-use Payable\Plans\PlanOffering;
 
 class SubscriptionService implements SubscriptionServiceContract
 {
@@ -29,7 +29,7 @@ class SubscriptionService implements SubscriptionServiceContract
 
     public function eligibleForTrial(Billable $billable): bool
     {
-        if (! Payable::configurationFor($billable)?->allowsTrials()) {
+        if (! BillKit::configurationFor($billable)?->allowsTrials()) {
             return false;
         }
 
@@ -84,7 +84,7 @@ class SubscriptionService implements SubscriptionServiceContract
         // a trial is never granted by a swap.
         $priceId = $staying ? $currentPriceId : $offering->priceId;
 
-        $subscription->setProrationBehavior(Payable::prorates()->value);
+        $subscription->setProrationBehavior(BillKit::prorates()->value);
 
         PaddleRequestFailed::translating(
             'We are unable to update your plan right now.',
@@ -107,7 +107,7 @@ class SubscriptionService implements SubscriptionServiceContract
      */
     public function cancel(Billable $billable, ?CancellationTiming $timing = null): void
     {
-        $policy = Payable::cancellationPolicy();
+        $policy = BillKit::cancellationPolicy();
 
         $timing ??= $policy->default();
 
@@ -216,6 +216,6 @@ class SubscriptionService implements SubscriptionServiceContract
      */
     protected function assertEligible(Billable $billable, PlanOffering $offering): void
     {
-        Payable::configurationFor($billable)?->validatePlanEligibility($billable, $offering);
+        BillKit::configurationFor($billable)?->validatePlanEligibility($billable, $offering);
     }
 }

@@ -7,13 +7,13 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
  * Inertia forces a full page load when this changes, so it must change
  * only when the assets do. A hash of what was built does that, and every
  * server that publishes the same bundle reports the same version.
- * Payable::assetVersion() reads it, and ShippedAssetsTest recomputes it.
+ * BillKit::assetVersion() reads it, and ShippedAssetsTest recomputes it.
  */
-const directory = "public/vendor/payable";
+const directory = "public/vendor/billkit";
 
 const version = createHash("sha256")
-  .update(readFileSync(`${directory}/payable.js`))
-  .update(readFileSync(`${directory}/payable.css`))
+  .update(readFileSync(`${directory}/billkit.js`))
+  .update(readFileSync(`${directory}/billkit.css`))
   .digest("hex")
   .slice(0, 16);
 

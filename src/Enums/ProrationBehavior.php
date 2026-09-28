@@ -1,6 +1,6 @@
 <?php
 
-namespace Payable\Enums;
+namespace BillKit\Enums;
 
 /**
  * @link https://developer.paddle.com/concepts/subscriptions/proration

@@ -6,12 +6,12 @@ import Portal from "./Pages/Portal";
 const pages = { Portal };
 
 createInertiaApp({
-  progress: { color: "var(--payable-brand)" },
+  progress: { color: "var(--billkit-brand)" },
   resolve: (name) => {
     const page = pages[name];
 
     if (!page) {
-      throw new Error(`Payable has no page named [${name}].`);
+      throw new Error(`BillKit has no page named [${name}].`);
     }
 
     return page;

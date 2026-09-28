@@ -1,9 +1,9 @@
 <?php
 
-namespace Payable\Contracts\Services;
+namespace BillKit\Contracts\Services;
 
+use BillKit\Contracts\Billable;
 use Illuminate\Http\Request;
-use Payable\Contracts\Billable;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 /**

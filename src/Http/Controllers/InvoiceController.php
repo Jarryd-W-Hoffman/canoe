@@ -1,13 +1,13 @@
 <?php
 
-namespace Payable\Http\Controllers;
+namespace BillKit\Http\Controllers;
 
+use BillKit\Contracts\Services\BillableResolver;
+use BillKit\Contracts\Services\InvoiceService;
+use BillKit\Exceptions\BillingException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
-use Payable\Contracts\Services\BillableResolver;
-use Payable\Contracts\Services\InvoiceService;
-use Payable\Exceptions\BillingException;
 
 class InvoiceController extends Controller
 {
@@ -35,8 +35,8 @@ class InvoiceController extends Controller
             report($e);
 
             return redirect()
-                ->route('payable.portal', ['type' => $type, 'id' => $id])
-                ->with('payable_error', $e->getMessage());
+                ->route('billkit.portal', ['type' => $type, 'id' => $id])
+                ->with('billkit_error', $e->getMessage());
         }
     }
 }

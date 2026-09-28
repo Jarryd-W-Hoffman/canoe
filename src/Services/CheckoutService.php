@@ -1,15 +1,15 @@
 <?php
 
-namespace Payable\Services;
+namespace BillKit\Services;
 
+use BillKit\BillKit;
+use BillKit\Contracts\Billable;
+use BillKit\Contracts\Repositories\CustomerRepository;
+use BillKit\Contracts\Services\CheckoutService as CheckoutServiceContract;
+use BillKit\Exceptions\BillingException;
+use BillKit\Plans\PlanOffering;
 use Illuminate\Support\Carbon;
 use Laravel\Paddle\Subscription;
-use Payable\Contracts\Billable;
-use Payable\Contracts\Repositories\CustomerRepository;
-use Payable\Contracts\Services\CheckoutService as CheckoutServiceContract;
-use Payable\Exceptions\BillingException;
-use Payable\Payable;
-use Payable\Plans\PlanOffering;
 
 class CheckoutService implements CheckoutServiceContract
 {
@@ -31,7 +31,7 @@ class CheckoutService implements CheckoutServiceContract
                     'frameTarget' => 'checkout-container',
                     'frameInitialHeight' => '450',
                     'frameStyle' => 'width: 100%; min-width: 312px; background-color: transparent; border: none;',
-                    'locale' => Payable::checkoutLocale(),
+                    'locale' => BillKit::checkoutLocale(),
                     'allowLogout' => false,
                 ], fn ($value) => $value !== null),
                 'customer' => (object) [
@@ -98,7 +98,7 @@ class CheckoutService implements CheckoutServiceContract
             return null;
         }
 
-        $ttl = Payable::pendingCheckoutTtl();
+        $ttl = BillKit::pendingCheckoutTtl();
 
         if ($ttl < 1) {
             return $checkoutId;

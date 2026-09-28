@@ -1,12 +1,12 @@
 <?php
 
-namespace Payable\Repositories;
+namespace BillKit\Repositories;
 
+use BillKit\Contracts\Billable;
+use BillKit\Contracts\Repositories\TransactionRepository;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Transaction;
-use Payable\Contracts\Billable;
-use Payable\Contracts\Repositories\TransactionRepository;
 
 class EloquentTransactionRepository implements TransactionRepository
 {

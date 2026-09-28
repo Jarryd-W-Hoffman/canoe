@@ -1,8 +1,8 @@
 <?php
 
-namespace Payable\Http\Requests;
+namespace BillKit\Http\Requests;
 
-use Payable\Enums\BillingInterval;
+use BillKit\Enums\BillingInterval;
 
 /**
  * A request to move an existing subscription onto another plan.

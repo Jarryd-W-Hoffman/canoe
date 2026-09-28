@@ -1,13 +1,13 @@
 <?php
 
+use BillKit\BillKit;
+use BillKit\Http\Controllers\InvoiceController;
+use BillKit\Http\Controllers\PaymentMethodController;
+use BillKit\Http\Controllers\PendingCheckoutController;
+use BillKit\Http\Controllers\PortalController;
+use BillKit\Http\Controllers\SubscriptionController;
+use BillKit\Http\Middleware\HandleBillKitInertiaRequests;
 use Illuminate\Support\Facades\Route;
-use Payable\Http\Controllers\InvoiceController;
-use Payable\Http\Controllers\PaymentMethodController;
-use Payable\Http\Controllers\PendingCheckoutController;
-use Payable\Http\Controllers\PortalController;
-use Payable\Http\Controllers\SubscriptionController;
-use Payable\Http\Middleware\HandlePayableInertiaRequests;
-use Payable\Payable;
 
 /*
  * The endpoints the portal calls while a customer works in it. They are
@@ -44,9 +44,9 @@ $endpoints = function () {
 
 };
 
-Route::middleware(Payable::middleware())->group(function () use ($endpoints) {
+Route::middleware(BillKit::middleware())->group(function () use ($endpoints) {
 
-    Route::prefix(Payable::path())->name('payable.')->group(function () use ($endpoints) {
+    Route::prefix(BillKit::path())->name('billkit.')->group(function () use ($endpoints) {
 
         Route::group([], $endpoints);
 
@@ -58,7 +58,7 @@ Route::middleware(Payable::middleware())->group(function () use ($endpoints) {
         // Only the portal page itself is an Inertia response; the endpoints
         // above answer with JSON, because the frontend needs their payloads
         // rather than a new page.
-        Route::middleware(HandlePayableInertiaRequests::class)
+        Route::middleware(HandleBillKitInertiaRequests::class)
             ->get('/{type?}/{id?}', [PortalController::class, 'show'])
             ->name('portal');
 

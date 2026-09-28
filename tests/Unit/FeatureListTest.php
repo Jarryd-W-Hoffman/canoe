@@ -1,6 +1,6 @@
 <?php
 
-use Payable\Plans\FeatureList;
+use BillKit\Plans\FeatureList;
 
 it('separates the features a plan includes from the ones it does not', function () {
     $features = FeatureList::fromConfig(['Unlimited projects', '--Priority support']);

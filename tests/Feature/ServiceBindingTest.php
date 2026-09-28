@@ -1,24 +1,24 @@
 <?php
 
+use BillKit\Contracts\Billable;
+use BillKit\Contracts\Repositories\BillableRepository;
+use BillKit\Contracts\Repositories\CustomerRepository;
+use BillKit\Contracts\Repositories\SubscriptionRepository;
+use BillKit\Contracts\Repositories\TransactionRepository;
+use BillKit\Contracts\Services\BillableResolver;
+use BillKit\Contracts\Services\CheckoutService;
+use BillKit\Contracts\Services\InvoiceService;
+use BillKit\Contracts\Services\PaymentMethodService;
+use BillKit\Contracts\Services\PortalService;
+use BillKit\Contracts\Services\SubscriptionService;
+use BillKit\Enums\CancellationTiming;
+use BillKit\Plans\PlanOffering;
+use BillKit\Repositories\EloquentBillableRepository;
+use BillKit\Repositories\EloquentCustomerRepository;
+use BillKit\Repositories\EloquentSubscriptionRepository;
+use BillKit\Repositories\EloquentTransactionRepository;
+use BillKit\Services;
 use Laravel\Paddle\Subscription;
-use Payable\Contracts\Billable;
-use Payable\Contracts\Repositories\BillableRepository;
-use Payable\Contracts\Repositories\CustomerRepository;
-use Payable\Contracts\Repositories\SubscriptionRepository;
-use Payable\Contracts\Repositories\TransactionRepository;
-use Payable\Contracts\Services\BillableResolver;
-use Payable\Contracts\Services\CheckoutService;
-use Payable\Contracts\Services\InvoiceService;
-use Payable\Contracts\Services\PaymentMethodService;
-use Payable\Contracts\Services\PortalService;
-use Payable\Contracts\Services\SubscriptionService;
-use Payable\Enums\CancellationTiming;
-use Payable\Plans\PlanOffering;
-use Payable\Repositories\EloquentBillableRepository;
-use Payable\Repositories\EloquentCustomerRepository;
-use Payable\Repositories\EloquentSubscriptionRepository;
-use Payable\Repositories\EloquentTransactionRepository;
-use Payable\Services;
 
 it('binds every service to its contract', function () {
     expect(app(SubscriptionService::class))->toBeInstanceOf(Services\SubscriptionService::class)

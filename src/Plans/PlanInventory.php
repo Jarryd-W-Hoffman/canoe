@@ -1,9 +1,9 @@
 <?php
 
-namespace Payable\Plans;
+namespace BillKit\Plans;
 
+use BillKit\Enums\BillingInterval;
 use Illuminate\Support\Collection;
-use Payable\Enums\BillingInterval;
 
 /**
  * The set of plans a billable type may subscribe to.

@@ -1,28 +1,28 @@
 <?php
 
-namespace Payable\Services;
+namespace BillKit\Services;
 
+use BillKit\Billables\BillableConfiguration;
+use BillKit\BillKit;
+use BillKit\Contracts\Billable;
+use BillKit\Contracts\Repositories\SubscriptionRepository;
+use BillKit\Contracts\Services\CheckoutService;
+use BillKit\Contracts\Services\InvoiceService;
+use BillKit\Contracts\Services\PaymentMethodService;
+use BillKit\Contracts\Services\PortalService as PortalServiceContract;
+use BillKit\Contracts\Services\SubscriptionService;
+use BillKit\Enums\BillingInterval;
+use BillKit\Enums\CancellationTiming;
+use BillKit\Enums\PortalState;
+use BillKit\Paddle\PaddleGateway;
+use BillKit\Plans\PlanOffering;
+use BillKit\Portal\OfferingPresenter;
+use BillKit\Portal\PricePreviews;
+use BillKit\Portal\UpcomingInvoice;
 use Closure;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Laravel\Paddle\Payment;
-use Payable\Billables\BillableConfiguration;
-use Payable\Contracts\Billable;
-use Payable\Contracts\Repositories\SubscriptionRepository;
-use Payable\Contracts\Services\CheckoutService;
-use Payable\Contracts\Services\InvoiceService;
-use Payable\Contracts\Services\PaymentMethodService;
-use Payable\Contracts\Services\PortalService as PortalServiceContract;
-use Payable\Contracts\Services\SubscriptionService;
-use Payable\Enums\BillingInterval;
-use Payable\Enums\CancellationTiming;
-use Payable\Enums\PortalState;
-use Payable\Paddle\PaddleGateway;
-use Payable\Payable;
-use Payable\Plans\PlanOffering;
-use Payable\Portal\OfferingPresenter;
-use Payable\Portal\PricePreviews;
-use Payable\Portal\UpcomingInvoice;
 
 class PortalService implements PortalServiceContract
 {
@@ -40,9 +40,9 @@ class PortalService implements PortalServiceContract
      */
     public function stateFor(Billable $billable, Request $request): array
     {
-        $type = Payable::guessBillableType($billable);
+        $type = BillKit::guessBillableType($billable);
 
-        $configuration = Payable::billable($type);
+        $configuration = BillKit::billable($type);
 
         $subscription = $this->subscriptions->for($billable);
 
@@ -81,12 +81,15 @@ class PortalService implements PortalServiceContract
                 'pausedAt' => $subscription?->paused_at?->toDateTimeString(),
             ],
             'cancellation' => [
-                'policy' => Payable::cancellationPolicy()->value,
+                'policy' => BillKit::cancellationPolicy()->value,
                 'timings' => array_map(
                     fn (CancellationTiming $timing) => $timing->value,
-                    Payable::cancellationPolicy()->timings(),
+                    BillKit::cancellationPolicy()->timings(),
                 ),
             ],
+            // How a plan change is billed, so the portal describes the charge
+            // the customer will actually see.
+            'proration' => BillKit::prorates()->value,
             'seat' => [
                 'enabled' => $billable->chargePerSeat(),
                 'count' => $billable->seatCount(),
@@ -113,13 +116,13 @@ class PortalService implements PortalServiceContract
             ),
 
             'pendingCheckoutId' => $pendingCheckoutId,
-            'paddle' => Payable::paddleConfiguration(),
+            'paddle' => BillKit::paddleConfiguration(),
             'routes' => $this->routesFor($billable, $type),
             'dashboardUrl' => $configuration->dashboardUrl(),
-            'termsUrl' => Payable::termsUrl(),
-            'privacyUrl' => Payable::privacyUrl(),
-            'brandColor' => Payable::brandColor(),
-            'brandLogo' => Payable::brandLogo(),
+            'termsUrl' => BillKit::termsUrl(),
+            'privacyUrl' => BillKit::privacyUrl(),
+            'brandColor' => BillKit::brandColor(),
+            'brandLogo' => BillKit::brandLogo(),
         ];
     }
 
@@ -141,7 +144,7 @@ class PortalService implements PortalServiceContract
      */
     protected function routesFor(Billable $billable, string $type): array
     {
-        $route = fn (string $name) => route('payable.billable.'.$name, [
+        $route = fn (string $name) => route('billkit.billable.'.$name, [
             'type' => $type,
             'id' => $billable->getKey(),
         ]);

@@ -1,16 +1,16 @@
 <?php
 
-namespace Payable\Services;
+namespace BillKit\Services;
 
+use BillKit\BillKit;
+use BillKit\Contracts\Billable;
+use BillKit\Contracts\Repositories\SubscriptionRepository;
+use BillKit\Contracts\Services\PaymentMethodService as PaymentMethodServiceContract;
+use BillKit\Exceptions\BillingException;
+use BillKit\Exceptions\PaddleRequestFailed;
+use BillKit\Paddle\PaddleGateway;
+use BillKit\Portal\PaymentMethod;
 use Laravel\Paddle\Subscription;
-use Payable\Contracts\Billable;
-use Payable\Contracts\Repositories\SubscriptionRepository;
-use Payable\Contracts\Services\PaymentMethodService as PaymentMethodServiceContract;
-use Payable\Exceptions\BillingException;
-use Payable\Exceptions\PaddleRequestFailed;
-use Payable\Paddle\PaddleGateway;
-use Payable\Payable;
-use Payable\Portal\PaymentMethod;
 
 class PaymentMethodService implements PaymentMethodServiceContract
 {
@@ -67,7 +67,7 @@ class PaymentMethodService implements PaymentMethodServiceContract
                 'settings' => (object) array_filter([
                     'displayMode' => 'overlay',
                     'frameInitialHeight' => '450',
-                    'locale' => Payable::checkoutLocale(),
+                    'locale' => BillKit::checkoutLocale(),
                 ], fn ($value) => $value !== null),
                 'transactionId' => $transaction['id'],
             ],
@@ -91,13 +91,17 @@ class PaymentMethodService implements PaymentMethodServiceContract
         }
 
         foreach ($this->paddle->completedTransactions($subscription) as $transaction) {
-            $details = collect($transaction['payments'] ?? [])
-                ->pluck('method_details')
-                ->filter()
-                ->last();
+            // Paddle lists a transaction's payment attempts newest first. An
+            // earlier attempt may have been a card that was declined before
+            // the customer tried another, so the attempt that was captured
+            // is the one that paid, and failing that the most recent one.
+            $attempts = collect($transaction['payments'] ?? [])
+                ->filter(fn (array $payment) => ! empty($payment['method_details']));
 
-            if ($details) {
-                return $details;
+            $payment = $attempts->firstWhere('status', 'captured') ?? $attempts->first();
+
+            if ($payment) {
+                return $payment['method_details'];
             }
         }
 

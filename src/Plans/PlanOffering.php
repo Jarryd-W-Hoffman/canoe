@@ -1,8 +1,8 @@
 <?php
 
-namespace Payable\Plans;
+namespace BillKit\Plans;
 
-use Payable\Enums\BillingInterval;
+use BillKit\Enums\BillingInterval;
 
 /**
  * A plan paired with one billing interval: the unit a customer actually

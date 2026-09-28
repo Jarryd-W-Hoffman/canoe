@@ -1,13 +1,13 @@
 <?php
 
-namespace Payable\Http\Requests;
+namespace BillKit\Http\Requests;
 
+use BillKit\BillKit;
+use BillKit\Contracts\Billable;
+use BillKit\Contracts\Services\BillableResolver;
+use BillKit\Enums\CancellationTiming;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Payable\Contracts\Billable;
-use Payable\Contracts\Services\BillableResolver;
-use Payable\Enums\CancellationTiming;
-use Payable\Payable;
 
 /**
  * A request to cancel a subscription, and when it should take effect.
@@ -33,7 +33,7 @@ class CancelSubscriptionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'timing' => ['nullable', Rule::in(Payable::cancellationPolicy()->values())],
+            'timing' => ['nullable', Rule::in(BillKit::cancellationPolicy()->values())],
         ];
     }
 
@@ -44,7 +44,7 @@ class CancelSubscriptionRequest extends FormRequest
     {
         return CancellationTiming::parse(
             $this->input('timing'),
-            Payable::cancellationPolicy()->default(),
+            BillKit::cancellationPolicy()->default(),
         );
     }
 }

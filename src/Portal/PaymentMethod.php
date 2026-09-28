@@ -1,6 +1,6 @@
 <?php
 
-namespace Payable\Portal;
+namespace BillKit\Portal;
 
 use Illuminate\Contracts\Support\Arrayable;
 

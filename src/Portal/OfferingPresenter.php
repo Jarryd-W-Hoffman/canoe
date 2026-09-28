@@ -1,8 +1,8 @@
 <?php
 
-namespace Payable\Portal;
+namespace BillKit\Portal;
 
-use Payable\Plans\PlanOffering;
+use BillKit\Plans\PlanOffering;
 
 /**
  * Renders a plan offering as the card the portal draws.

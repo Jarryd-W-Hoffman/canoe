@@ -1,55 +1,55 @@
 <?php
 
-namespace Payable;
+namespace BillKit;
 
+use BillKit\Billables\BillableRegistry;
+use BillKit\Console\InstallCommand;
+use BillKit\Contracts\Repositories\BillableRepository;
+use BillKit\Contracts\Repositories\CustomerRepository;
+use BillKit\Contracts\Repositories\SubscriptionRepository;
+use BillKit\Contracts\Repositories\TransactionRepository;
+use BillKit\Contracts\Services\BillableResolver;
+use BillKit\Contracts\Services\CheckoutService;
+use BillKit\Contracts\Services\InvoiceService;
+use BillKit\Contracts\Services\PaymentMethodService;
+use BillKit\Contracts\Services\PortalService;
+use BillKit\Contracts\Services\SubscriptionService;
+use BillKit\Http\Middleware\VerifyBillableIsSubscribed;
+use BillKit\Listeners\SubscriptionCreatedListener;
+use BillKit\Listeners\TransactionCompletedListener;
+use BillKit\Paddle\CachingPaddleGateway;
+use BillKit\Paddle\CashierPaddleGateway;
+use BillKit\Paddle\PaddleGateway;
+use BillKit\Repositories\EloquentBillableRepository;
+use BillKit\Repositories\EloquentCustomerRepository;
+use BillKit\Repositories\EloquentSubscriptionRepository;
+use BillKit\Repositories\EloquentTransactionRepository;
+use BillKit\Services\BillableResolver as BillableResolverImplementation;
+use BillKit\Services\CheckoutService as CheckoutServiceImplementation;
+use BillKit\Services\InvoiceService as InvoiceServiceImplementation;
+use BillKit\Services\PaymentMethodService as PaymentMethodServiceImplementation;
+use BillKit\Services\PortalService as PortalServiceImplementation;
+use BillKit\Services\SubscriptionService as SubscriptionServiceImplementation;
 use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Support\ServiceProvider;
 use Inertia\ServiceProvider as InertiaServiceProvider;
 use Laravel\Paddle\Events\SubscriptionCreated;
 use Laravel\Paddle\Events\TransactionCompleted;
-use Payable\Billables\BillableRegistry;
-use Payable\Console\InstallCommand;
-use Payable\Contracts\Repositories\BillableRepository;
-use Payable\Contracts\Repositories\CustomerRepository;
-use Payable\Contracts\Repositories\SubscriptionRepository;
-use Payable\Contracts\Repositories\TransactionRepository;
-use Payable\Contracts\Services\BillableResolver;
-use Payable\Contracts\Services\CheckoutService;
-use Payable\Contracts\Services\InvoiceService;
-use Payable\Contracts\Services\PaymentMethodService;
-use Payable\Contracts\Services\PortalService;
-use Payable\Contracts\Services\SubscriptionService;
-use Payable\Http\Middleware\VerifyBillableIsSubscribed;
-use Payable\Listeners\SubscriptionCreatedListener;
-use Payable\Listeners\TransactionCompletedListener;
-use Payable\Paddle\CachingPaddleGateway;
-use Payable\Paddle\CashierPaddleGateway;
-use Payable\Paddle\PaddleGateway;
-use Payable\Repositories\EloquentBillableRepository;
-use Payable\Repositories\EloquentCustomerRepository;
-use Payable\Repositories\EloquentSubscriptionRepository;
-use Payable\Repositories\EloquentTransactionRepository;
-use Payable\Services\BillableResolver as BillableResolverImplementation;
-use Payable\Services\CheckoutService as CheckoutServiceImplementation;
-use Payable\Services\InvoiceService as InvoiceServiceImplementation;
-use Payable\Services\PaymentMethodService as PaymentMethodServiceImplementation;
-use Payable\Services\PortalService as PortalServiceImplementation;
-use Payable\Services\SubscriptionService as SubscriptionServiceImplementation;
 
-class PayableServiceProvider extends ServiceProvider
+class BillKitServiceProvider extends ServiceProvider
 {
     /**
-     * Register Payable services.
+     * Register BillKit services.
      */
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__.'/../config/payable.php', 'payable');
+        $this->mergeConfigFrom(__DIR__.'/../config/billkit.php', 'billkit');
 
         $this->registerInertia();
 
         $this->app->singleton(BillableRegistry::class);
 
-        $this->app->alias(BillableRegistry::class, 'payable');
+        $this->app->alias(BillableRegistry::class, 'billkit');
 
         $this->registerPaddleGateway();
 
@@ -59,11 +59,11 @@ class PayableServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bootstrap Payable services.
+     * Bootstrap BillKit services.
      */
     public function boot(): void
     {
-        $this->loadViewsFrom(__DIR__.'/../resources/views', 'payable');
+        $this->loadViewsFrom(__DIR__.'/../resources/views', 'billkit');
 
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
 
@@ -79,7 +79,7 @@ class PayableServiceProvider extends ServiceProvider
     /**
      * Make sure Inertia is registered.
      *
-     * The portal is an Inertia page, so Payable cannot rely on the host
+     * The portal is an Inertia page, so BillKit cannot rely on the host
      * application having discovered Inertia's provider — it may have
      * package discovery turned off, or not use Inertia at all.
      */
@@ -91,7 +91,7 @@ class PayableServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bind the repositories Payable reads its billing records through.
+     * Bind the repositories BillKit reads its billing records through.
      */
     protected function registerRepositories(): void
     {
@@ -105,7 +105,7 @@ class PayableServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bind the services that carry out Payable's billing operations.
+     * Bind the services that carry out BillKit's billing operations.
      *
      * Each is bound to its contract, so an application may swap in its own
      * implementation without touching the controllers.
@@ -126,7 +126,7 @@ class PayableServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bind the gateway Payable reaches Paddle through, wrapping it in the
+     * Bind the gateway BillKit reaches Paddle through, wrapping it in the
      * caching decorator when the application has asked for one.
      */
     protected function registerPaddleGateway(): void
@@ -134,20 +134,20 @@ class PayableServiceProvider extends ServiceProvider
         $this->app->singleton(PaddleGateway::class, function ($app) {
             $gateway = $app->make(CashierPaddleGateway::class);
 
-            if (($seconds = Payable::cacheSeconds()) < 1) {
+            if (($seconds = BillKit::cacheSeconds()) < 1) {
                 return $gateway;
             }
 
             return new CachingPaddleGateway(
                 $gateway,
-                $app->make(CacheFactory::class)->store(Payable::cacheStore()),
+                $app->make(CacheFactory::class)->store(BillKit::cacheStore()),
                 $seconds,
             );
         });
     }
 
     /**
-     * Register the Payable middleware aliases.
+     * Register the BillKit middleware aliases.
      */
     protected function registerMiddleware(): void
     {
@@ -155,7 +155,7 @@ class PayableServiceProvider extends ServiceProvider
     }
 
     /**
-     * Register the Payable event listeners.
+     * Register the BillKit event listeners.
      */
     protected function registerEvents(): void
     {
@@ -165,7 +165,7 @@ class PayableServiceProvider extends ServiceProvider
     }
 
     /**
-     * Register the Payable install command.
+     * Register the BillKit install command.
      */
     protected function registerCommands(): void
     {
@@ -184,32 +184,32 @@ class PayableServiceProvider extends ServiceProvider
         }
 
         $this->publishes([
-            __DIR__.'/../config/payable.php' => config_path('payable.php'),
-        ], 'payable-config');
+            __DIR__.'/../config/billkit.php' => config_path('billkit.php'),
+        ], 'billkit-config');
 
         $this->publishes([
             __DIR__.'/../database/migrations' => database_path('migrations'),
-        ], 'payable-migrations');
+        ], 'billkit-migrations');
 
         $this->publishes([
-            __DIR__.'/../resources/views' => resource_path('views/vendor/payable'),
-        ], 'payable-views');
+            __DIR__.'/../resources/views' => resource_path('views/vendor/billkit'),
+        ], 'billkit-views');
 
         $this->publishes([
-            __DIR__.'/../public/vendor/payable' => public_path('vendor/payable'),
-        ], 'payable-assets');
+            __DIR__.'/../public/vendor/billkit' => public_path('vendor/billkit'),
+        ], 'billkit-assets');
 
         // The compiled bundle above is all a host needs. The source is
         // published separately for applications that would rather build the
-        // portal themselves, which requires a frontend stack Payable does
+        // portal themselves, which requires a frontend stack BillKit does
         // not otherwise assume.
         $this->publishes([
-            __DIR__.'/../resources/js' => resource_path('js/vendor/payable'),
-            __DIR__.'/../resources/css' => resource_path('css/vendor/payable'),
-        ], 'payable-source');
+            __DIR__.'/../resources/js' => resource_path('js/vendor/billkit'),
+            __DIR__.'/../resources/css' => resource_path('css/vendor/billkit'),
+        ], 'billkit-source');
 
         $this->publishes([
-            __DIR__.'/../stubs' => base_path('stubs/payable'),
-        ], 'payable-stubs');
+            __DIR__.'/../stubs' => base_path('stubs/billkit'),
+        ], 'billkit-stubs');
     }
 }

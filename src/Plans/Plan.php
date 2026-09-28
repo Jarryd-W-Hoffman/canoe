@@ -1,9 +1,9 @@
 <?php
 
-namespace Payable\Plans;
+namespace BillKit\Plans;
 
+use BillKit\Enums\BillingInterval;
 use Illuminate\Support\Collection;
-use Payable\Enums\BillingInterval;
 
 /**
  * A plan as the application defines it: a named product with a price for

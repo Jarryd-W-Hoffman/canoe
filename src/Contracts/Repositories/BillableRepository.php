@@ -1,8 +1,8 @@
 <?php
 
-namespace Payable\Contracts\Repositories;
+namespace BillKit\Contracts\Repositories;
 
-use Payable\Contracts\Billable;
+use BillKit\Contracts\Billable;
 
 /**
  * Access to the billable models themselves.

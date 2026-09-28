@@ -1,17 +1,17 @@
-# Payable
+# BillKit
 
 A self-contained subscription billing portal for Laravel, powered by
 [Paddle Billing](https://paddle.com) through
 [Laravel Cashier Paddle](https://github.com/laravel/cashier-paddle).
 
-Payable gives your application a ready-made billing portal (Inertia + React +
+BillKit gives your application a ready-made billing portal (Inertia + React +
 Tailwind) with plan cards, billing cycles, per-seat billing, trials, invoices,
 and payment method updates — for `User` **or** `Team` billables.
 
 The portal is a self-contained Inertia 3 application: it ships its own root
 template, its own compiled bundle and its own Inertia middleware, applied only
-to Payable's own routes. Your application does not need to use Inertia, and if
-it already does, Payable leaves its root view, shared props and middleware
+to BillKit's own routes. Your application does not need to use Inertia, and if
+it already does, BillKit leaves its root view, shared props and middleware
 alone.
 
 ## Features
@@ -40,37 +40,37 @@ alone.
 - Laravel ^13
 - Laravel Cashier Paddle (`laravel/cashier-paddle`) with a Paddle Billing account
 
-Payable pulls in `inertiajs/inertia-laravel` and registers Inertia itself, so
+BillKit pulls in `inertiajs/inertia-laravel` and registers Inertia itself, so
 the package works whether or not the host application uses Inertia and whether
 or not it has package discovery enabled.
 
 ## Installation
 
 ```bash
-composer require jarryd/payable
+composer require jarryd/bill-kit
 ```
 
 Then run the installer:
 
 ```bash
-php artisan payable:install
+php artisan billkit:install
 ```
 
-The installer publishes the configuration, the Payable migration, the compiled
-portal assets, and an `App\Providers\PayableServiceProvider` that you can use to
+The installer publishes the configuration, the BillKit migration, the compiled
+portal assets, and an `App\Providers\BillKitServiceProvider` that you can use to
 customize billable behavior. If you are on Laravel 11+, register the provider
 in `bootstrap/providers.php`:
 
 ```php
 'providers' => [
     ...
-    App\Providers\PayableServiceProvider::class,
+    App\Providers\BillKitServiceProvider::class,
 ],
 ```
 
 ### Configure Cashier Paddle
 
-Payable builds on Cashier Paddle, which you must configure separately:
+BillKit builds on Cashier Paddle, which you must configure separately:
 
 ```bash
 php artisan vendor:publish --tag="cashier-config"
@@ -105,37 +105,37 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
 2. Configure the `transaction.completed` webhook to `https://your-app.com/paddle/webhook`
    with your webhook secret. Cashier keeps your local `subscriptions` and
    `transactions` tables in sync with these webhook events.
-3. Put your Price IDs in `config/payable.php`.
+3. Put your Price IDs in `config/billkit.php`.
 
 ## Configuration
 
 ```php
-// config/payable.php
+// config/billkit.php
 
-'path' => env('PAYABLE_PATH', 'billing'),
+'path' => env('BILLKIT_PATH', 'billing'),
 'middleware' => ['web', 'auth'],
-'prorates' => env('PAYABLE_PRORATES', 'prorated_immediately'),
+'prorates' => env('BILLKIT_PRORATES', 'prorated_immediately'),
 
 'cache' => [
-    'store' => env('PAYABLE_CACHE_STORE'),
-    'ttl' => (int) env('PAYABLE_CACHE_TTL', 0),
+    'store' => env('BILLKIT_CACHE_STORE'),
+    'ttl' => (int) env('BILLKIT_CACHE_TTL', 0),
 ],
 
-'pending_checkout_ttl' => (int) env('PAYABLE_PENDING_CHECKOUT_TTL', 600),
+'pending_checkout_ttl' => (int) env('BILLKIT_PENDING_CHECKOUT_TTL', 600),
 
-'cancellation' => env('PAYABLE_CANCELLATION', 'end_of_period'),
+'cancellation' => env('BILLKIT_CANCELLATION', 'end_of_period'),
 
 // Null lets Paddle follow the customer's browser.
-'checkout_locale' => env('PAYABLE_CHECKOUT_LOCALE', 'en'),
+'checkout_locale' => env('BILLKIT_CHECKOUT_LOCALE', 'en'),
 
 'brand' => [
-    'color' => env('PAYABLE_BRAND_COLOR', '#10b981'),
+    'color' => env('BILLKIT_BRAND_COLOR', '#10b981'),
     'logo' => null,
 ],
 
-'dashboard_url' => env('PAYABLE_DASHBOARD_URL', '/dashboard'),
-'terms_url' => env('PAYABLE_TERMS_URL'),
-'privacy_url' => env('PAYABLE_PRIVACY_URL'),
+'dashboard_url' => env('BILLKIT_DASHBOARD_URL', '/dashboard'),
+'terms_url' => env('BILLKIT_TERMS_URL'),
+'privacy_url' => env('BILLKIT_PRIVACY_URL'),
 ```
 
 ### Authorizing access
@@ -166,8 +166,8 @@ instead.
             [
                 'name' => 'Pro',
                 'short_description' => 'Best for growing teams',
-                'monthly_id' => env('PAYABLE_PRO_MONTHLY'),
-                'yearly_id' => env('PAYABLE_PRO_YEARLY'),
+                'monthly_id' => env('BILLKIT_PRO_MONTHLY'),
+                'yearly_id' => env('BILLKIT_PRO_YEARLY'),
                 'features' => [
                     'Unlimited projects',
                     'Priority support',
@@ -215,9 +215,9 @@ one:
 ```php
 [
     'name' => 'Starter',
-    'monthly_id' => env('PAYABLE_STARTER_MONTHLY'),             // no trial
-    'monthly_trial_id' => env('PAYABLE_STARTER_MONTHLY_TRIAL'), // 14-day trial
-    'yearly_id' => env('PAYABLE_STARTER_YEARLY'),
+    'monthly_id' => env('BILLKIT_STARTER_MONTHLY'),             // no trial
+    'monthly_trial_id' => env('BILLKIT_STARTER_MONTHLY_TRIAL'), // 14-day trial
+    'yearly_id' => env('BILLKIT_STARTER_YEARLY'),
 ],
 ```
 
@@ -235,11 +235,11 @@ advertises a trial, without having to remove the trial prices from each plan:
 ],
 ```
 
-If you published `config/payable.php` before trial prices existed, add the
+If you published `config/billkit.php` before trial prices existed, add the
 `*_trial_id` keys to your copy yourself: publishing copies the file once, and
 later package updates do not change it.
 
-Payable sells the trial price only to a billable that has never held a
+BillKit sells the trial price only to a billable that has never held a
 subscription of any kind, and the regular price to everyone else — including a
 customer who ended a trial early, or who once paid for a plan that had no
 trial. The plan cards show the trial only to customers who would get it.
@@ -250,7 +250,7 @@ Moving to another plan always uses that plan's regular price.
 
 Two things this does not cover:
 
-- **Remove any trial from your regular prices.** Payable cannot stop Paddle
+- **Remove any trial from your regular prices.** BillKit cannot stop Paddle
   granting a trial that a price carries, so a returning customer checking out
   on a regular price with a trial would still get it. The plan cards will
   show it, which is how you will notice.
@@ -263,12 +263,12 @@ Two things this does not cover:
 
 ### Add the Billable trait
 
-A billable model uses the `Payable\HasBilling` trait and declares that it
-implements the `Payable\Contracts\Billable` contract:
+A billable model uses the `BillKit\HasBilling` trait and declares that it
+implements the `BillKit\Contracts\Billable` contract:
 
 ```php
-use Payable\Contracts\Billable;
-use Payable\HasBilling;
+use BillKit\Contracts\Billable;
+use BillKit\HasBilling;
 
 class User extends Authenticatable implements Billable
 {
@@ -277,7 +277,7 @@ class User extends Authenticatable implements Billable
 ```
 
 The trait supplies everything the contract requires, so implementing it costs
-one word and lets Payable — and your editor and static analysis — know what a
+one word and lets BillKit — and your editor and static analysis — know what a
 billable can do. Its Paddle customer is created the first time it checks
 out, not when the model is created, so signing up never waits on Paddle or
 fails because Paddle is unreachable.
@@ -297,7 +297,7 @@ class User extends Authenticatable implements Billable, MustVerifyEmail
 Visit `https://your-app.com/billing`. From your application, link to it with:
 
 ```blade
-<a href="{{ route('payable.portal') }}">Billing</a>
+<a href="{{ route('billkit.portal') }}">Billing</a>
 ```
 
 ### Guard routes with the `subscribed` middleware
@@ -327,11 +327,11 @@ Route::middleware(['subscribed:team'])->group(function () {
 
 For a `Team` billable, the resolver and authorize callbacks let you resolve the
 team from the request and verify the acting user has access. They are closures,
-so they live in `App\Providers\PayableServiceProvider` rather than in the
+so they live in `App\Providers\BillKitServiceProvider` rather than in the
 config file:
 
 ```php
-// config/payable.php — the data
+// config/billkit.php — the data
 'team' => [
     'model' => App\Models\Team::class,
     'charge_per_seat' => true,
@@ -341,10 +341,10 @@ config file:
 ```
 
 ```php
-// App\Providers\PayableServiceProvider — the behaviour
-use Payable\Contracts\Billable;
+// App\Providers\BillKitServiceProvider — the behaviour
+use BillKit\Contracts\Billable;
 
-Payable::billable(Team::class)
+BillKit::billable(Team::class)
     ->resolveUsing(fn (Request $request) =>
         $request->user()?->currentTeam ?? $request->route('team'))
     ->authorizeUsing(fn (Request $request, Billable $team) =>
@@ -372,12 +372,12 @@ allow more, so raise the limit on your Paddle prices when you raise it here.
 
 ### Customizing plan eligibility
 
-In `App\Providers\PayableServiceProvider`:
+In `App\Providers\BillKitServiceProvider`:
 
 ```php
-use Payable\Payable;
+use BillKit\BillKit;
 
-Payable::billable(App\Models\User::class)
+BillKit::billable(App\Models\User::class)
     ->checkPlanEligibility(function (Billable $billable, PlanOffering $offering) {
         // Throw a ValidationException to prevent the switch.
     });
@@ -389,10 +389,10 @@ customer actually subscribes to. It exposes `name()`, `interval`, `priceId`,
 
 ### Why the portal ships compiled
 
-Payable distributes `public/vendor/payable/payable.js` and `payable.css`
-already built. Installing the package and running `payable:install` is enough
+BillKit distributes `public/vendor/billkit/billkit.js` and `billkit.css`
+already built. Installing the package and running `billkit:install` is enough
 to serve the portal — the host needs no Node, no Vite, no React and no Inertia
-client setup of its own, and Payable works the same in an application whose
+client setup of its own, and BillKit works the same in an application whose
 frontend is Blade, Livewire, Vue or nothing at all.
 
 The alternative — publishing the raw components for the host's build to
@@ -406,10 +406,10 @@ If you would rather build it yourself, the source is published separately and
 nothing stops you:
 
 ```bash
-php artisan vendor:publish --tag="payable-source"
+php artisan vendor:publish --tag="billkit-source"
 ```
 
-That drops the components into `resources/js/vendor/payable`, and you take on
+That drops the components into `resources/js/vendor/billkit`, and you take on
 resolving and compiling them. Note this is a fork: later package updates will
 not reach the published copies.
 
@@ -420,7 +420,7 @@ package does not update the copy your application serves. Republish it after
 every update:
 
 ```bash
-php artisan vendor:publish --tag="payable-assets" --force
+php artisan vendor:publish --tag="billkit-assets" --force
 ```
 
 To make that automatic, add it to the `post-update-cmd` scripts in your
@@ -428,7 +428,7 @@ application's `composer.json`:
 
 ```json
 "post-update-cmd": [
-    "@php artisan vendor:publish --tag=payable-assets --force"
+    "@php artisan vendor:publish --tag=billkit-assets --force"
 ]
 ```
 
@@ -441,10 +441,10 @@ The root template can be published and edited — it is where Paddle.js is
 initialized and where the bundle is loaded:
 
 ```bash
-php artisan vendor:publish --tag="payable-views"
+php artisan vendor:publish --tag="billkit-views"
 ```
 
-The published template lives at `resources/views/vendor/payable/app.blade.php`.
+The published template lives at `resources/views/vendor/billkit/app.blade.php`.
 
 To change the portal itself, edit the React components under `resources/js`
 and rebuild:
@@ -455,13 +455,13 @@ npm run build
 ```
 
 This compiles the Tailwind CSS and the React bundle into
-`public/vendor/payable/` and requires Node. `npm run dev` rebuilds on change.
+`public/vendor/billkit/` and requires Node. `npm run dev` rebuilds on change.
 
 ### How the frontend is wired
 
 The portal page is the only Inertia response. `PortalController@show` returns
-`inertia('Portal', ...)` behind `HandlePayableInertiaRequests`, which sets
-Payable's own root view and asset version for that route alone.
+`inertia('Portal', ...)` behind `HandleBillKitInertiaRequests`, which sets
+BillKit's own root view and asset version for that route alone.
 
 Everything else answers with JSON, because the frontend needs the payload
 rather than a new page — the checkout configuration handed to
@@ -473,7 +473,7 @@ Inertia partial visit that replaces only the `invoices` prop.
 ### Caching Paddle's answers
 
 Rendering the portal costs several calls to the Paddle API. Set
-`PAYABLE_CACHE_TTL` to a number of seconds to cache the answers that tolerate
+`BILLKIT_CACHE_TTL` to a number of seconds to cache the answers that tolerate
 being slightly stale — plan pricing, the next scheduled payment and the
 upcoming invoice. Payment methods are never cached, so a customer always sees
 the method they just added. A TTL of `0`, the default, disables caching.
@@ -497,11 +497,11 @@ Cancelling immediately applies to any subscription the customer still holds,
 which is what makes it a way out of both of those.
 
 Whether Paddle refunds any of the unused period is decided by your Paddle
-account, not by Payable.
+account, not by BillKit.
 
 ### Proration
 
-`prorates` accepts any case of `Payable\Enums\ProrationBehavior`:
+`prorates` accepts any case of `BillKit\Enums\ProrationBehavior`:
 `prorated_immediately` (the default), `prorated_next_billing_period`,
 `full_immediately`, `full_next_billing_period` and `do_not_bill`.
 
@@ -513,7 +513,7 @@ until the backend has seen it.
 
 A webhook that never arrives would leave a customer watching that spinner on
 every page load forever, so the wait expires after
-`PAYABLE_PENDING_CHECKOUT_TTL` seconds (ten minutes by default) and the portal
+`BILLKIT_PENDING_CHECKOUT_TTL` seconds (ten minutes by default) and the portal
 falls back to the subscription state it can actually see. Set it to `0` to
 wait indefinitely.
 
@@ -547,7 +547,7 @@ wait indefinitely.
    `GET /billing/{type}/{id}/status`. Each endpoint is also available
    unscoped (`/billing/status`, etc.), acting on the default billable.
 4. When Paddle delivers the subscription webhook, Cashier creates the local
-   subscription; Payable clears the pending checkout id (and cancels any
+   subscription; BillKit clears the pending checkout id (and cancels any
    sibling active subscriptions) and the page reloads into the subscribed
    state.
 5. The portal reads the payment method from the subscription's most recent
@@ -564,16 +564,16 @@ wait indefinitely.
 
 | Namespace | Responsibility |
 | --- | --- |
-| `Payable\Http\Controllers` | Five controllers grouped by resource: subscriptions, payment methods, pending checkouts, the portal and invoices. |
-| `Payable\Services` | `SubscriptionService`, `CheckoutService`, `PaymentMethodService`, `InvoiceService`, `PortalService` and `BillableResolver`. |
-| `Payable\Contracts` | The interfaces everything else is written against: `Billable`, plus the service and repository contracts. |
-| `Payable\Repositories` | Data access. Eloquent implementations of the billable, customer, subscription and transaction repositories. |
-| `Payable\Plans` | `Plan` describes a product; `PlanOffering` pairs it with one interval and is what a customer subscribes to. `PlanInventory` holds the plans a billable may buy. |
-| `Payable\Enums` | `BillingInterval`, `PortalState` and `ProrationBehavior`. |
-| `Payable\Portal` | Presentation for what the portal renders: `PaymentMethod`, `UpcomingInvoice`, `PricePreviews`, `OfferingPresenter`, `InvoicePresenter`. |
-| `Payable\Paddle` | `PaddleGateway` is the single seam through which Payable reaches Paddle, with a caching decorator. |
-| `Payable\Billables` | `BillableRegistry` holds the configured billable types and the configuration for each. |
-| `Payable\Exceptions` | `BillingException` renders an expected billing failure as a message the portal shows. |
+| `BillKit\Http\Controllers` | Five controllers grouped by resource: subscriptions, payment methods, pending checkouts, the portal and invoices. |
+| `BillKit\Services` | `SubscriptionService`, `CheckoutService`, `PaymentMethodService`, `InvoiceService`, `PortalService` and `BillableResolver`. |
+| `BillKit\Contracts` | The interfaces everything else is written against: `Billable`, plus the service and repository contracts. |
+| `BillKit\Repositories` | Data access. Eloquent implementations of the billable, customer, subscription and transaction repositories. |
+| `BillKit\Plans` | `Plan` describes a product; `PlanOffering` pairs it with one interval and is what a customer subscribes to. `PlanInventory` holds the plans a billable may buy. |
+| `BillKit\Enums` | `BillingInterval`, `PortalState` and `ProrationBehavior`. |
+| `BillKit\Portal` | Presentation for what the portal renders: `PaymentMethod`, `UpcomingInvoice`, `PricePreviews`, `OfferingPresenter`, `InvoicePresenter`. |
+| `BillKit\Paddle` | `PaddleGateway` is the single seam through which BillKit reaches Paddle, with a caching decorator. |
+| `BillKit\Billables` | `BillableRegistry` holds the configured billable types and the configuration for each. |
+| `BillKit\Exceptions` | `BillingException` renders an expected billing failure as a message the portal shows. |
 
 The dependency direction is one way:
 
@@ -590,11 +590,11 @@ controller that reaches past the service layer fails the suite.
 
 ### Replacing a service or repository
 
-Every service and repository is bound to its contract in Payable's service
+Every service and repository is bound to its contract in BillKit's service
 provider, so an application can rebind any of them from its own provider:
 
 ```php
-use Payable\Contracts\Services\CheckoutService;
+use BillKit\Contracts\Services\CheckoutService;
 
 $this->app->singleton(CheckoutService::class, App\Billing\OurCheckoutService::class);
 ```
@@ -612,7 +612,7 @@ composer check     # all three
 
 npm test           # Vitest + Testing Library, for the React components
 npm run test:smoke # the server-to-client seam, after `composer test`
-npm run build      # compile the portal bundle into public/vendor/payable
+npm run build      # compile the portal bundle into public/vendor/billkit
 npm run dev        # rebuild the bundle on change
 ```
 

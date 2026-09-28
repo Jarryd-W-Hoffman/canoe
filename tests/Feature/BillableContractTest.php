@@ -1,11 +1,11 @@
 <?php
 
+use BillKit\Billables\BillableRegistry;
+use BillKit\Contracts\Billable;
+use BillKit\HasBilling;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Payable\Billables\BillableRegistry;
-use Payable\Contracts\Billable;
-use Payable\HasBilling;
 
 /** A billable that also opts into Laravel's email verification. */
 class VerifiedUser extends Authenticatable implements Billable, MustVerifyEmail
@@ -41,15 +41,15 @@ it('lets a billable implement other interfaces alongside the contract', function
 });
 
 it('tells a model that has the trait to declare the interface', function () {
-    config()->set('payable.billables.user.model', UndeclaredUser::class);
+    config()->set('billkit.billables.user.model', UndeclaredUser::class);
 
     expect(fn () => new BillableRegistry)
         ->toThrow(RuntimeException::class, 'only needs to declare the interface');
 });
 
 it('tells a model without the trait to add it', function () {
-    config()->set('payable.billables.user.model', PlainUser::class);
+    config()->set('billkit.billables.user.model', PlainUser::class);
 
     expect(fn () => new BillableRegistry)
-        ->toThrow(RuntimeException::class, 'Add the [Payable\HasBilling] trait');
+        ->toThrow(RuntimeException::class, 'Add the [BillKit\HasBilling] trait');
 });

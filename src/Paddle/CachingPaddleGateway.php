@@ -1,12 +1,12 @@
 <?php
 
-namespace Payable\Paddle;
+namespace BillKit\Paddle;
 
+use BillKit\Contracts\Billable;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Payment;
 use Laravel\Paddle\Subscription;
-use Payable\Contracts\Billable;
 
 /**
  * Remembers Paddle's answers for a short while.
@@ -105,6 +105,6 @@ class CachingPaddleGateway implements PaddleGateway
      */
     protected function key(array $parts): string
     {
-        return 'payable:'.sha1(implode('|', array_map(strval(...), $parts)));
+        return 'billkit:'.sha1(implode('|', array_map(strval(...), $parts)));
     }
 }

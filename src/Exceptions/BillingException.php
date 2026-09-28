@@ -1,6 +1,6 @@
 <?php
 
-namespace Payable\Exceptions;
+namespace BillKit\Exceptions;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;

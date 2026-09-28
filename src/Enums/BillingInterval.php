@@ -1,6 +1,6 @@
 <?php
 
-namespace Payable\Enums;
+namespace BillKit\Enums;
 
 enum BillingInterval: string
 {

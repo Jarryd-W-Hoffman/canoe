@@ -1,7 +1,7 @@
 <?php
 
+use BillKit\BillKit;
 use Illuminate\Support\Facades\File;
-use Payable\Payable;
 
 /**
  * Inertia forces a full page load whenever the version the page was built
@@ -11,9 +11,9 @@ use Payable\Payable;
  * a different machine.
  */
 beforeEach(function () {
-    $this->public = sys_get_temp_dir().'/payable-public-'.uniqid();
+    $this->public = sys_get_temp_dir().'/billkit-public-'.uniqid();
 
-    File::ensureDirectoryExists($this->public.'/vendor/payable');
+    File::ensureDirectoryExists($this->public.'/vendor/billkit');
 
     app()->usePublicPath($this->public);
 });
@@ -22,7 +22,7 @@ afterEach(fn () => File::deleteDirectory($this->public));
 
 function writeManifest(string $contents): string
 {
-    $path = public_path('vendor/payable/manifest.json');
+    $path = public_path('vendor/billkit/manifest.json');
 
     file_put_contents($path, $contents);
 
@@ -32,7 +32,7 @@ function writeManifest(string $contents): string
 it('versions the assets by the hash the build recorded', function () {
     writeManifest('{"version":"abc123"}');
 
-    expect(Payable::assetVersion())->toBe('abc123');
+    expect(BillKit::assetVersion())->toBe('abc123');
 });
 
 it('reports the same version whenever the manifest was written', function () {
@@ -41,11 +41,11 @@ it('reports the same version whenever the manifest was written', function () {
     // Two servers that published the same bundle at different times.
     touch($manifest, time() - 3600);
 
-    $first = Payable::assetVersion();
+    $first = BillKit::assetVersion();
 
     touch($manifest, time());
 
-    expect(Payable::assetVersion())->toBe($first);
+    expect(BillKit::assetVersion())->toBe($first);
 });
 
 it('versions a manifest from before the hash by its contents instead', function () {
@@ -53,39 +53,39 @@ it('versions a manifest from before the hash by its contents instead', function 
 
     touch($manifest, time() - 3600);
 
-    $first = Payable::assetVersion();
+    $first = BillKit::assetVersion();
 
     touch($manifest, time());
 
     expect($first)->not->toBeNull()
-        ->and(Payable::assetVersion())->toBe($first);
+        ->and(BillKit::assetVersion())->toBe($first);
 
     writeManifest('{"built":"2026-09-28T09:00:00.000Z"}');
 
-    expect(Payable::assetVersion())->not->toBe($first);
+    expect(BillKit::assetVersion())->not->toBe($first);
 });
 
 it('falls back to the contents of a manifest it cannot read a version from', function () {
     writeManifest('not json');
 
-    expect(Payable::assetVersion())->toBe(md5('not json'));
+    expect(BillKit::assetVersion())->toBe(md5('not json'));
 
     writeManifest('{"version":42}');
 
-    expect(Payable::assetVersion())->toBe(md5('{"version":42}'));
+    expect(BillKit::assetVersion())->toBe(md5('{"version":42}'));
 });
 
 it('has no version when the assets have not been published', function () {
-    expect(Payable::assetVersion())->toBeNull();
+    expect(BillKit::assetVersion())->toBeNull();
 });
 
 it('stamps the asset URLs with the version so caches let go of old bundles', function () {
     writeManifest('{"version":"abc123"}');
 
-    expect(Payable::asset('payable.js'))->toBe(asset('vendor/payable/payable.js').'?id=abc123')
-        ->and(Payable::asset('payable.css'))->toBe(asset('vendor/payable/payable.css').'?id=abc123');
+    expect(BillKit::asset('billkit.js'))->toBe(asset('vendor/billkit/billkit.js').'?id=abc123')
+        ->and(BillKit::asset('billkit.css'))->toBe(asset('vendor/billkit/billkit.css').'?id=abc123');
 });
 
 it('leaves the asset URLs unstamped when the assets have not been published', function () {
-    expect(Payable::asset('payable.js'))->toBe(asset('vendor/payable/payable.js'));
+    expect(BillKit::asset('billkit.js'))->toBe(asset('vendor/billkit/billkit.js'));
 });

@@ -1,10 +1,10 @@
 <?php
 
-namespace Payable\Contracts\Services;
+namespace BillKit\Contracts\Services;
 
-use Payable\Contracts\Billable;
-use Payable\Exceptions\BillingException;
-use Payable\Plans\PlanOffering;
+use BillKit\Contracts\Billable;
+use BillKit\Exceptions\BillingException;
+use BillKit\Plans\PlanOffering;
 
 /**
  * Builds the checkout configurations Paddle.js opens, and tracks the

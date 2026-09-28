@@ -2,7 +2,7 @@ import { SpinnerIcon } from "./Icons";
 
 const variants = {
   primary:
-    "bg-[color:var(--payable-brand)] text-white hover:opacity-90 focus-visible:outline-[color:var(--payable-brand)]",
+    "bg-[color:var(--billkit-brand)] text-white hover:opacity-90 focus-visible:outline-[color:var(--billkit-brand)]",
   danger:
     "bg-red-600 text-white hover:bg-red-700 focus-visible:outline-red-600",
   secondary:

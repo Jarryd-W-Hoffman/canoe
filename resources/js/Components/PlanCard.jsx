@@ -13,7 +13,7 @@ function Feature({ label, available }) {
     >
       <Icon
         className={`mt-0.5 h-4 w-4 shrink-0 ${
-          available ? "text-[color:var(--payable-brand)]" : "text-gray-300"
+          available ? "text-[color:var(--billkit-brand)]" : "text-gray-300"
         }`}
       />
       <span className={available ? "" : "line-through"}>{label}</span>
@@ -50,7 +50,7 @@ export default function PlanCard({
         "relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white p-6",
         "shadow-sm transition-all duration-200 hover:shadow-md",
         isCurrent
-          ? "border-[color:var(--payable-brand)] ring-2 ring-[color:var(--payable-brand)]"
+          ? "border-[color:var(--billkit-brand)] ring-2 ring-[color:var(--billkit-brand)]"
           : "border-gray-200 hover:-translate-y-0.5",
       ].join(" ")}
     >
@@ -65,7 +65,7 @@ export default function PlanCard({
         </div>
 
         {isCurrent && (
-          <span className="inline-flex shrink-0 items-center rounded-full bg-[color:var(--payable-brand)]/10 px-3 py-1 text-xs font-medium text-[color:var(--payable-brand)]">
+          <span className="inline-flex shrink-0 items-center rounded-full bg-[color:var(--billkit-brand)]/10 px-3 py-1 text-xs font-medium text-[color:var(--billkit-brand)]">
             Current
           </span>
         )}

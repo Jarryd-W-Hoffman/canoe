@@ -1,10 +1,10 @@
 <?php
 
+use BillKit\Exceptions\BillingException;
+use BillKit\Exceptions\PaddleRequestFailed;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Support\Facades\Log;
 use Laravel\Paddle\Exceptions\PaddleException;
-use Payable\Exceptions\BillingException;
-use Payable\Exceptions\PaddleRequestFailed;
 
 it('keeps a customer-facing billing failure out of the error log', function () {
     Log::spy();

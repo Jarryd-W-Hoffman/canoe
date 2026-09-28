@@ -1,10 +1,10 @@
 <?php
 
-namespace Payable\Repositories;
+namespace BillKit\Repositories;
 
+use BillKit\Contracts\Billable;
+use BillKit\Contracts\Repositories\BillableRepository;
 use Illuminate\Database\Eloquent\Model;
-use Payable\Contracts\Billable;
-use Payable\Contracts\Repositories\BillableRepository;
 
 class EloquentBillableRepository implements BillableRepository
 {

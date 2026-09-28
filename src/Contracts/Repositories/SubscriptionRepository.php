@@ -1,10 +1,10 @@
 <?php
 
-namespace Payable\Contracts\Repositories;
+namespace BillKit\Contracts\Repositories;
 
+use BillKit\Contracts\Billable;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Subscription;
-use Payable\Contracts\Billable;
 
 /**
  * Access to the subscriptions Cashier keeps for a billable.

@@ -1,12 +1,12 @@
 <?php
 
-namespace Payable\Plans;
+namespace BillKit\Plans;
 
+use BillKit\BillKit;
+use BillKit\Contracts\Billable;
+use BillKit\Enums\BillingInterval;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Payable\Contracts\Billable;
-use Payable\Enums\BillingInterval;
-use Payable\Payable;
 
 /**
  * Validates that a plan name names an offering the billable may subscribe
@@ -43,7 +43,7 @@ class ValidPlan implements ValidationRule
      */
     protected function resolve(mixed $name): bool
     {
-        if (! is_string($name) || ! $configuration = Payable::configurationFor($this->billable)) {
+        if (! is_string($name) || ! $configuration = BillKit::configurationFor($this->billable)) {
             return false;
         }
 

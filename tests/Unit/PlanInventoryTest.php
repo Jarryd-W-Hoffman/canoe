@@ -1,8 +1,8 @@
 <?php
 
-use Payable\Enums\BillingInterval;
-use Payable\Plans\PlanInventory;
-use Payable\Tests\User;
+use BillKit\Enums\BillingInterval;
+use BillKit\Plans\PlanInventory;
+use BillKit\Tests\User;
 
 function inventory(array $plans): PlanInventory
 {

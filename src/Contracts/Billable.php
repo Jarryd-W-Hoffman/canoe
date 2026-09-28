@@ -1,14 +1,14 @@
 <?php
 
-namespace Payable\Contracts;
+namespace BillKit\Contracts;
 
-use Payable\Plans\PlanInventory;
-use Payable\Plans\PlanOffering;
+use BillKit\Plans\PlanInventory;
+use BillKit\Plans\PlanOffering;
 
 /**
- * A model Payable can bill.
+ * A model BillKit can bill.
  *
- * An implementation is an Eloquent model using the Payable\HasBilling
+ * An implementation is an Eloquent model using the BillKit\HasBilling
  * trait, which brings both Cashier's billing behaviour and the plan
  * awareness declared here. The annotations below describe what the trait
  * inherits from Cashier, so that code holding a billable can rely on all
