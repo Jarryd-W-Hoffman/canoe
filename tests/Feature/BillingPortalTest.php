@@ -556,3 +556,17 @@ it('tells the portal how a plan change is billed, so it can say so', function ()
 
     expect(portalPayload($response)['proration'])->toBe('do_not_bill');
 });
+
+it('tells the portal what its header should show', function (?string $logo, ?string $display, string $shown) {
+    config(['billkit.brand.logo' => $logo, 'billkit.brand.display' => $display]);
+
+    $brand = $this->actingAs($this->user)->get('/billing')->viewData('page')['props']['brand'];
+
+    expect($brand['display'])->toBe($shown);
+})->with([
+    'the logo and the name by default' => ['/logo.svg', null, 'both'],
+    'the logo alone' => ['/logo.svg', 'logo', 'logo'],
+    'the name alone' => ['/logo.svg', 'name', 'name'],
+    'the name when there is no logo to show' => [null, 'logo', 'name'],
+    'both for a setting it does not know' => ['/logo.svg', 'banner', 'both'],
+]);

@@ -134,13 +134,20 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
 
 'brand' => [
     'color' => env('BILLKIT_BRAND_COLOR', '#10b981'),
-    'logo' => null,
+    'logo' => env('BILLKIT_BRAND_LOGO'),
+    // "both", "logo" or "name": what the portal header shows.
+    'display' => env('BILLKIT_BRAND_DISPLAY', 'both'),
 ],
 
 'dashboard_url' => env('BILLKIT_DASHBOARD_URL', '/dashboard'),
 'terms_url' => env('BILLKIT_TERMS_URL'),
 'privacy_url' => env('BILLKIT_PRIVACY_URL'),
 ```
+
+The portal header shows your logo beside your application's name by default.
+Set `BILLKIT_BRAND_DISPLAY` to `logo` to show the logo alone — it keeps its
+proportions, so a wide wordmark works — or to `name` to show the name alone.
+Without a logo the name is shown whatever the setting says.
 
 ### Authorizing access
 

@@ -133,11 +133,17 @@ return [
     | portal. Provide the path to an SVG logo if you would like to display
     | your brand mark in the portal header.
     |
+    | "display" chooses what the header shows: "both" the logo and your
+    | application's name, "logo" the logo alone, or "name" the name alone.
+    | Without a logo the name is shown whatever it says, so the header is
+    | never left empty.
+    |
     */
 
     'brand' => [
         'color' => env('BILLKIT_BRAND_COLOR', '#10b981'),
-        'logo' => null,
+        'logo' => env('BILLKIT_BRAND_LOGO'),
+        'display' => env('BILLKIT_BRAND_DISPLAY', 'both'),
     ],
 
     /*

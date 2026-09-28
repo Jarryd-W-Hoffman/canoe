@@ -48,6 +48,10 @@ export default function Portal(props) {
 
   const { brand, appName, flash } = usePage().props;
 
+  // The server has already fallen back to the name where there is no logo.
+  const showLogo = Boolean(brand?.logo) && brand?.display !== "name";
+  const showName = !showLogo || brand?.display !== "logo";
+
   const [interval, setInterval] = useState(defaultInterval);
   const [error, setError] = useState(flash?.error ?? null);
   const [busy, setBusy] = useState(null);
@@ -211,8 +215,15 @@ export default function Portal(props) {
             href={dashboardUrl}
             className="flex items-center gap-3 text-base font-semibold text-gray-900"
           >
-            {brand?.logo && <img src={brand.logo} alt="" className="h-7 w-7" />}
-            <span>{appName}</span>
+            {showLogo && (
+              <img
+                src={brand.logo}
+                // Beside the name the logo is decoration; alone it is the name.
+                alt={showName ? "" : appName}
+                className="h-7 w-auto"
+              />
+            )}
+            {showName && <span>{appName}</span>}
           </a>
 
           <a

@@ -1,11 +1,14 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+// The page's shared props, which a test may change before rendering.
+const shared = vi.hoisted(() => ({ props: {} }));
 
 // The page is rendered on its own here, without an Inertia app around it:
 // the smoke test covers the real client against a real server render.
 vi.mock("@inertiajs/react", () => ({
-  usePage: () => ({ props: { brand: {}, appName: "Acme", flash: {} } }),
+  usePage: () => ({ props: shared.props }),
   Deferred: ({ children }) => children,
   router: { reload: vi.fn() },
 }));
@@ -50,6 +53,10 @@ const renderPortal = (overrides = {}) =>
     />
   );
 
+beforeEach(() => {
+  shared.props = { brand: {}, appName: "Acme", flash: {} };
+});
+
 describe("Portal", () => {
   it("offers a way back to the application instead of a breadcrumb", () => {
     renderPortal();
@@ -86,5 +93,36 @@ describe("Portal", () => {
 
     expect(screen.getByText(/new price applies from your next renewal/)).toBeInTheDocument();
     expect(screen.queryByText(/prorate/)).not.toBeInTheDocument();
+  });
+
+  describe("header branding", () => {
+    const withBrand = (display, logo = "/logo.svg") => {
+      shared.props.brand = { logo, display };
+
+      renderPortal();
+
+      return screen.getByRole("banner");
+    };
+
+    it("shows the logo and the name", () => {
+      const header = withBrand("both");
+
+      expect(header.querySelector('img[src="/logo.svg"]')).toBeInTheDocument();
+      expect(header).toHaveTextContent("Acme");
+    });
+
+    it("shows the logo alone, named for screen readers", () => {
+      const header = withBrand("logo");
+
+      expect(screen.getByRole("img", { name: "Acme" })).toHaveAttribute("src", "/logo.svg");
+      expect(header).not.toHaveTextContent("Acme");
+    });
+
+    it("shows the name alone", () => {
+      const header = withBrand("name");
+
+      expect(header.querySelector("img")).not.toBeInTheDocument();
+      expect(header).toHaveTextContent("Acme");
+    });
   });
 });

@@ -175,6 +175,23 @@ class BillKit
         return config('billkit.brand.logo');
     }
 
+    /**
+     * What the portal header shows: "both", "logo" or "name".
+     *
+     * Without a logo there is only the name to show, and an unknown value
+     * shows both, as the header always has.
+     */
+    public static function brandDisplay(): string
+    {
+        if (! static::brandLogo()) {
+            return 'name';
+        }
+
+        $display = config('billkit.brand.display', 'both');
+
+        return in_array($display, ['both', 'logo', 'name'], true) ? $display : 'both';
+    }
+
     public static function dashboardUrl(): string
     {
         return config('billkit.dashboard_url', '/dashboard');
