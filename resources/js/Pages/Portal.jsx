@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import Banner from "../Components/Banner";
 import Button from "../Components/Button";
 import ConfirmDialog from "../Components/ConfirmDialog";
+import { ArrowLeftIcon } from "../Components/Icons";
 import IntervalToggle from "../Components/IntervalToggle";
 import InvoiceTable from "../Components/InvoiceTable";
 import PlanCard from "../Components/PlanCard";
@@ -214,13 +215,13 @@ export default function Portal(props) {
             <span>{appName}</span>
           </a>
 
-          <nav className="flex items-center gap-2 text-sm">
-            <a href={dashboardUrl} className="text-gray-500 transition-colors hover:text-gray-900">
-              Dashboard
-            </a>
-            <span className="text-gray-300">/</span>
-            <span className="font-medium text-gray-900">Billing</span>
-          </nav>
+          <a
+            href={dashboardUrl}
+            className="inline-flex items-center gap-2 rounded-lg py-2 text-sm font-medium text-gray-600 transition-colors hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-400"
+          >
+            <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
+            Return to application
+          </a>
         </div>
       </header>
 

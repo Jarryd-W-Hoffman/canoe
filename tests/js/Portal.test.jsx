@@ -51,6 +51,16 @@ const renderPortal = (overrides = {}) =>
   );
 
 describe("Portal", () => {
+  it("offers a way back to the application instead of a breadcrumb", () => {
+    renderPortal();
+
+    expect(screen.getByRole("link", { name: "Return to application" })).toHaveAttribute(
+      "href",
+      "/dashboard"
+    );
+    expect(screen.queryByText("Dashboard")).not.toBeInTheDocument();
+  });
+
   it("lets a customer whose payment failed cancel", () => {
     renderPortal({ state: "past_due" });
 
