@@ -103,7 +103,9 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
    `subscription.canceled`. Cashier keeps your local `customers`,
    `subscriptions` and `transactions` tables in sync from these; without the
    subscription events a customer's subscription is never recorded.
-3. Put your Price IDs in `config/billkit.php`.
+3. Put your Price IDs in `config/billkit.php`, then run
+   `php artisan billkit:check-prices` to check them against Paddle (see
+   [Checking your prices](#checking-your-prices)).
 4. Run a queue worker. When a new subscription arrives, BillKit cancels any
    subscription that was billing the customer before, which is a call to
    Paddle. It runs on the queue and is retried if Paddle fails; on the `sync`
@@ -631,6 +633,44 @@ them to billing with a `reason` of `paused`.
 `prorates` accepts any case of `BillKit\Enums\ProrationBehavior`:
 `prorated_immediately` (the default), `prorated_next_billing_period`,
 `full_immediately`, `full_next_billing_period` and `do_not_bill`.
+
+### Checking your prices
+
+BillKit relies on each Paddle price being set up the way your configuration
+says, and Paddle is where it is set up, by hand, out of BillKit's sight. This
+reads every configured price and says where the two disagree:
+
+```bash
+php artisan billkit:check-prices
+```
+
+```
+ ERROR user › Starter › monthly_id (pri_01kd…) carries a 7-day trial, so every
+       customer gets one, returning customers included. Remove it, and put
+       the trial on a separate price as monthly_trial_id.
+ WARN  user › Pro › monthly_id (pri_01m2…) lets the customer change the quantity
+       at checkout, up to 999999, though the plan is not billed per seat.
+       Set its maximum quantity to 1 in Paddle.
+
+Checked 6 prices: 1 error, 1 warning.
+```
+
+Errors are prices that would bill customers wrongly or not at all:
+
+- a price that is missing, archived, or one-time rather than recurring;
+- a `monthly_id` that does not bill monthly, or a `yearly_id` that does not
+  bill yearly;
+- a regular price with a trial period, or a `*_trial_id` price without one;
+- a per-seat plan's price that allows fewer seats than `max_seats`.
+
+Warnings are prices that work but allow what the configuration does not mean:
+a flat plan's price that lets the customer change the quantity at checkout, a
+per-seat price that will not sell a single seat, or a trial price that costs
+something other than its regular price.
+
+It only reads from Paddle, so it is safe to run anywhere. It exits with a
+failure on any error — add `--strict` to fail on warnings too — so it can
+guard a deploy or a CI job run against your sandbox.
 
 ### Account credit
 

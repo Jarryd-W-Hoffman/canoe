@@ -47,6 +47,20 @@ interface PaddleGateway
     public function savedPaymentMethods(string $customerId): array;
 
     /**
+     * The price as Paddle has it: its billing cycle, trial period, quantity
+     * limits and status.
+     *
+     * Unlike the reads the portal renders from, this one does not degrade:
+     * it is for checking configuration, where an answer that hid a failure
+     * would be worse than none.
+     *
+     * @return array<string, mixed>
+     *
+     * @throws \Laravel\Paddle\Exceptions\PaddleException
+     */
+    public function price(string $priceId): array;
+
+    /**
      * The customer's credit balances, one per currency they have held
      * credit in.
      *

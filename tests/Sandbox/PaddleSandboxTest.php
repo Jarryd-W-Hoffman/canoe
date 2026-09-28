@@ -150,6 +150,17 @@ it('bills a new period the moment a paused subscription resumes', function () {
     expect($this->waitFor(fn () => $transactions() > $whilePaused ? true : null))->toBeTrue();
 });
 
+it('checks the configured prices against Paddle', function () {
+    ['prices' => $prices, 'findings' => $findings] = app(BillKit\Contracts\Services\CatalogService::class)->audit();
+
+    $errors = array_filter($findings, fn ($finding) => $finding->isError());
+
+    // The sandbox suite's prices are recurring monthly prices without a
+    // trial, so however their quantities are set, nothing is an error.
+    expect($prices)->toBe(2)
+        ->and(array_map(fn ($finding) => $finding->message, $errors))->toBe([]);
+});
+
 it('reads the customer\'s credit balances', function () {
     $user = $this->sandboxBillable();
 

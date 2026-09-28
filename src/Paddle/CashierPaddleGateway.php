@@ -67,6 +67,14 @@ class CashierPaddleGateway implements PaddleGateway
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    public function price(string $priceId): array
+    {
+        return Cashier::api('GET', 'prices/'.rawurlencode($priceId))['data'];
+    }
+
+    /**
      * @return array<int, array<string, mixed>>
      */
     public function creditBalances(string $customerId): array
