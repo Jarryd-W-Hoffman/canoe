@@ -12,7 +12,6 @@ use BillKit\Enums\SubscriptionStatus;
 use BillKit\Exceptions\BillingException;
 use BillKit\Exceptions\PaddleRequestFailed;
 use BillKit\Plans\PlanOffering;
-use Laravel\Paddle\Exceptions\PaddleException;
 use Laravel\Paddle\Subscription;
 
 class SubscriptionService implements SubscriptionServiceContract
@@ -193,19 +192,20 @@ class SubscriptionService implements SubscriptionServiceContract
      * The checkout it was waiting on is done with, and any subscription
      * that was billing it beforehand is canceled so it is never charged
      * for two plans at once.
+     *
+     * A failure is left to propagate. Swallowing one would leave the
+     * customer paying for both subscriptions with nobody told; thrown, it
+     * is reported and the queued listener tries again. A retry skips any
+     * subscription an earlier attempt already scheduled to cancel, and one
+     * Paddle has canceled since has dropped out of the query by then.
      */
     public function settleOnNewSubscription(Billable $billable, Subscription $subscription): void
     {
         $this->checkout->clearPending($billable);
 
         $this->subscriptions->othersStillBilling($billable, $subscription)
-            ->each(function (Subscription $sibling) {
-                try {
-                    $sibling->cancel();
-                } catch (PaddleException) {
-                    // Paddle may have canceled it already.
-                }
-            });
+            ->reject(fn (Subscription $sibling) => $sibling->onGracePeriod())
+            ->each(fn (Subscription $sibling) => $sibling->cancel());
     }
 
     /**

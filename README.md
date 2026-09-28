@@ -96,10 +96,18 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
 
 1. Create your subscription plans in the [Paddle Dashboard][paddle-dashboard]
    and note the generated Price IDs.
-2. Configure the `transaction.completed` webhook to `https://your-app.com/paddle/webhook`
-   with your webhook secret. Cashier keeps your local `subscriptions` and
-   `transactions` tables in sync with these webhook events.
+2. Add a notification destination for `https://your-app.com/paddle/webhook`
+   with your webhook secret, subscribed to every event Cashier handles:
+   `customer.updated`, `transaction.completed`, `transaction.updated`,
+   `subscription.created`, `subscription.updated`, `subscription.paused` and
+   `subscription.canceled`. Cashier keeps your local `customers`,
+   `subscriptions` and `transactions` tables in sync from these; without the
+   subscription events a customer's subscription is never recorded.
 3. Put your Price IDs in `config/billkit.php`.
+4. Run a queue worker. When a new subscription arrives, BillKit cancels any
+   subscription that was billing the customer before, which is a call to
+   Paddle. It runs on the queue and is retried if Paddle fails; on the `sync`
+   driver it runs inside the webhook and a failure is reported but not retried.
 
 ## Configuration
 
@@ -563,9 +571,9 @@ wait indefinitely.
    `GET /billing/{type}/{id}/status`. Each endpoint is also available
    unscoped (`/billing/status`, etc.), acting on the default billable.
 4. When Paddle delivers the subscription webhook, Cashier creates the local
-   subscription; BillKit clears the pending checkout id (and cancels any
-   sibling active subscriptions) and the page reloads into the subscribed
-   state.
+   subscription and the page reloads into the subscribed state. A queued
+   listener then clears the pending checkout id and cancels any sibling
+   subscriptions still billing the customer, retrying if Paddle fails.
 5. The portal reads the payment method from the subscription's most recent
    completed transaction that actually took a payment: the original checkout,
    a renewal, or a payment method change once one is made. Paddle exposes none
