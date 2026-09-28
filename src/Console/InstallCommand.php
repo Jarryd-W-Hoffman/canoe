@@ -4,9 +4,8 @@ namespace BillKit\Console;
 
 use BillKit\BillKit;
 use Illuminate\Console\Command;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\File;
-use Throwable;
+use Illuminate\Support\ServiceProvider;
 
 class InstallCommand extends Command
 {
@@ -68,51 +67,39 @@ class InstallCommand extends Command
     }
 
     /**
-     * Copy the BillKit provider stub into the application when it does not
-     * already exist, so developers can customize billable configuration.
+     * Copy the BillKit provider stub into the application and register it.
+     *
+     * The stub is where an application configures what cannot live in the
+     * config file, so it is copied once and never overwritten. It is
+     * written in the application's own namespace, and registered in
+     * bootstrap/providers.php the way make:provider registers one.
      *
      * @return void
      */
     protected function registerProvider()
     {
-        $target = app_path('Providers/BillKitServiceProvider.php');
+        $namespace = rtrim($this->laravel->getNamespace(), '\\');
 
-        if (File::exists($target)) {
-            return;
+        $target = $this->laravel->path('Providers/BillKitServiceProvider.php');
+
+        if (! File::exists($target)) {
+            File::ensureDirectoryExists(dirname($target));
+
+            File::put($target, str_replace(
+                ['namespace App\\', 'use App\\'],
+                ["namespace {$namespace}\\", "use {$namespace}\\"],
+                File::get(__DIR__.'/../../stubs/BillKitServiceProvider.php'),
+            ));
+
+            $this->comment('Installing BillKit service provider...');
+            $this->line('    - '.$target);
         }
 
-        File::copy(
-            __DIR__.'/../../stubs/BillKitServiceProvider.php',
-            $target
-        );
+        $provider = $namespace.'\\Providers\\BillKitServiceProvider';
 
-        $this->comment('Installing BillKit service provider...');
-        $this->line('    - '.$target);
-        if (! $this->providerIsRegistered()) {
-            $this->line('    - Register [App\\Providers\\BillKitServiceProvider::class] in [bootstrap/providers.php] (Laravel 11+) or your [config/app.php].');
+        if (! ServiceProvider::addProviderToBootstrapFile($provider)) {
+            $this->warn("Register [{$provider}::class] in your application's service providers.");
         }
-    }
-
-    /**
-     * Determine if the BillKit service provider has already been registered.
-     *
-     * @return bool
-     */
-    protected function providerIsRegistered()
-    {
-        try {
-            $providers = config('app.providers');
-
-            if (is_array($providers)) {
-                return Arr::first(
-                    $providers,
-                    fn ($provider) => str_contains((string) $provider, 'BillKitServiceProvider')
-                ) !== null;
-            }
-        } catch (Throwable) {
-        }
-
-        return false;
     }
 
     /**

@@ -56,17 +56,11 @@ Then run the installer:
 php artisan billkit:install
 ```
 
-The installer publishes the configuration, the BillKit migration, the compiled
-portal assets, and an `App\Providers\BillKitServiceProvider` that you can use to
-customize billable behavior. If you are on Laravel 11+, register the provider
-in `bootstrap/providers.php`:
-
-```php
-'providers' => [
-    ...
-    App\Providers\BillKitServiceProvider::class,
-],
-```
+The installer publishes the configuration, the BillKit migrations and the
+compiled portal assets. It also adds an `App\Providers\BillKitServiceProvider`,
+where you customize billable behavior, and registers it in
+`bootstrap/providers.php` for you. An existing provider is never overwritten,
+so running the installer again is safe.
 
 ### Configure Cashier Paddle
 
