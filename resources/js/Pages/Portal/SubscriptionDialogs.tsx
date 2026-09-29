@@ -144,10 +144,10 @@ export default function SubscriptionDialogs({
         <p>{prorationNotice(proration)}</p>
         <p>
           New plan:{" "}
-          <span className="font-semibold text-gray-900">
+          <span className="font-semibold text-gray-900 dark:text-gray-100">
             {shown?.kind === "change" ? shown.plan.name : null}
           </span>{" "}
-          <span className="text-gray-400">({interval})</span>
+          <span className="text-gray-500 dark:text-gray-400">({interval})</span>
         </p>
       </ConfirmDialog>
     </>

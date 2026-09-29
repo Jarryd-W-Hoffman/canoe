@@ -3,10 +3,10 @@ import { Link } from "@inertiajs/react";
 import type { Paginator } from "../types/portal";
 
 const linkClasses =
-  "inline-flex items-center rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-500 transition-colors hover:bg-gray-50";
+  "inline-flex items-center rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-sm text-gray-500 transition-colors hover:bg-gray-50 dark:border-gray-700 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800";
 
 const disabledClasses =
-  "pointer-events-none inline-flex items-center rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-sm text-gray-400";
+  "pointer-events-none inline-flex items-center rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-sm text-gray-400 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-600";
 
 /**
  * Paginates the invoice table.
@@ -19,7 +19,8 @@ function PageLink({ page, url, active }: { page: number; url: string; active: bo
     return (
       <span
         aria-current="page"
-        className="inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700"
+        aria-label={`Page ${page}`}
+        className="inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
       >
         {page}
       </span>
@@ -27,7 +28,13 @@ function PageLink({ page, url, active }: { page: number; url: string; active: bo
   }
 
   return (
-    <Link href={url} only={["invoices"]} preserveScroll className={linkClasses}>
+    <Link
+      href={url}
+      only={["invoices"]}
+      preserveScroll
+      aria-label={`Page ${page}`}
+      className={linkClasses}
+    >
       {page}
     </Link>
   );
@@ -62,11 +69,11 @@ export default function Pagination({ paginator }: { paginator: Paginator<unknown
       aria-label="Pagination"
       className="flex flex-col items-center justify-between gap-3 sm:flex-row"
     >
-      <p className="text-sm text-gray-500">
+      <p className="text-sm text-gray-500 dark:text-gray-400">
         Showing{" "}
-        <span className="font-medium text-gray-700">{from ?? 0}</span> to{" "}
-        <span className="font-medium text-gray-700">{to ?? 0}</span> of{" "}
-        <span className="font-medium text-gray-700">{total}</span> results
+        <span className="font-medium text-gray-700 dark:text-gray-200">{from ?? 0}</span> to{" "}
+        <span className="font-medium text-gray-700 dark:text-gray-200">{to ?? 0}</span> of{" "}
+        <span className="font-medium text-gray-700 dark:text-gray-200">{total}</span> results
       </p>
 
       <div className="flex items-center gap-1">
@@ -82,14 +89,14 @@ export default function Pagination({ paginator }: { paginator: Paginator<unknown
             &larr;
           </Link>
         ) : (
-          <span className={disabledClasses}>&larr;</span>
+          <span aria-hidden="true" className={disabledClasses}>&larr;</span>
         )}
 
         {!pages.includes(1) && (
           <>
             <PageLink page={1} url={urlFor(1)} active={false} />
             {start > 2 && (
-              <span className="inline-flex items-center px-1 py-1.5 text-sm text-gray-400">
+              <span aria-hidden="true" className="inline-flex items-center px-1 py-1.5 text-sm text-gray-400 dark:text-gray-500">
                 &hellip;
               </span>
             )}
@@ -108,7 +115,7 @@ export default function Pagination({ paginator }: { paginator: Paginator<unknown
         {!pages.includes(last) && (
           <>
             {end < last - 1 && (
-              <span className="inline-flex items-center px-1 py-1.5 text-sm text-gray-400">
+              <span aria-hidden="true" className="inline-flex items-center px-1 py-1.5 text-sm text-gray-400 dark:text-gray-500">
                 &hellip;
               </span>
             )}
@@ -128,7 +135,7 @@ export default function Pagination({ paginator }: { paginator: Paginator<unknown
             &rarr;
           </Link>
         ) : (
-          <span className={disabledClasses}>&rarr;</span>
+          <span aria-hidden="true" className={disabledClasses}>&rarr;</span>
         )}
       </div>
     </nav>

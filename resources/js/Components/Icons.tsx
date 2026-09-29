@@ -7,6 +7,8 @@ const base = {
   viewBox: "0 0 24 24",
   strokeWidth: 2,
   stroke: "currentColor",
+  // Every icon sits beside words that say the same thing.
+  "aria-hidden": true,
 } satisfies IconProps;
 
 export const ArrowLeftIcon = (props: IconProps) => (
@@ -64,6 +66,7 @@ export const SpinnerIcon = ({ className = "", ...props }: IconProps) => (
     className={`animate-spin ${className}`}
     fill="none"
     viewBox="0 0 24 24"
+    aria-hidden="true"
     {...props}
   >
     <circle

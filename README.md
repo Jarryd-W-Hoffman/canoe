@@ -19,19 +19,25 @@ alone.
 - Self-contained billing portal rendered as an Inertia + React + Tailwind app.
 - Monthly / yearly plans with configurable "Save X%" incentives.
 - Disabled features (`--`-prefixed) rendered as unavailable in the portal.
-- Per-seat billing (`charge_per_seat`) with seat quantity controls.
+- Per-seat billing (`charge_per_seat`, or `per_seat` on a single plan) with
+  seat quantity controls, including for a new subscriber at checkout.
 - Free trials for first-time customers only, configured as a separate trial
   price in Paddle and advertised on the plan cards to the customers who would
   get one.
 - Subscription checkout via `Paddle.Checkout.open()` plus a pending-checkout
   sync flow driven by Paddle webhooks.
 - Plan changes with configurable proration behavior.
-- Cancel / resume subscriptions.
+- Cancel at the end of the period, immediately, or at the customer's choice.
+- Pause and resume subscriptions, when you turn pausing on.
 - Payment method updates through `Paddle.Checkout.open({ transactionId })`.
 - Invoice download (redirect to the Paddle invoice PDF).
-- `subscribed` middleware alias for protecting routes.
+- The customer's account credit, and the renewals it pays for.
+- `subscribed` and `subscribed.strict` middleware for protecting routes, with
+  a configurable grace for past-due customers.
+- `billkit:check-prices` to check the configured prices against Paddle.
 - `User` and `Team` billables with per-type plans.
-- Unit + feature tests via Pest and Testbench.
+- Unit + feature tests via Pest and Testbench, and a suite that runs against
+  Paddle's sandbox.
 
 ## Requirements
 
@@ -137,6 +143,8 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
 'brand' => [
     'color' => env('BILLKIT_BRAND_COLOR', '#10b981'),
     'logo' => env('BILLKIT_BRAND_LOGO'),
+    // Shown instead of the logo in dark mode.
+    'logo_dark' => env('BILLKIT_BRAND_LOGO_DARK'),
     // "both", "logo" or "name": what the portal header shows.
     'display' => env('BILLKIT_BRAND_DISPLAY', 'both'),
 ],
@@ -150,6 +158,13 @@ The portal header shows your logo beside your application's name by default.
 Set `BILLKIT_BRAND_DISPLAY` to `logo` to show the logo alone — it keeps its
 proportions, so a wide wordmark works — or to `name` to show the name alone.
 Without a logo the name is shown whatever the setting says.
+
+The portal follows the customer's system appearance, light or dark, and opens
+Paddle's checkout to match. A logo drawn for a light background can vanish on
+the dark header, so set `BILLKIT_BRAND_LOGO_DARK` to a version for dark
+backgrounds and the portal shows it in dark mode instead. Check that your brand
+color reads on both too: it colors links and buttons against dark surfaces as
+well as white ones.
 
 ### Authorizing access
 
@@ -520,6 +535,9 @@ php artisan vendor:publish --tag="billkit-views"
 ```
 
 The published template lives at `resources/views/vendor/billkit/app.blade.php`.
+A published copy does not change when BillKit does, so compare it with the
+package's template after upgrading: the `<body>` classes, for one, carry the
+dark mode background.
 
 To change the portal itself, edit the React components under `resources/js`
 and rebuild:
@@ -721,15 +739,15 @@ wait indefinitely.
      first render makes
    - the billable's subscription state and trial
    - the Paddle.js initialization (`environment` + `client_side_token`)
-
-   Everything else the portal needs from Paddle is an Inertia deferred prop,
-   so the page paints without waiting on it. The client then loads three
-   groups in parallel, showing a placeholder for each until it arrives:
-   the last and next payment, the payment method, and the paginated
-   invoices (the upcoming invoice pinned to the top counts as the first item
-   on page 1).
    - the URLs of the endpoints below, scoped to the billable being shown
      (`/billing/{type}/{id}/...`), so a team's portal acts on the team
+
+   Everything else the portal needs from Paddle is an Inertia deferred prop,
+   so the page paints without waiting on it. The client then loads four
+   groups in parallel, showing a placeholder for each until it arrives:
+   the last and next payment, the payment method, the paginated invoices
+   (the upcoming invoice pinned to the top counts as the first item on
+   page 1), and the account credit.
 2. Subscribing or changing plans calls a JSON endpoint that returns a
    `Paddle.Checkout.open(...)` configuration for an overlay checkout.
 3. On checkout completion, the frontend records the returned `checkout_id`
@@ -760,7 +778,7 @@ wait indefinitely.
 | `BillKit\Contracts` | The interfaces everything else is written against: `Billable`, plus the service and repository contracts. |
 | `BillKit\Repositories` | Data access. Eloquent implementations of the billable, customer, subscription and transaction repositories. |
 | `BillKit\Plans` | `Plan` describes a product; `PlanOffering` pairs it with one interval and is what a customer subscribes to. `PlanInventory` holds the plans a billable may buy. |
-| `BillKit\Enums` | `BillingInterval`, `PortalState` and `ProrationBehavior`. |
+| `BillKit\Enums` | `BillingInterval`, `PortalState`, `SubscriptionStatus`, `ProrationBehavior`, and the cancellation and pause settings: `CancellationPolicy`, `CancellationTiming` and `PausePolicy`. |
 | `BillKit\Portal` | Presentation for what the portal renders: `PaymentMethod`, `UpcomingInvoice`, `PricePreviews`, `OfferingPresenter`, `InvoicePresenter`. |
 | `BillKit\Paddle` | `PaddleGateway` is the single seam through which BillKit reaches Paddle, for reads and writes alike, with a caching decorator for the reads. |
 | `BillKit\Billables` | `BillableRegistry` holds the configured billable types and the configuration for each. |

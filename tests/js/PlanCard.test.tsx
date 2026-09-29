@@ -39,6 +39,22 @@ describe("PlanCard", () => {
     expect(screen.getByRole("button")).toHaveTextContent("Subscribe");
   });
 
+  it("tells a screen reader which features the plan leaves out", () => {
+    renderCard();
+
+    // The strike-through and the cross are only visible.
+    expect(screen.getByText("Priority support").closest("span")).toHaveTextContent(
+      "Not included: Priority support"
+    );
+    expect(screen.getByText("Unlimited projects")).not.toHaveTextContent("Not included");
+  });
+
+  it("says which plan its button is for", () => {
+    renderCard({ plan: plan({ name: "Pro" }) });
+
+    expect(screen.getByRole("button", { name: "Subscribe" })).toHaveAccessibleDescription("Pro");
+  });
+
   it("offers no checkout while a payment is being confirmed", async () => {
     const onSelect = vi.fn();
 

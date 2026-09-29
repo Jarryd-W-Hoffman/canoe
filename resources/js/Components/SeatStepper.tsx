@@ -25,20 +25,24 @@ export default function SeatStepper({ value, onChange, label, max }: SeatStepper
     onChange(Math.min(maxSeats, Math.max(MIN_SEATS, value + delta)));
 
   return (
-    <div className="flex items-center gap-3">
+    <div
+      role="group"
+      aria-label={`Number of ${plural(2, label)}`}
+      className="flex items-center gap-3"
+    >
       <button
         type="button"
         aria-label={`Remove one ${label}`}
         onClick={() => step(-1)}
         disabled={value <= MIN_SEATS}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-40"
+        className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
       >
         &minus;
       </button>
 
       <span
         aria-live="polite"
-        className="min-w-16 text-center text-lg font-semibold text-gray-900"
+        className="min-w-16 text-center text-lg font-semibold text-gray-900 dark:text-gray-100"
       >
         {value}
       </span>
@@ -48,12 +52,12 @@ export default function SeatStepper({ value, onChange, label, max }: SeatStepper
         aria-label={`Add one ${label}`}
         onClick={() => step(1)}
         disabled={value >= maxSeats}
-        className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-40"
+        className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-300 text-gray-600 transition-colors hover:bg-gray-50 disabled:opacity-40 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
       >
         +
       </button>
 
-      <span className="text-sm text-gray-500">{plural(value, label)}</span>
+      <span className="text-sm text-gray-500 dark:text-gray-400">{plural(value, label)}</span>
     </div>
   );
 }

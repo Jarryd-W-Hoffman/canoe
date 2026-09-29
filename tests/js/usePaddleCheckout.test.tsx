@@ -54,6 +54,45 @@ describe("usePaddleCheckout", () => {
 
   afterEach(() => vi.restoreAllMocks());
 
+  describe("the checkout's appearance", () => {
+    const opened = () => (window.Paddle!.Checkout.open as Mock).mock.calls[0]![0];
+
+    const prefersDark = (dark: boolean) =>
+      vi.stubGlobal("matchMedia", (query: string) => ({ matches: dark, media: query }));
+
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("opens dark for a customer whose system is dark", async () => {
+      prefersDark(true);
+
+      const { result } = setup();
+
+      await act(() => result.current.open({ settings: { locale: "en" }, items: [] }));
+
+      expect(opened()).toEqual({ settings: { locale: "en", theme: "dark" }, items: [] });
+    });
+
+    it("opens light otherwise", async () => {
+      prefersDark(false);
+
+      const { result } = setup();
+
+      await act(() => result.current.open({}));
+
+      expect(opened()).toEqual({ settings: { theme: "light" } });
+    });
+
+    it("keeps a theme the server chose", async () => {
+      prefersDark(true);
+
+      const { result } = setup();
+
+      await act(() => result.current.open({ settings: { theme: "light" } }));
+
+      expect(opened()).toEqual({ settings: { theme: "light" } });
+    });
+  });
+
   it("ignores a checkout the customer abandoned", async () => {
     setup();
 
