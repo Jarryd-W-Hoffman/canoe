@@ -53,6 +53,6 @@ final class PricePreview
             default => 'day',
         };
 
-        return "{$frequency}-{$unit} free trial";
+        return trans_choice("billkit::messages.trial.{$unit}", $frequency);
     }
 }

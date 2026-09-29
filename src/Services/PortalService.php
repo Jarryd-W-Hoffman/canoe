@@ -22,6 +22,7 @@ use BillKit\Portal\PricePreviews;
 use BillKit\Portal\UpcomingInvoice;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Laravel\Paddle\Payment;
 use LogicException;
@@ -102,6 +103,7 @@ class PortalService implements PortalServiceContract
                 'enabled' => $billable->chargePerSeat(),
                 'count' => $billable->seatCount(),
                 'label' => $billable->seatName(),
+                'plural' => Str::plural($billable->seatName()),
                 'max' => $configuration->maxSeats(),
             ],
 

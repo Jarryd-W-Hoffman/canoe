@@ -1,3 +1,4 @@
+import { t } from "./i18n";
 import type { PaddleGlobal } from "../types/paddle";
 
 type Method = "GET" | "POST" | "PUT";
@@ -39,7 +40,7 @@ export async function request<TResponse = unknown>(
   const payload: unknown = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(errorMessage(payload) || "Something went wrong.");
+    throw new Error(errorMessage(payload) || t("error"));
   }
 
   return payload as TResponse;
@@ -65,7 +66,7 @@ export async function waitForPaddle(timeout = 10000): Promise<PaddleGlobal> {
 
   while (!window.Paddle?.Checkout) {
     if (Date.now() - started > timeout) {
-      throw new Error("Checkout is taking longer than expected to load.");
+      throw new Error(t("checkout.slow"));
     }
 
     await sleep(100);

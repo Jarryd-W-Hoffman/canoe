@@ -39,87 +39,87 @@ class BillingException extends RuntimeException
 
     public static function alreadySubscribed(): self
     {
-        return new self('You are already subscribed.', self::CONFLICT);
+        return new self(__('billkit::messages.already_subscribed'), self::CONFLICT);
     }
 
     public static function checkoutPending(): self
     {
-        return new self('We are still confirming your last payment. Your subscription will appear shortly.', self::CONFLICT);
+        return new self(__('billkit::messages.checkout_pending'), self::CONFLICT);
     }
 
     public static function notSubscribed(): self
     {
-        return new self('You are not subscribed.', self::CONFLICT);
+        return new self(__('billkit::messages.not_subscribed'), self::CONFLICT);
     }
 
     public static function nothingToCancel(): self
     {
-        return new self('You do not have an active subscription to cancel.', self::CONFLICT);
+        return new self(__('billkit::messages.nothing_to_cancel'), self::CONFLICT);
     }
 
     public static function pausedSubscriptionCannotBeCanceled(): self
     {
-        return new self('A paused subscription cannot be canceled at the end of its billing period.', self::CONFLICT);
+        return new self(__('billkit::messages.paused_cannot_cancel'), self::CONFLICT);
     }
 
     public static function cancellationTimingNotAllowed(): self
     {
-        return new self('That cancellation option is not available.');
+        return new self(__('billkit::messages.cancellation_timing_not_allowed'));
     }
 
     public static function nothingToResume(): self
     {
-        return new self('There is nothing to resume: your subscription is running as normal.', self::CONFLICT);
+        return new self(__('billkit::messages.nothing_to_resume'), self::CONFLICT);
     }
 
     public static function pausingNotOffered(): self
     {
-        return new self('Pausing a subscription is not available.');
+        return new self(__('billkit::messages.pausing_not_offered'));
     }
 
     public static function nothingToPause(): self
     {
-        return new self('You do not have an active subscription to pause.', self::CONFLICT);
+        return new self(__('billkit::messages.nothing_to_pause'), self::CONFLICT);
     }
 
     public static function alreadyPaused(): self
     {
-        return new self('Your subscription is already paused, or set to pause.', self::CONFLICT);
+        return new self(__('billkit::messages.already_paused'), self::CONFLICT);
     }
 
     public static function pastDueSubscriptionCannotBePaused(): self
     {
-        return new self('Your last payment did not go through. Update your payment method before pausing.', self::CONFLICT);
+        return new self(__('billkit::messages.past_due_cannot_pause'), self::CONFLICT);
     }
 
     public static function cancelingSubscriptionCannotBePaused(): self
     {
-        return new self('Your subscription is set to cancel. Resume it before pausing.', self::CONFLICT);
+        return new self(__('billkit::messages.canceling_cannot_pause'), self::CONFLICT);
     }
 
     public static function seatsNotOffered(): self
     {
-        return new self('Seats can only be chosen when billing per seat.');
+        return new self(__('billkit::messages.seats_not_offered'));
     }
 
     public static function alreadyOnPlan(): self
     {
-        return new self('You are already subscribed to this plan.', self::CONFLICT);
+        return new self(__('billkit::messages.already_on_plan'), self::CONFLICT);
     }
 
     public static function withoutBillingProfile(): self
     {
-        return new self('You do not have a billing profile.', self::CONFLICT);
+        return new self(__('billkit::messages.without_billing_profile'), self::CONFLICT);
     }
 
     public static function invoiceNotAvailable(): self
     {
-        return new self('Your invoice is not available for download yet. Please try again shortly.', self::CONFLICT);
+        return new self(__('billkit::messages.invoice_not_available'), self::CONFLICT);
     }
 
     public static function paymentMethodRequiresSubscription(): self
     {
-        return new self('Payment methods can only be updated for active subscriptions.', self::CONFLICT);
+        return new self(__('billkit::messages.payment_method_requires_subscription'), self::CONFLICT);
     }
 
     /**

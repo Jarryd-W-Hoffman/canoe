@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import Button from "./Button";
 import type { ButtonVariant } from "./Button";
+import { t } from "../lib/i18n";
 import { useMountTransition } from "../lib/useMountTransition";
 
 const DURATION = 200;
@@ -38,7 +39,7 @@ export default function ConfirmDialog({
   title,
   children,
   confirmLabel,
-  cancelLabel = "Keep plan",
+  cancelLabel = t("dialogs.keep_plan"),
   variant = "primary",
   busy = false,
   actions = null,

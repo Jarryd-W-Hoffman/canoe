@@ -2,6 +2,7 @@ import { router } from "@inertiajs/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { request, sleep, waitForPaddle } from "./api";
+import { t } from "./i18n";
 import type { CompletedCheckout, PaddleCheckoutOptions } from "../types/paddle";
 import type { CheckoutStatus, PortalRoutes } from "../types/portal";
 
@@ -49,7 +50,7 @@ function failureMessage(data: unknown): string {
 
   return typeof detail === "string" && detail.trim() !== ""
     ? detail
-    : "Your payment could not be completed. Please try again.";
+    : t("checkout.failed");
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

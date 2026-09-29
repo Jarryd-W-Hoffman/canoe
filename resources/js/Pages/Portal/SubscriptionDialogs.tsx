@@ -6,6 +6,7 @@ import {
   prorationNotice,
   resumeFromPauseMessage,
 } from "../../lib/billingCopy";
+import { t, tRich } from "../../lib/i18n";
 import type {
   BillingInterval,
   CancellationTiming,
@@ -71,20 +72,20 @@ export default function SubscriptionDialogs({
     <>
       <ConfirmDialog
         open={confirming?.kind === "cancel"}
-        title={state === "trialing" ? "Cancel your trial?" : "Cancel subscription?"}
-        confirmLabel="Cancel subscription"
+        title={t(state === "trialing" ? "dialogs.cancel.title_trial" : "dialogs.cancel.title")}
+        confirmLabel={t("dialogs.cancel.confirm")}
         variant="danger"
         busy={busy === "cancel"}
         actions={
           offersCancellationChoice
             ? [
                 {
-                  label: "At period end",
+                  label: t("dialogs.cancel.at_period_end"),
                   variant: "secondary",
                   onClick: () => onCancel("end_of_period"),
                 },
                 {
-                  label: "Cancel now",
+                  label: t("dialogs.cancel.now"),
                   variant: "danger",
                   onClick: () => onCancel("immediately"),
                 },
@@ -107,9 +108,9 @@ export default function SubscriptionDialogs({
 
       <ConfirmDialog
         open={confirming?.kind === "pause"}
-        title="Pause subscription?"
-        confirmLabel="Pause subscription"
-        cancelLabel="Keep it running"
+        title={t("dialogs.pause.title")}
+        confirmLabel={t("dialogs.pause.confirm")}
+        cancelLabel={t("dialogs.pause.keep")}
         busy={busy === "pause"}
         onConfirm={onPause}
         onClose={onClose}
@@ -119,9 +120,9 @@ export default function SubscriptionDialogs({
 
       <ConfirmDialog
         open={confirming?.kind === "resume"}
-        title="Resume subscription?"
-        confirmLabel="Resume and pay"
-        cancelLabel="Stay paused"
+        title={t("dialogs.resume.title")}
+        confirmLabel={t("dialogs.resume.confirm")}
+        cancelLabel={t("dialogs.resume.keep")}
         busy={busy === "resume"}
         onConfirm={onResume}
         onClose={onClose}
@@ -131,8 +132,8 @@ export default function SubscriptionDialogs({
 
       <ConfirmDialog
         open={confirming?.kind === "change"}
-        title="Change your plan?"
-        confirmLabel="Change plan"
+        title={t("dialogs.change.title")}
+        confirmLabel={t("dialogs.change.confirm")}
         busy={busy?.startsWith("plan:")}
         onConfirm={() => {
           if (shown?.kind === "change") {
@@ -143,11 +144,14 @@ export default function SubscriptionDialogs({
       >
         <p>{prorationNotice(proration)}</p>
         <p>
-          New plan:{" "}
-          <span className="font-semibold text-gray-900 dark:text-gray-100">
-            {shown?.kind === "change" ? shown.plan.name : null}
-          </span>{" "}
-          <span className="text-gray-500 dark:text-gray-400">({interval})</span>
+          {tRich("dialogs.change.new_plan", {
+            plan: (
+              <span className="font-semibold text-gray-900 dark:text-gray-100">
+                {shown?.kind === "change" ? shown.plan.name : null}
+              </span>
+            ),
+            interval: t(`interval_names.${interval}`),
+          })}
         </p>
       </ConfirmDialog>
     </>

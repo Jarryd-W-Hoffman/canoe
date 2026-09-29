@@ -16,8 +16,43 @@ function subscribeWith(array $body = [])
     ], $body));
 }
 
-it('opens the checkout in English unless told otherwise', function () {
+it('opens the checkout in the application\'s language', function () {
     subscribeWith()->assertJsonPath('checkout.settings.locale', 'en');
+
+    app()->setLocale('de');
+
+    subscribeWith()->assertJsonPath('checkout.settings.locale', 'de');
+});
+
+it('matches the application\'s locale to the one Paddle calls it', function (string $locale, string $paddle) {
+    app()->setLocale($locale);
+
+    subscribeWith()->assertJsonPath('checkout.settings.locale', $paddle);
+})->with([
+    'a region Paddle does not split out' => ['de_DE', 'de'],
+    'a region Paddle does' => ['pt_BR', 'pt-BR'],
+    'the language of a region it does not' => ['pt_PT', 'pt'],
+    'Simplified Chinese by region' => ['zh_CN', 'zh-Hans'],
+    'Traditional Chinese by region' => ['zh_HK', 'zh-TW'],
+    'Traditional Chinese by script, before region' => ['zh-Hant-HK', 'zh-TW'],
+    'Norwegian Bokmål' => ['nb', 'no'],
+    'any case' => ['PT-br', 'pt-BR'],
+]);
+
+it('opens in the fallback locale\'s language where Paddle lacks the application\'s', function () {
+    config(['app.fallback_locale' => 'fr']);
+
+    app()->setLocale('cs');
+
+    subscribeWith()->assertJsonPath('checkout.settings.locale', 'fr');
+});
+
+it('leaves the language to Paddle when it has neither', function () {
+    config(['app.fallback_locale' => 'cy']);
+
+    app()->setLocale('cs');
+
+    subscribeWith()->assertOk()->assertJsonMissingPath('checkout.settings.locale');
 });
 
 it('opens the checkout in the configured locale', function () {

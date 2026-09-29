@@ -1,4 +1,5 @@
 import { AlertIcon } from "./Icons";
+import { t } from "../lib/i18n";
 import { useMountTransition, useRetainedValue } from "../lib/useMountTransition";
 
 const DURATION = 200;
@@ -36,7 +37,7 @@ export default function Toast({ message, onDismiss }: ToastProps) {
         <span className="flex-1">{shown}</span>
         <button
           type="button"
-          aria-label="Dismiss"
+          aria-label={t("dismiss")}
           onClick={onDismiss}
           className="text-red-500 transition-colors hover:text-red-700 dark:text-red-300 dark:hover:text-red-100"
         >

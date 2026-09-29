@@ -30,7 +30,7 @@ class ValidPlan implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! $this->resolve($value)) {
-            $fail('That plan is not available.');
+            $fail(__('billkit::messages.plan_not_available'));
         }
     }
 

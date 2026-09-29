@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import Button from "./Button";
 import SeatStepper from "./SeatStepper";
+import { t } from "../lib/i18n";
 import type { Seat } from "../types/portal";
 
 interface SeatManagerProps {
@@ -15,17 +16,16 @@ export default function SeatManager({ seat, busy, onUpdate }: SeatManagerProps) 
 
   return (
     <section className="mt-12">
-      <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Manage seats</h2>
+      <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">{t("seats.heading")}</h2>
       <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-        You are billed for each {seat.label} on your subscription.
+        {t("seats.intro", { seat: seat.label })}
       </p>
 
       <div className="mt-5 flex max-w-md flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
         <SeatStepper
           value={seats}
           onChange={setSeats}
-          label={seat.label}
-          max={seat.max}
+          seat={seat}
         />
 
         <Button
@@ -33,7 +33,7 @@ export default function SeatManager({ seat, busy, onUpdate }: SeatManagerProps) 
           disabled={seats === seat.count}
           onClick={() => onUpdate(seats)}
         >
-          Update seats
+          {t("seats.update")}
         </Button>
       </div>
     </section>

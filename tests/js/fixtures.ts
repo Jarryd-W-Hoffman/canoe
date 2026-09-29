@@ -1,6 +1,8 @@
+import { execFileSync } from "node:child_process";
 import { vi } from "vitest";
 import type { Mock } from "vitest";
 
+import type { Lines } from "../../resources/js/lib/i18n";
 import type {
   InvoiceRow,
   Paginator,
@@ -9,6 +11,16 @@ import type {
   Seat,
   UpcomingInvoiceRow,
 } from "../../resources/js/types/portal";
+
+/**
+ * What the portal says in English: lang/en/portal.php, read from the file
+ * itself so there is one copy of the English.
+ */
+export const english: Lines = JSON.parse(
+  execFileSync("php", ["-r", "echo json_encode(require 'lang/en/portal.php');"], {
+    encoding: "utf8",
+  })
+);
 
 /**
  * Props shaped the way the server sends them, for tests to override only
@@ -34,6 +46,7 @@ export const seat = (overrides: Partial<Seat> = {}): Seat => ({
   enabled: false,
   count: 1,
   label: "seat",
+  plural: "seats",
   max: 100,
   ...overrides,
 });

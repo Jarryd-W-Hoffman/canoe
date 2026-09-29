@@ -94,6 +94,14 @@ jobs:
         with:
           node-version: '22'
 
+      # The component tests read the portal's English from
+      # lang/en/portal.php, so they need PHP, if nothing else of it.
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
 

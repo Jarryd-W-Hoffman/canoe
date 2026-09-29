@@ -58,7 +58,7 @@ class PaymentMethodService implements PaymentMethodServiceContract
         }
 
         $transaction = PaddleRequestFailed::translating(
-            'We are unable to update your payment method right now.',
+            __('billkit::messages.paddle.payment_method'),
             fn () => $this->paddle->paymentMethodUpdateTransaction($subscription),
         );
 

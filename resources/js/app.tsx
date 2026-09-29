@@ -2,6 +2,7 @@ import { createInertiaApp } from "@inertiajs/react";
 import { createRoot } from "react-dom/client";
 
 import Portal from "./Pages/Portal";
+import { setTranslations } from "./lib/i18n";
 
 const pages: Record<string, typeof Portal> = { Portal };
 
@@ -17,6 +18,11 @@ void createInertiaApp({
     return page;
   },
   setup({ el, App, props }) {
+    // They are shared with every page and never change while it is open.
+    const { translations, locale } = props.initialPage.props;
+
+    setTranslations(translations, locale);
+
     createRoot(el).render(<App {...props} />);
   },
 });

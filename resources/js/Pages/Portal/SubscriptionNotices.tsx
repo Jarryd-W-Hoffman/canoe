@@ -1,5 +1,6 @@
 import Banner from "../../Components/Banner";
 import { formatDate } from "../../lib/format";
+import { t, tRich } from "../../lib/i18n";
 import type { CustomerSchedule, PortalState, Trial } from "../../types/portal";
 
 interface SubscriptionNoticesProps {
@@ -19,33 +20,25 @@ export default function SubscriptionNotices({ state, trial, customer }: Subscrip
         <Banner tone="emerald">
           {trial.endsAt ? (
             <p>
-              Your free trial ends on{" "}
-              <span className="font-semibold">
-                {formatDate(trial.endsAt)}
-              </span>
-              .
+              {tRich("notices.trial_ends", {
+                date: <span className="font-semibold">{formatDate(trial.endsAt)}</span>,
+              })}
             </p>
           ) : (
-            <p>You are currently on a free trial.</p>
+            <p>{t("notices.on_trial")}</p>
           )}
         </Banner>
       )}
 
       {state === "past_due" && (
         <Banner tone="red">
-          <p>
-            Your most recent payment failed. Update your payment method
-            to avoid losing access.
-          </p>
+          <p>{t("notices.past_due")}</p>
         </Banner>
       )}
 
       {state === "paused" && (
         <Banner tone="amber">
-          <p>
-            Your subscription is paused. Resume it to start billing
-            again and to make any changes to your plan.
-          </p>
+          <p>{t("notices.paused")}</p>
         </Banner>
       )}
 
@@ -53,14 +46,12 @@ export default function SubscriptionNotices({ state, trial, customer }: Subscrip
         <Banner tone="amber">
           {customer.pausedAt ? (
             <p>
-              Your subscription will pause on{" "}
-              <span className="font-semibold">
-                {formatDate(customer.pausedAt)}
-              </span>
-              . Resume it to keep it running.
+              {tRich("notices.pauses_on", {
+                date: <span className="font-semibold">{formatDate(customer.pausedAt)}</span>,
+              })}
             </p>
           ) : (
-            <p>Your subscription is set to pause. Resume it to keep it running.</p>
+            <p>{t("notices.set_to_pause")}</p>
           )}
         </Banner>
       )}
@@ -69,14 +60,12 @@ export default function SubscriptionNotices({ state, trial, customer }: Subscrip
         <Banner tone="amber">
           {customer.cancelsAt ? (
             <p>
-              Your subscription has been canceled and will end on{" "}
-              <span className="font-semibold">
-                {formatDate(customer.cancelsAt)}
-              </span>
-              .
+              {tRich("notices.ends_on", {
+                date: <span className="font-semibold">{formatDate(customer.cancelsAt)}</span>,
+              })}
             </p>
           ) : (
-            <p>Your subscription has been canceled.</p>
+            <p>{t("notices.canceled")}</p>
           )}
         </Banner>
       )}

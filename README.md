@@ -36,6 +36,8 @@ alone.
   a configurable grace for past-due customers.
 - `billkit:check-prices` to check the configured prices against Paddle.
 - `User` and `Team` billables with per-type plans.
+- Translatable, with the portal and its messages in publishable language files.
+- Follows the customer's system into dark mode.
 - Unit + feature tests via Pest and Testbench, and a suite that runs against
   Paddle's sandbox.
 
@@ -137,8 +139,9 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
 
 'cancellation' => env('BILLKIT_CANCELLATION', 'end_of_period'),
 
-// Null lets Paddle follow the customer's browser.
-'checkout_locale' => env('BILLKIT_CHECKOUT_LOCALE', 'en'),
+// "app" follows the application's locale; a Paddle locale code such as
+// "de" always uses that one; null lets Paddle follow the customer's browser.
+'checkout_locale' => env('BILLKIT_CHECKOUT_LOCALE', 'app'),
 
 'brand' => [
     'color' => env('BILLKIT_BRAND_COLOR', '#10b981'),
@@ -524,6 +527,46 @@ application's `composer.json`:
 
 The asset URLs carry a hash of the bundle, so browsers and CDNs fetch the new
 files as soon as they are published.
+
+### Translating the portal
+
+BillKit speaks your application's language. Everything the portal says is a
+Laravel package translation under `billkit::`, in two files:
+
+- `lang/en/portal.php`: the portal itself, sent with the page;
+- `lang/en/messages.php`: what the server says, such as why a request
+  failed, why the `subscribed` middleware turned a customer away, and how
+  their payment method is described.
+
+Publish them to translate them or change the wording:
+
+```bash
+php artisan vendor:publish --tag="billkit-lang"
+```
+
+They land in `lang/vendor/billkit`. Add a directory beside `en` for each
+language, such as `lang/vendor/billkit/de/portal.php`, and the portal speaks it
+whenever that is the application's locale. A translation only needs the lines
+it changes: any it leaves out are said in the fallback locale, then English.
+
+Lines use Laravel's `:name` placeholders. A line that depends on a count gives
+its forms separated by `|`, one for each plural category the language has, in
+the order `zero`, `one`, `two`, `few`, `many`, `other`; English has `one` and
+`other`. Dates, amounts and lists are formatted for the application's locale.
+
+The seat name comes from the billable's `seat_name`, and its plural from
+Laravel's pluralizer, so set `seat_name` in your application's language. Plan
+names, descriptions, features and incentives are your own configuration, and
+are shown as you write them.
+
+Paddle's checkout opens in the application's language too, as far as Paddle
+has it: `de_DE` opens it in German, `pt_BR` in Brazilian Portuguese and `zh_CN`
+in Simplified Chinese. Paddle's checkout comes in fewer languages than the
+portal can be translated into, and for one it lacks, the checkout opens in your
+fallback locale's language instead. Set `BILLKIT_CHECKOUT_LOCALE` to one of
+Paddle's codes to always use that language, or to `null` to let Paddle follow
+the customer's browser. A `config/billkit.php` published before this setting
+followed the app says `'en'`: change it to `'app'` to follow your locale.
 
 ### Customizing the portal
 

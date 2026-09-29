@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title inertia>{{ config('app.name', 'Billing') }} &mdash; Billing</title>
+    <title inertia>{{ config('app.name', 'Billing') }} &mdash; {{ __('billkit::portal.title') }}</title>
 
     <style>
         :root { --billkit-brand: {{ \BillKit\BillKit::brandColor() }}; }

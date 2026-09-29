@@ -1,6 +1,7 @@
 import { usePage } from "@inertiajs/react";
 
 import { ArrowLeftIcon } from "../../Components/Icons";
+import { t } from "../../lib/i18n";
 
 /**
  * The brand, and the way back to the application the customer came from.
@@ -40,7 +41,7 @@ export default function PortalHeader({ dashboardUrl }: { dashboardUrl: string })
           className="inline-flex items-center gap-2 rounded-lg py-2 text-sm font-medium text-gray-600 transition-colors hover:text-gray-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gray-400 dark:text-gray-400 dark:hover:text-gray-100"
         >
           <ArrowLeftIcon className="h-4 w-4" aria-hidden="true" />
-          Return to application
+          {t("return")}
         </a>
       </div>
     </header>
