@@ -131,13 +131,16 @@ return [
     | Checkout Language
     |--------------------------------------------------------------------------
     |
-    | The language Paddle's checkout opens in, as one of the locale codes
-    | Paddle supports. Set it to null to let Paddle follow the customer's
-    | browser instead.
+    | The language Paddle's checkout opens in. "app" follows your
+    | application's locale, as the portal does, falling back to your
+    | fallback locale's language where Paddle has no checkout in it. Name
+    | one of the locale codes Paddle supports, such as "de" or "pt-BR", to
+    | always open it in that language, or set it to null to let Paddle
+    | follow the customer's browser.
     |
     */
 
-    'checkout_locale' => env('BILLKIT_CHECKOUT_LOCALE', 'en'),
+    'checkout_locale' => env('BILLKIT_CHECKOUT_LOCALE', 'app'),
 
     /*
     |--------------------------------------------------------------------------

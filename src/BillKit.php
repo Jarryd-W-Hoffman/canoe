@@ -8,6 +8,7 @@ use BillKit\Contracts\Billable;
 use BillKit\Enums\CancellationPolicy;
 use BillKit\Enums\PausePolicy;
 use BillKit\Enums\ProrationBehavior;
+use BillKit\Paddle\CheckoutLocale;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -145,10 +146,22 @@ class BillKit
     /**
      * The language Paddle's checkout opens in, or null to let Paddle follow
      * the customer's browser.
+     *
+     * By default it follows the application's locale, as the portal does.
+     * Where Paddle has no checkout in that language it opens in the
+     * fallback locale's, which is the language the portal falls back to as
+     * well; failing that too, Paddle follows the browser.
      */
     public static function checkoutLocale(): ?string
     {
-        return config('billkit.checkout_locale', 'en');
+        $configured = config('billkit.checkout_locale', 'app');
+
+        if ($configured !== 'app') {
+            return $configured;
+        }
+
+        return CheckoutLocale::for(app()->getLocale())
+            ?? CheckoutLocale::for(app()->getFallbackLocale());
     }
 
     /**

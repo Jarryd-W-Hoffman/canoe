@@ -139,8 +139,9 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
 
 'cancellation' => env('BILLKIT_CANCELLATION', 'end_of_period'),
 
-// Null lets Paddle follow the customer's browser.
-'checkout_locale' => env('BILLKIT_CHECKOUT_LOCALE', 'en'),
+// "app" follows the application's locale; a Paddle locale code such as
+// "de" always uses that one; null lets Paddle follow the customer's browser.
+'checkout_locale' => env('BILLKIT_CHECKOUT_LOCALE', 'app'),
 
 'brand' => [
     'color' => env('BILLKIT_BRAND_COLOR', '#10b981'),
@@ -556,8 +557,16 @@ the order `zero`, `one`, `two`, `few`, `many`, `other`; English has `one` and
 The seat name comes from the billable's `seat_name`, and its plural from
 Laravel's pluralizer, so set `seat_name` in your application's language. Plan
 names, descriptions, features and incentives are your own configuration, and
-are shown as you write them. Paddle's checkout has its own language setting,
-`BILLKIT_CHECKOUT_LOCALE`.
+are shown as you write them.
+
+Paddle's checkout opens in the application's language too, as far as Paddle
+has it: `de_DE` opens it in German, `pt_BR` in Brazilian Portuguese and `zh_CN`
+in Simplified Chinese. Paddle's checkout comes in fewer languages than the
+portal can be translated into, and for one it lacks, the checkout opens in your
+fallback locale's language instead. Set `BILLKIT_CHECKOUT_LOCALE` to one of
+Paddle's codes to always use that language, or to `null` to let Paddle follow
+the customer's browser. A `config/billkit.php` published before this setting
+followed the app says `'en'`: change it to `'app'` to follow your locale.
 
 ### Customizing the portal
 
