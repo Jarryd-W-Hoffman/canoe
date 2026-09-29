@@ -185,6 +185,17 @@ class BillKit
     }
 
     /**
+     * The logo shown in place of the regular one when the customer's system
+     * is set to dark mode, for a logo that would be lost on a dark header.
+     *
+     * It only stands in for a logo, so without one it is not shown either.
+     */
+    public static function brandLogoDark(): ?string
+    {
+        return static::brandLogo() ? config('billkit.brand.logo_dark') : null;
+    }
+
+    /**
      * What the portal header shows: "both", "logo" or "name".
      *
      * Without a logo there is only the name to show, and an unknown value

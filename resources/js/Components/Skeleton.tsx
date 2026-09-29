@@ -8,7 +8,7 @@ export function SkeletonLine({ className = "w-48" }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`block h-4 animate-pulse rounded bg-gray-200 ${className}`}
+      className={`block h-4 animate-pulse rounded bg-gray-200 dark:bg-gray-700 ${className}`}
     />
   );
 }

@@ -148,6 +148,10 @@ return [
     | portal. Provide the path to an SVG logo if you would like to display
     | your brand mark in the portal header.
     |
+    | The portal follows the customer's system appearance, light or dark.
+    | If your logo would be lost on a dark header, provide "logo_dark" as
+    | well and it is shown in dark mode instead.
+    |
     | "display" chooses what the header shows: "both" the logo and your
     | application's name, "logo" the logo alone, or "name" the name alone.
     | Without a logo the name is shown whatever it says, so the header is
@@ -158,6 +162,7 @@ return [
     'brand' => [
         'color' => env('BILLKIT_BRAND_COLOR', '#10b981'),
         'logo' => env('BILLKIT_BRAND_LOGO'),
+        'logo_dark' => env('BILLKIT_BRAND_LOGO_DARK'),
         'display' => env('BILLKIT_BRAND_DISPLAY', 'both'),
     ],
 

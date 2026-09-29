@@ -226,6 +226,8 @@ export interface SharedProps {
   brand: {
     color: string;
     logo: string | null;
+    /** Shown in place of the logo when the system is in dark mode. */
+    logoDark: string | null;
     display: "both" | "logo" | "name";
   };
   paddle: PaddleConfiguration;

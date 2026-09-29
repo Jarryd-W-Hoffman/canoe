@@ -56,6 +56,24 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
+/**
+ * Open the checkout in the appearance the portal is showing, so a customer
+ * in dark mode is not handed a white overlay. The server knows nothing of
+ * the customer's system, so this is the client's to add, and a theme the
+ * server did set is left alone.
+ */
+function withTheme(checkout: PaddleCheckoutOptions): PaddleCheckoutOptions {
+  const settings = isRecord(checkout.settings) ? checkout.settings : {};
+
+  if (settings.theme !== undefined) {
+    return checkout;
+  }
+
+  const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
+
+  return { ...checkout, settings: { ...settings, theme: dark ? "dark" : "light" } };
+}
+
 interface UsePaddleCheckoutOptions {
   routes: Pick<PortalRoutes, "status" | "pendingCheckout">;
   initiallyPending: boolean;
@@ -144,7 +162,7 @@ export function usePaddleCheckout({
 
       const paddle = await waitForPaddle();
 
-      paddle.Checkout.open(checkout);
+      paddle.Checkout.open(withTheme(checkout));
     },
     []
   );

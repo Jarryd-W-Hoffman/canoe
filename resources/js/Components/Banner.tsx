@@ -3,9 +3,11 @@ import type { ReactNode } from "react";
 import { SpinnerIcon } from "./Icons";
 
 const tones = {
-  amber: "bg-amber-50 text-amber-800 border-amber-200",
-  red: "bg-red-50 text-red-700 border-red-200",
-  emerald: "bg-emerald-50 text-emerald-800 border-emerald-200",
+  amber:
+    "bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/40 dark:text-amber-200 dark:border-amber-900",
+  red: "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-200 dark:border-red-900",
+  emerald:
+    "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-200 dark:border-emerald-900",
 } as const;
 
 interface BannerProps {

@@ -143,6 +143,8 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
 'brand' => [
     'color' => env('BILLKIT_BRAND_COLOR', '#10b981'),
     'logo' => env('BILLKIT_BRAND_LOGO'),
+    // Shown instead of the logo in dark mode.
+    'logo_dark' => env('BILLKIT_BRAND_LOGO_DARK'),
     // "both", "logo" or "name": what the portal header shows.
     'display' => env('BILLKIT_BRAND_DISPLAY', 'both'),
 ],
@@ -156,6 +158,13 @@ The portal header shows your logo beside your application's name by default.
 Set `BILLKIT_BRAND_DISPLAY` to `logo` to show the logo alone — it keeps its
 proportions, so a wide wordmark works — or to `name` to show the name alone.
 Without a logo the name is shown whatever the setting says.
+
+The portal follows the customer's system appearance, light or dark, and opens
+Paddle's checkout to match. A logo drawn for a light background can vanish on
+the dark header, so set `BILLKIT_BRAND_LOGO_DARK` to a version for dark
+backgrounds and the portal shows it in dark mode instead. Check that your brand
+color reads on both too: it colors links and buttons against dark surfaces as
+well as white ones.
 
 ### Authorizing access
 
@@ -526,6 +535,9 @@ php artisan vendor:publish --tag="billkit-views"
 ```
 
 The published template lives at `resources/views/vendor/billkit/app.blade.php`.
+A published copy does not change when BillKit does, so compare it with the
+package's template after upgrading: the `<body>` classes, for one, carry the
+dark mode background.
 
 To change the portal itself, edit the React components under `resources/js`
 and rebuild:

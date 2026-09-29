@@ -13,14 +13,14 @@ interface PaymentMethodSectionProps {
 export default function PaymentMethodSection({ paymentMethod, busy, onUpdate }: PaymentMethodSectionProps) {
   return (
     <section className="mt-12">
-      <h2 className="text-lg font-semibold text-gray-900">
+      <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
         Payment method
       </h2>
-      <p className="mt-1 text-sm text-gray-500">
+      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
         The payment method used to bill your subscription.
       </p>
 
-      <div className="mt-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm">
+      <div className="mt-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
         {/* The children are built before Deferred decides to show them,
             so they must cope with paymentMethod not being here yet. */}
         <Deferred
@@ -32,7 +32,7 @@ export default function PaymentMethodSection({ paymentMethod, busy, onUpdate }: 
             />
           }
         >
-          <p className="text-sm text-gray-700">
+          <p className="text-sm text-gray-700 dark:text-gray-300">
             {paymentMethod?.hasPaymentMethod
               ? `Your current payment method is ${paymentMethod.description}.`
               : "You do not have a payment method on file yet. Add one to make sure future payments go through."}

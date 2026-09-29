@@ -571,6 +571,18 @@ it('tells the portal what its header should show', function (?string $logo, ?str
     'both for a setting it does not know' => ['/logo.svg', 'banner', 'both'],
 ]);
 
+it('tells the portal which logo to show in dark mode', function (?string $logo, ?string $dark, ?string $shown) {
+    config(['billkit.brand.logo' => $logo, 'billkit.brand.logo_dark' => $dark]);
+
+    $brand = $this->actingAs($this->user)->get('/billing')->viewData('page')['props']['brand'];
+
+    expect($brand['logoDark'])->toBe($shown);
+})->with([
+    'the dark logo alongside the logo' => ['/logo.svg', '/logo-dark.svg', '/logo-dark.svg'],
+    'nothing when there is no dark logo' => ['/logo.svg', null, null],
+    'nothing without a logo for it to stand in for' => [null, '/logo-dark.svg', null],
+]);
+
 it('shows how account credit pays the next renewal', function () {
     $this->createSubscription($this->user);
 

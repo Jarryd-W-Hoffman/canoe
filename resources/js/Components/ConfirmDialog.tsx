@@ -138,7 +138,7 @@ export default function ConfirmDialog({
       <div
         onClick={onClose}
         className={[
-          "absolute inset-0 bg-gray-900/40 backdrop-blur-[1px]",
+          "absolute inset-0 bg-gray-900/40 backdrop-blur-[1px] dark:bg-black/60",
           "transition-opacity duration-200 ease-out motion-reduce:transition-none",
           visible ? "opacity-100" : "opacity-0",
         ].join(" ")}
@@ -147,18 +147,18 @@ export default function ConfirmDialog({
       <div
         ref={panel}
         className={[
-          "relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl",
+          "relative w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-gray-900 dark:ring-1 dark:ring-white/10",
           "transition duration-200 ease-out motion-reduce:transition-none",
           visible
             ? "translate-y-0 scale-100 opacity-100"
             : "translate-y-2 scale-95 opacity-0",
         ].join(" ")}
       >
-        <h3 id={titleId} className="text-lg font-semibold text-gray-900">
+        <h3 id={titleId} className="text-lg font-semibold text-gray-900 dark:text-gray-100">
           {title}
         </h3>
 
-        <div id={bodyId} className="mt-2 space-y-2 text-sm text-gray-500">
+        <div id={bodyId} className="mt-2 space-y-2 text-sm text-gray-500 dark:text-gray-400">
           {children}
         </div>
 

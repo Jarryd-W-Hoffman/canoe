@@ -32,7 +32,7 @@ export default function PaymentSummary({
   seat,
 }: PaymentSummaryProps) {
   return (
-    <div className="mt-4 space-y-2 text-sm text-gray-600">
+    <div className="mt-4 space-y-2 text-sm text-gray-600 dark:text-gray-400">
       <Deferred
         data={["nextPayment", "lastPayment"]}
         fallback={
@@ -46,19 +46,19 @@ export default function PaymentSummary({
         {nextPayment && (
           <p>
             Next payment:{" "}
-            <span className="font-medium text-gray-900">
+            <span className="font-medium text-gray-900 dark:text-gray-100">
               {nextPayment.amount}
             </span>{" "}
             {formatDate(nextPayment.date)}
           </p>
         )}
         {nextPayment?.credit && (
-          <p className="text-xs text-gray-500">{creditNote(nextPayment)}</p>
+          <p className="text-xs text-gray-500 dark:text-gray-400">{creditNote(nextPayment)}</p>
         )}
         {lastPayment && !nextPayment && (
           <p>
             Last payment:{" "}
-            <span className="font-medium text-gray-900">
+            <span className="font-medium text-gray-900 dark:text-gray-100">
               {lastPayment.amount}
             </span>{" "}
             {formatDate(lastPayment.date)}
@@ -71,17 +71,17 @@ export default function PaymentSummary({
           <div>
             <p>
               Account credit:{" "}
-              <span className="font-medium text-gray-900">
+              <span className="font-medium text-gray-900 dark:text-gray-100">
                 {accountCreditAmount(accountCredit)}
               </span>
             </p>
-            <p className="text-xs text-gray-500">{accountCreditNote()}</p>
+            <p className="text-xs text-gray-500 dark:text-gray-400">{accountCreditNote()}</p>
           </div>
         )}
       </Deferred>
       {seat.enabled && currentPlan && (
         <p>
-          <span className="font-medium text-gray-900">
+          <span className="font-medium text-gray-900 dark:text-gray-100">
             {seat.count}
           </span>{" "}
           {seat.label}

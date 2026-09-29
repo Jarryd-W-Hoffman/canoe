@@ -289,8 +289,12 @@ describe("Portal", () => {
   });
 
   describe("header branding", () => {
-    const withBrand = (display: SharedProps["brand"]["display"], logo = "/logo.svg") => {
-      shared.props.brand = { color: "#10b981", logo, display };
+    const withBrand = (
+      display: SharedProps["brand"]["display"],
+      logo = "/logo.svg",
+      logoDark: string | null = null
+    ) => {
+      shared.props.brand = { color: "#10b981", logo, logoDark, display };
 
       renderPortal();
 
@@ -309,6 +313,20 @@ describe("Portal", () => {
 
       expect(screen.getByRole("img", { name: "Acme" })).toHaveAttribute("src", "/logo.svg");
       expect(header).not.toHaveTextContent("Acme");
+    });
+
+    it("swaps in the dark logo when the system is dark", () => {
+      const header = withBrand("both", "/logo.svg", "/logo-dark.svg");
+
+      expect(
+        header.querySelector('source[media="(prefers-color-scheme: dark)"]')
+      ).toHaveAttribute("srcset", "/logo-dark.svg");
+    });
+
+    it("has no dark logo to swap in unless one is configured", () => {
+      const header = withBrand("both");
+
+      expect(header.querySelector("source")).not.toBeInTheDocument();
     });
 
     it("shows the name alone", () => {
