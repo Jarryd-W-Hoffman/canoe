@@ -174,6 +174,28 @@ class BillKit
         return config('billkit.cache.store');
     }
 
+    /**
+     * Everything the portal says, in the application's locale.
+     *
+     * A translation may leave lines out, so it is laid over the fallback
+     * locale's, and over BillKit's English beneath that: a line nobody
+     * translated is still said in some language, never shown as its key.
+     *
+     * @return array<string, mixed>
+     */
+    public static function portalTranslations(): array
+    {
+        $translator = app('translator');
+
+        $locales = array_unique(['en', $translator->getFallback(), $translator->getLocale()]);
+
+        return array_replace_recursive(...array_map(function (string $locale) use ($translator) {
+            $lines = $translator->get('billkit::portal', [], $locale, false);
+
+            return is_array($lines) ? $lines : [];
+        }, $locales));
+    }
+
     public static function brandColor(): string
     {
         return config('billkit.brand.color', '#10b981');

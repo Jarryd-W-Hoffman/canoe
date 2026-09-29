@@ -75,6 +75,8 @@ class BillKitServiceProvider extends ServiceProvider
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'billkit');
 
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'billkit');
+
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
 
         $this->registerCommands();
@@ -266,6 +268,10 @@ class BillKitServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../public/vendor/billkit' => public_path('vendor/billkit'),
         ], 'billkit-assets');
+
+        $this->publishes([
+            __DIR__.'/../lang' => $this->app->langPath('vendor/billkit'),
+        ], 'billkit-lang');
 
         // The compiled bundle above is all a host needs. The source is
         // published separately for applications that would rather build the

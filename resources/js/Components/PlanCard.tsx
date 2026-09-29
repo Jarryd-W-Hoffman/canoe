@@ -2,7 +2,8 @@ import { useId } from "react";
 
 import Button from "./Button";
 import { CheckIcon, CrossIcon } from "./Icons";
-import { formatMoney, intervalNoun, plural } from "../lib/format";
+import { formatMoney } from "../lib/format";
+import { seatNoun, t } from "../lib/i18n";
 import type { Plan, Seat } from "../types/portal";
 
 function Feature({ label, available }: { label: string; available: boolean }) {
@@ -22,7 +23,7 @@ function Feature({ label, available }: { label: string; available: boolean }) {
       <span className={available ? "" : "line-through"}>
         {/* The strike and the cross are all that say a feature is missing,
             and neither reaches a screen reader. */}
-        {!available && <span className="sr-only">Not included: </span>}
+        {!available && <span className="sr-only">{t("plans.not_included")} </span>}
         {label}
       </span>
     </div>
@@ -58,11 +59,11 @@ export default function PlanCard({
   const nameId = useId();
 
   const label = () => {
-    if (confirming) return "Confirming payment";
-    if (paused) return isCurrent ? "Current plan" : "Resume to change plan";
-    if (isCurrent && !pastDue) return "Current plan";
-    if (pastDue) return "Update payment method";
-    return subscribed ? "Change plan" : "Subscribe";
+    if (confirming) return t("plans.actions.confirming");
+    if (paused) return t(isCurrent ? "plans.actions.current" : "plans.actions.resume_to_change");
+    if (isCurrent && !pastDue) return t("plans.actions.current");
+    if (pastDue) return t("plans.actions.update_payment_method");
+    return t(subscribed ? "plans.actions.change" : "plans.actions.subscribe");
   };
 
   // While a payment is being confirmed the customer is about to be
@@ -74,13 +75,20 @@ export default function PlanCard({
   // so billed per seat it is one seat's price, and the total follows.
   const perSeat = plan.perSeat ?? seat.enabled;
 
+  const per = t(`per.${plan.interval}`);
+
   const perUnit = perSeat
-    ? ` per ${seat.label} / ${intervalNoun(plan.interval)}`
-    : ` / ${intervalNoun(plan.interval)}`;
+    ? t("plans.per_seat", { seat: seat.label, per })
+    : t("plans.per_unit", { per });
 
   const total =
     perSeat && seats > 1 && plan.rawTotal != null && plan.currency
-      ? `${formatMoney(Number(plan.rawTotal) * seats, plan.currency)} / ${intervalNoun(plan.interval)} for ${seats} ${plural(seats, seat.label)}`
+      ? t("plans.total", {
+          amount: formatMoney(Number(plan.rawTotal) * seats, plan.currency),
+          per,
+          count: seats,
+          seats: seatNoun(seats, seat),
+        })
       : null;
 
   return (
@@ -107,7 +115,7 @@ export default function PlanCard({
 
         {isCurrent && (
           <span className="inline-flex shrink-0 items-center rounded-full bg-[color:var(--billkit-brand)]/10 px-3 py-1 text-xs font-medium text-[color:var(--billkit-brand)]">
-            Current
+            {t("plans.current")}
           </span>
         )}
       </div>
@@ -118,13 +126,13 @@ export default function PlanCard({
             <span className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
               {plan.price}
             </span>
-            <span className="text-sm text-gray-500 dark:text-gray-400">{perUnit}</span>
+            <span className="text-sm text-gray-500 dark:text-gray-400"> {perUnit}</span>
             {total && (
               <p className="mt-1 text-sm font-medium text-gray-700 dark:text-gray-300">{total}</p>
             )}
           </div>
         ) : (
-          <span className="text-sm text-gray-500 dark:text-gray-400">Price unavailable</span>
+          <span className="text-sm text-gray-500 dark:text-gray-400">{t("plans.price_unavailable")}</span>
         )}
       </div>
 

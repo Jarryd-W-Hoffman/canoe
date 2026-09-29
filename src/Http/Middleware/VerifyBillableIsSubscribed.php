@@ -60,16 +60,16 @@ class VerifyBillableIsSubscribed
 
         if ($this->subscriptions->isPastDue($billable)) {
             return $this->strict || ! BillKit::allowsPastDueAccess()
-                ? $this->turnAway($request, $billable, 'past_due', "Your last payment didn't go through. Update your payment method to keep using this.")
+                ? $this->turnAway($request, $billable, 'past_due', __('billkit::messages.guard.past_due'))
                 : $next($request);
         }
 
         if ($this->subscriptions->isPaused($billable)) {
-            return $this->turnAway($request, $billable, 'paused', 'Your subscription is paused. Resume it to keep using this.');
+            return $this->turnAway($request, $billable, 'paused', __('billkit::messages.guard.paused'));
         }
 
         if (! $this->subscriptions->isSubscribed($billable)) {
-            return $this->turnAway($request, $billable, 'not_subscribed', 'You are not subscribed.');
+            return $this->turnAway($request, $billable, 'not_subscribed', __('billkit::messages.guard.not_subscribed'));
         }
 
         return $next($request);

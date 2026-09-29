@@ -1,5 +1,6 @@
 import { Link } from "@inertiajs/react";
 
+import { t, tRich } from "../lib/i18n";
 import type { Paginator } from "../types/portal";
 
 const linkClasses =
@@ -19,7 +20,7 @@ function PageLink({ page, url, active }: { page: number; url: string; active: bo
     return (
       <span
         aria-current="page"
-        aria-label={`Page ${page}`}
+        aria-label={t("pagination.page", { page })}
         className="inline-flex items-center rounded-lg border border-gray-300 bg-gray-100 px-3 py-1.5 text-sm font-medium text-gray-700 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-200"
       >
         {page}
@@ -32,7 +33,7 @@ function PageLink({ page, url, active }: { page: number; url: string; active: bo
       href={url}
       only={["invoices"]}
       preserveScroll
-      aria-label={`Page ${page}`}
+      aria-label={t("pagination.page", { page })}
       className={linkClasses}
     >
       {page}
@@ -66,14 +67,19 @@ export default function Pagination({ paginator }: { paginator: Paginator<unknown
   return (
     <nav
       role="navigation"
-      aria-label="Pagination"
+      aria-label={t("pagination.label")}
       className="flex flex-col items-center justify-between gap-3 sm:flex-row"
     >
       <p className="text-sm text-gray-500 dark:text-gray-400">
-        Showing{" "}
-        <span className="font-medium text-gray-700 dark:text-gray-200">{from ?? 0}</span> to{" "}
-        <span className="font-medium text-gray-700 dark:text-gray-200">{to ?? 0}</span> of{" "}
-        <span className="font-medium text-gray-700 dark:text-gray-200">{total}</span> results
+        {tRich(
+          "pagination.showing",
+          {
+            from: <span className="font-medium text-gray-700 dark:text-gray-200">{from ?? 0}</span>,
+            to: <span className="font-medium text-gray-700 dark:text-gray-200">{to ?? 0}</span>,
+            total: <span className="font-medium text-gray-700 dark:text-gray-200">{total}</span>,
+          },
+          total
+        )}
       </p>
 
       <div className="flex items-center gap-1">
@@ -83,7 +89,7 @@ export default function Pagination({ paginator }: { paginator: Paginator<unknown
             only={["invoices"]}
             preserveScroll
             rel="prev"
-            aria-label="Previous page"
+            aria-label={t("pagination.previous")}
             className={linkClasses}
           >
             &larr;
@@ -129,7 +135,7 @@ export default function Pagination({ paginator }: { paginator: Paginator<unknown
             only={["invoices"]}
             preserveScroll
             rel="next"
-            aria-label="Next page"
+            aria-label={t("pagination.next")}
             className={linkClasses}
           >
             &rarr;

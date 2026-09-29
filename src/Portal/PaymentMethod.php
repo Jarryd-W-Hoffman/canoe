@@ -21,7 +21,6 @@ final class PaymentMethod implements Arrayable
         'blik' => 'BLIK',
         'google_pay' => 'Google Pay',
         'kakao_pay' => 'Kakao Pay',
-        'korea_local' => 'A Korean payment method',
         'mb_way' => 'MB WAY',
         'naver_pay' => 'Naver Pay',
         'payco' => 'Payco',
@@ -88,7 +87,11 @@ final class PaymentMethod implements Arrayable
         return new self(
             present: true,
             type: $type,
-            description: self::TYPE_NAMES[$type] ?? 'a saved payment method',
+            description: match (true) {
+                $type === 'korea_local' => __('billkit::messages.payment_method.korea_local'),
+                isset(self::TYPE_NAMES[$type]) => self::TYPE_NAMES[$type],
+                default => __('billkit::messages.payment_method.saved'),
+            },
         );
     }
 
@@ -97,7 +100,7 @@ final class PaymentMethod implements Arrayable
      */
     private static function card(?string $type, array $card): self
     {
-        $brand = self::CARD_BRANDS[$card['type'] ?? 'unknown'] ?? 'card';
+        $brand = self::CARD_BRANDS[$card['type'] ?? 'unknown'] ?? __('billkit::messages.payment_method.unknown_card');
 
         $last4 = $card['last4'] ?? null;
 
@@ -106,7 +109,11 @@ final class PaymentMethod implements Arrayable
         return new self(
             present: true,
             type: $type,
-            description: "a {$brand} credit card ending in {$last4} that expires on {$expiry}",
+            description: __('billkit::messages.payment_method.card', [
+                'brand' => $brand,
+                'last4' => $last4,
+                'expiry' => $expiry,
+            ]),
             last4: $last4,
             expiry: $expiry,
         );
@@ -117,7 +124,9 @@ final class PaymentMethod implements Arrayable
         return new self(
             present: true,
             type: $type,
-            description: 'PayPal'.($email ? " ({$email})" : ''),
+            description: $email
+                ? __('billkit::messages.payment_method.paypal_with_email', ['email' => $email])
+                : __('billkit::messages.payment_method.paypal'),
             email: $email,
         );
     }

@@ -3,6 +3,7 @@ import { Deferred } from "@inertiajs/react";
 import Skeleton from "../../Components/Skeleton";
 import { accountCreditAmount, accountCreditNote, creditNote } from "../../lib/billingCopy";
 import { formatDate } from "../../lib/format";
+import { seatNoun, t, tRich } from "../../lib/i18n";
 import type {
   AccountCreditBalance,
   LastPayment,
@@ -37,7 +38,7 @@ export default function PaymentSummary({
         data={["nextPayment", "lastPayment"]}
         fallback={
           currentPlan ? (
-            <Skeleton label="Loading your payments" lines={["w-56"]} />
+            <Skeleton label={t("current_plan.loading_payments")} lines={["w-56"]} />
           ) : (
             <></>
           )
@@ -45,11 +46,10 @@ export default function PaymentSummary({
       >
         {nextPayment && (
           <p>
-            Next payment:{" "}
-            <span className="font-medium text-gray-900 dark:text-gray-100">
-              {nextPayment.amount}
-            </span>{" "}
-            {formatDate(nextPayment.date)}
+            {tRich("current_plan.next_payment", {
+              amount: <span className="font-medium text-gray-900 dark:text-gray-100">{nextPayment.amount}</span>,
+              date: formatDate(nextPayment.date),
+            })}
           </p>
         )}
         {nextPayment?.credit && (
@@ -57,11 +57,10 @@ export default function PaymentSummary({
         )}
         {lastPayment && !nextPayment && (
           <p>
-            Last payment:{" "}
-            <span className="font-medium text-gray-900 dark:text-gray-100">
-              {lastPayment.amount}
-            </span>{" "}
-            {formatDate(lastPayment.date)}
+            {tRich("current_plan.last_payment", {
+              amount: <span className="font-medium text-gray-900 dark:text-gray-100">{lastPayment.amount}</span>,
+              date: formatDate(lastPayment.date),
+            })}
           </p>
         )}
       </Deferred>
@@ -70,10 +69,9 @@ export default function PaymentSummary({
         {accountCredit && accountCredit.length > 0 && (
           <div>
             <p>
-              Account credit:{" "}
-              <span className="font-medium text-gray-900 dark:text-gray-100">
-                {accountCreditAmount(accountCredit)}
-              </span>
+              {tRich("current_plan.account_credit", {
+                amount: <span className="font-medium text-gray-900 dark:text-gray-100">{accountCreditAmount(accountCredit)}</span>,
+              })}
             </p>
             <p className="text-xs text-gray-500 dark:text-gray-400">{accountCreditNote()}</p>
           </div>
@@ -81,11 +79,10 @@ export default function PaymentSummary({
       </Deferred>
       {seat.enabled && currentPlan && (
         <p>
-          <span className="font-medium text-gray-900 dark:text-gray-100">
-            {seat.count}
-          </span>{" "}
-          {seat.label}
-          {seat.count === 1 ? "" : "s"}
+          {tRich("current_plan.seats", {
+            count: <span className="font-medium text-gray-900 dark:text-gray-100">{seat.count}</span>,
+            seats: seatNoun(seat.count, seat),
+          })}
         </p>
       )}
     </div>

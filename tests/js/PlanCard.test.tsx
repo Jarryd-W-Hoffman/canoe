@@ -102,7 +102,7 @@ describe("PlanCard", () => {
   it("prices per seat when the billable is billed per seat", () => {
     renderCard({
       plan: plan({ rawTotal: 2900, currency: "USD" }),
-      seat: fixtures.seat({ enabled: true, count: 3, label: "member" }),
+      seat: fixtures.seat({ enabled: true, count: 3, label: "member", plural: "members" }),
     });
 
     // The previewed price is one seat's; three members cost three times it.
@@ -113,7 +113,7 @@ describe("PlanCard", () => {
   it("prices a plan per seat when the plan says so, whatever the billable", () => {
     renderCard({
       plan: plan({ rawTotal: 2900, currency: "USD", perSeat: true }),
-      seat: fixtures.seat({ enabled: false, count: 3, label: "member" }),
+      seat: fixtures.seat({ enabled: false, count: 3, label: "member", plural: "members" }),
     });
 
     expect(screen.getByText("per member / month", { exact: false })).toBeInTheDocument();
@@ -122,7 +122,7 @@ describe("PlanCard", () => {
   it("prices a plan flat when the plan says so, whatever the billable", () => {
     renderCard({
       plan: plan({ rawTotal: 2900, currency: "USD", perSeat: false }),
-      seat: fixtures.seat({ enabled: true, count: 3, label: "member" }),
+      seat: fixtures.seat({ enabled: true, count: 3, label: "member", plural: "members" }),
     });
 
     expect(screen.queryByText("per member", { exact: false })).not.toBeInTheDocument();
@@ -132,7 +132,7 @@ describe("PlanCard", () => {
   it("shows no total for a single seat", () => {
     renderCard({
       plan: plan({ rawTotal: 2900, currency: "USD" }),
-      seat: fixtures.seat({ enabled: true, count: 1, label: "member" }),
+      seat: fixtures.seat({ enabled: true, count: 1, label: "member", plural: "members" }),
     });
 
     expect(screen.queryByText(/for 1 member/)).not.toBeInTheDocument();
@@ -141,7 +141,7 @@ describe("PlanCard", () => {
   it("prices a currency without cents by its own units", () => {
     renderCard({
       plan: plan({ price: "¥1,000", rawTotal: 1000, currency: "JPY" }),
-      seat: fixtures.seat({ enabled: true, count: 2, label: "member" }),
+      seat: fixtures.seat({ enabled: true, count: 2, label: "member", plural: "members" }),
     });
 
     expect(screen.getByText(/2,000 \/ month for 2 members/)).toBeInTheDocument();

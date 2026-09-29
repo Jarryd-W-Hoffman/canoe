@@ -36,6 +36,8 @@ alone.
   a configurable grace for past-due customers.
 - `billkit:check-prices` to check the configured prices against Paddle.
 - `User` and `Team` billables with per-type plans.
+- Translatable, with the portal and its messages in publishable language files.
+- Follows the customer's system into dark mode.
 - Unit + feature tests via Pest and Testbench, and a suite that runs against
   Paddle's sandbox.
 
@@ -524,6 +526,38 @@ application's `composer.json`:
 
 The asset URLs carry a hash of the bundle, so browsers and CDNs fetch the new
 files as soon as they are published.
+
+### Translating the portal
+
+BillKit speaks your application's language. Everything the portal says is a
+Laravel package translation under `billkit::`, in two files:
+
+- `lang/en/portal.php`: the portal itself, sent with the page;
+- `lang/en/messages.php`: what the server says, such as why a request
+  failed, why the `subscribed` middleware turned a customer away, and how
+  their payment method is described.
+
+Publish them to translate them or change the wording:
+
+```bash
+php artisan vendor:publish --tag="billkit-lang"
+```
+
+They land in `lang/vendor/billkit`. Add a directory beside `en` for each
+language, such as `lang/vendor/billkit/de/portal.php`, and the portal speaks it
+whenever that is the application's locale. A translation only needs the lines
+it changes: any it leaves out are said in the fallback locale, then English.
+
+Lines use Laravel's `:name` placeholders. A line that depends on a count gives
+its forms separated by `|`, one for each plural category the language has, in
+the order `zero`, `one`, `two`, `few`, `many`, `other`; English has `one` and
+`other`. Dates, amounts and lists are formatted for the application's locale.
+
+The seat name comes from the billable's `seat_name`, and its plural from
+Laravel's pluralizer, so set `seat_name` in your application's language. Plan
+names, descriptions, features and incentives are your own configuration, and
+are shown as you write them. Paddle's checkout has its own language setting,
+`BILLKIT_CHECKOUT_LOCALE`.
 
 ### Customizing the portal
 

@@ -166,7 +166,7 @@ describe("Portal", () => {
   });
 
   describe("choosing seats", () => {
-    const perSeat = seat({ enabled: true, label: "user", max: 5 });
+    const perSeat = seat({ enabled: true, label: "user", plural: "users", max: 5 });
 
     it("lets a new subscriber choose how many seats to buy", async () => {
       const fetchMock = stubFetch({ checkout: { items: [] } });
@@ -196,7 +196,7 @@ describe("Portal", () => {
         state: "none",
         subscribed: false,
         currentPlan: null,
-        seat: seat({ label: "user", max: 5 }),
+        seat: seat({ label: "user", plural: "users", max: 5 }),
         plans: { monthly: [flat, team], yearly: [] },
         routes: routes({ subscribe: "/billing/user/1/subscription" }),
       });

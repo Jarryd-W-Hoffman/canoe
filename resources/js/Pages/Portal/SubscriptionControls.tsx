@@ -1,4 +1,5 @@
 import Button from "../../Components/Button";
+import { t } from "../../lib/i18n";
 import type { PausePolicy, Plan, PortalState } from "../../types/portal";
 
 interface SubscriptionControlsProps {
@@ -37,14 +38,14 @@ export default function SubscriptionControls({
     <>
       {canPause && (
         <Button variant="secondary" onClick={onPause}>
-          Pause subscription
+          {t("controls.pause")}
         </Button>
       )}
 
       {/* A customer whose payment failed can still walk away. */}
       {currentPlan && (state === "active" || state === "trialing" || state === "past_due") && (
         <Button variant="outlineDanger" onClick={onCancel}>
-          Cancel subscription
+          {t("controls.cancel")}
         </Button>
       )}
 
@@ -54,7 +55,7 @@ export default function SubscriptionControls({
           busy={resuming}
           onClick={onResume}
         >
-          Resume subscription
+          {t("controls.resume")}
         </Button>
       )}
     </>

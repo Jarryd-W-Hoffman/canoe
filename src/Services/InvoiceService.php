@@ -68,7 +68,7 @@ class InvoiceService implements InvoiceServiceContract
         $transaction = $this->transactions->findOrFail($billable, $transactionId);
 
         $url = PaddleRequestFailed::translating(
-            'Your invoice is not available for download yet. Please try again shortly.',
+            __('billkit::messages.invoice_not_available'),
             fn () => $this->paddle->invoicePdf($transaction),
         );
 

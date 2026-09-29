@@ -1,4 +1,5 @@
 import { formatDate } from "./format";
+import { list, t } from "./i18n";
 import type {
   AccountCreditBalance,
   CancellationTiming,
@@ -14,43 +15,22 @@ import type {
  * Every sentence here makes a promise about when a customer is charged or
  * loses access, so each one is chosen from the policy the server actually
  * applies rather than assumed. A sentence that does not hold for every
- * configuration is worse than a vaguer one that does.
+ * configuration is worse than a vaguer one that does. The wording itself
+ * lives in lang/en/portal.php, where it is translated.
  */
 
 /**
  * The line under "Choose your plan", describing how a switch is billed.
  */
 export function prorationSummary(proration: ProrationBehavior): string {
-  switch (proration) {
-    case "prorated_next_billing_period":
-      return "Switch plans at any time; the prorated difference is added to your next invoice.";
-    case "full_immediately":
-      return "Switch plans at any time; the new plan's full price is charged when you switch.";
-    case "full_next_billing_period":
-      return "Switch plans at any time; the new plan's full price is charged on your next invoice.";
-    case "do_not_bill":
-      return "Switch plans at any time; the new price applies from your next renewal.";
-    default:
-      return "Switch plans at any time; we will prorate the difference.";
-  }
+  return t(`proration_summary.${proration}`);
 }
 
 /**
  * The warning in the confirmation before a plan change.
  */
 export function prorationNotice(proration: ProrationBehavior): string {
-  switch (proration) {
-    case "prorated_next_billing_period":
-      return "The prorated difference for the rest of this billing period will be added to your next invoice.";
-    case "full_immediately":
-      return "You will be charged the new plan's full price immediately.";
-    case "full_next_billing_period":
-      return "You will be charged the new plan's full price on your next invoice.";
-    case "do_not_bill":
-      return "You will not be charged for the change; the new price applies from your next renewal.";
-    default:
-      return "You will be charged a prorated amount immediately when you change plans.";
-  }
+  return t(`proration_notice.${proration}`);
 }
 
 /**
@@ -71,21 +51,21 @@ export function cancellationMessage({
 }): string {
   if (timing === "immediately") {
     return state === "trialing"
-      ? "Your free trial will end immediately and you will not be charged."
-      : "Your subscription and your access will end as soon as you confirm.";
+      ? t("dialogs.cancel.immediately_trial")
+      : t("dialogs.cancel.immediately");
   }
 
   if (state === "trialing") {
     return trialEndsAt
-      ? `Your free trial will continue until ${formatDate(trialEndsAt)}, and you will not be charged when it ends.`
-      : "Your free trial will continue until it ends, and you will not be charged when it does.";
+      ? t("dialogs.cancel.trial_until", { date: formatDate(trialEndsAt) ?? "" })
+      : t("dialogs.cancel.trial_until_end");
   }
 
   if (state === "past_due") {
-    return "Your subscription will be canceled at the end of the current billing period.";
+    return t("dialogs.cancel.past_due");
   }
 
-  return "You will keep access until the end of your current billing period, after which your subscription will be canceled.";
+  return t("dialogs.cancel.end_of_period");
 }
 
 /**
@@ -100,15 +80,15 @@ export function cancellationChoiceMessage({
 }): string {
   if (state === "trialing") {
     return trialEndsAt
-      ? `End your trial now, or keep it until ${formatDate(trialEndsAt)}. Either way, you will not be charged.`
-      : "End your trial now, or keep it until it ends. Either way, you will not be charged.";
+      ? t("dialogs.cancel.choice_trial", { date: formatDate(trialEndsAt) ?? "" })
+      : t("dialogs.cancel.choice_trial_until_end");
   }
 
   if (state === "past_due") {
-    return "End your subscription now, or at the end of the current billing period.";
+    return t("dialogs.cancel.choice_past_due");
   }
 
-  return "End it now and your access stops immediately, or let it run to the end of the period you have already paid for.";
+  return t("dialogs.cancel.choice");
 }
 
 /**
@@ -128,17 +108,14 @@ export function pauseMessage({
   state: PortalState;
   timing: PausePolicy;
 }): string {
-  const after = "You won't be billed while it's paused, and you can resume it here at any time.";
+  const when =
+    timing === "immediately"
+      ? t("dialogs.pause.immediately")
+      : state === "trialing"
+        ? t("dialogs.pause.trial_end")
+        : t("dialogs.pause.period_end");
 
-  if (timing === "immediately") {
-    return `Your subscription will pause straight away, and the rest of the period you have already paid for is not carried over. ${after}`;
-  }
-
-  if (state === "trialing") {
-    return `Your subscription will pause when your free trial ends. ${after}`;
-  }
-
-  return `Your subscription will pause at the end of your current billing period, which you have already paid for. ${after}`;
+  return `${when} ${t("dialogs.pause.after")}`;
 }
 
 /**
@@ -155,8 +132,8 @@ export function creditNote({ total, credit, coveredByCredit }: CreditBreakdown):
   }
 
   return coveredByCredit
-    ? `Your ${total} renewal is covered by your account credit.`
-    : `${total} renewal, less ${credit} account credit.`;
+    ? t("credit.covered", { total: total ?? "" })
+    : t("credit.partial", { total: total ?? "", credit });
 }
 
 /**
@@ -166,14 +143,14 @@ export function creditNote({ total, credit, coveredByCredit }: CreditBreakdown):
  * and does not spend it on a new checkout, so it promises no more.
  */
 export function accountCreditNote(): string {
-  return "Used toward your renewals and plan changes before your card is charged.";
+  return t("current_plan.account_credit_note");
 }
 
 /**
  * The customer's credit, in each currency they hold it in.
  */
 export function accountCreditAmount(balances: AccountCreditBalance[]): string {
-  return balances.map((balance) => balance.amount).join(" and ");
+  return list(balances.map((balance) => balance.amount));
 }
 
 /**
@@ -184,5 +161,5 @@ export function accountCreditAmount(balances: AccountCreditBalance[]): string {
  * they are charged.
  */
 export function resumeFromPauseMessage(): string {
-  return "Resuming starts a new billing period today, and you'll be charged for it straight away.";
+  return t("dialogs.resume.message");
 }

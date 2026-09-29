@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import PaymentSummary from "./PaymentSummary";
 import SubscriptionNotices from "./SubscriptionNotices";
+import { t } from "../../lib/i18n";
 import type { PortalProps } from "../../types/portal";
 
 type CurrentPlanPanelProps = Pick<
@@ -41,7 +42,7 @@ export default function CurrentPlanPanel({
       <div className="px-6 py-6 sm:px-8">
         <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">Current plan</p>
+            <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{t("current_plan.heading")}</p>
 
             {currentPlan ? (
               <div className="mt-2">
@@ -49,14 +50,14 @@ export default function CurrentPlanPanel({
                   {currentPlan.name}
                 </span>
                 <span className="ml-2 text-sm text-gray-500 dark:text-gray-400">
-                  ({currentInterval})
+                  ({currentInterval && t(`interval_names.${currentInterval}`)})
                 </span>
               </div>
             ) : (
               <p className="mt-2 text-base text-gray-700 dark:text-gray-300">
                 {state === "pending"
-                  ? "Your subscription is being activated."
-                  : "You are not subscribed yet."}
+                  ? t("current_plan.activating")
+                  : t("current_plan.not_subscribed")}
               </p>
             )}
 

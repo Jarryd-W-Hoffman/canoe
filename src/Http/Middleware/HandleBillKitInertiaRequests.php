@@ -46,6 +46,8 @@ class HandleBillKitInertiaRequests extends Middleware
             ],
             'paddle' => BillKit::paddleConfiguration(),
             'appName' => config('app.name', 'Billing'),
+            'locale' => app()->getLocale(),
+            'translations' => fn () => BillKit::portalTranslations(),
             'flash' => [
                 'error' => fn () => $request->session()->get('billkit_error'),
             ],

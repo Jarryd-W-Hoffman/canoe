@@ -2,7 +2,7 @@ import IntervalToggle from "../../Components/IntervalToggle";
 import PlanCard from "../../Components/PlanCard";
 import SeatStepper from "../../Components/SeatStepper";
 import { prorationSummary } from "../../lib/billingCopy";
-import { plural } from "../../lib/format";
+import { t } from "../../lib/i18n";
 import type {
   BillingInterval,
   Plan,
@@ -61,7 +61,7 @@ export default function PlanPicker({
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-            Choose your plan
+            {t("plans.heading")}
           </h2>
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
             {prorationSummary(proration)}
@@ -78,17 +78,16 @@ export default function PlanPicker({
       {choosesSeats && (
         <div className="mt-6 flex flex-wrap items-center gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-800 dark:bg-gray-900">
           <p className="text-sm font-medium text-gray-900 dark:text-gray-100">
-            How many {plural(2, seat.label)}?
+            {t("plans.how_many", { seats: seat.plural })}
           </p>
           <SeatStepper
             value={seats}
             onChange={onSeatsChange}
-            label={seat.label}
-            max={seat.max}
+            seat={seat}
           />
           {!everyPlanPerSeat && (
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              Only plans priced per {seat.label} are billed for each one.
+              {t("plans.per_seat_only", { seat: seat.label })}
             </p>
           )}
         </div>

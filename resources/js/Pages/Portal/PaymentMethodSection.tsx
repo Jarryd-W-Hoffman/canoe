@@ -2,6 +2,7 @@ import { Deferred } from "@inertiajs/react";
 
 import Button from "../../Components/Button";
 import Skeleton from "../../Components/Skeleton";
+import { t } from "../../lib/i18n";
 import type { PaymentMethod } from "../../types/portal";
 
 interface PaymentMethodSectionProps {
@@ -14,10 +15,10 @@ export default function PaymentMethodSection({ paymentMethod, busy, onUpdate }: 
   return (
     <section className="mt-12">
       <h2 className="text-lg font-semibold text-gray-900 dark:text-gray-100">
-        Payment method
+        {t("payment_method.heading")}
       </h2>
       <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-        The payment method used to bill your subscription.
+        {t("payment_method.intro")}
       </p>
 
       <div className="mt-5 rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
@@ -27,22 +28,22 @@ export default function PaymentMethodSection({ paymentMethod, busy, onUpdate }: 
           data="paymentMethod"
           fallback={
             <Skeleton
-              label="Loading your payment method"
+              label={t("payment_method.loading")}
               lines={["w-72", "w-44"]}
             />
           }
         >
           <p className="text-sm text-gray-700 dark:text-gray-300">
             {paymentMethod?.hasPaymentMethod
-              ? `Your current payment method is ${paymentMethod.description}.`
-              : "You do not have a payment method on file yet. Add one to make sure future payments go through."}
+              ? t("payment_method.current", { method: paymentMethod.description ?? "" })
+              : t("payment_method.none")}
           </p>
 
           <div className="mt-4">
             <Button busy={busy} onClick={onUpdate}>
               {paymentMethod?.hasPaymentMethod
-                ? "Update payment method"
-                : "Add payment method"}
+                ? t("payment_method.update")
+                : t("payment_method.add")}
             </Button>
           </div>
         </Deferred>

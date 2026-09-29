@@ -1,3 +1,5 @@
+import type { Lines } from "../lib/i18n";
+
 /**
  * The props the server renders the portal with.
  *
@@ -63,6 +65,8 @@ export interface Seat {
   enabled: boolean;
   count: number;
   label: string;
+  /** The label for any count but one, as Laravel pluralizes it. */
+  plural: string;
   max: number;
 }
 
@@ -232,6 +236,10 @@ export interface SharedProps {
   };
   paddle: PaddleConfiguration;
   appName: string;
+  /** The application's locale, for formatting dates, money and plurals. */
+  locale: string;
+  /** BillKit\BillKit::portalTranslations(), from lang/en/portal.php. */
+  translations: Lines;
   flash: {
     error: string | null;
   };
