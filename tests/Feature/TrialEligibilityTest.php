@@ -1,18 +1,18 @@
 <?php
 
-use BillKit\BillKit;
+use Canoe\Canoe;
 
 /**
  * A free trial is for a customer's first subscription only.
  *
  * Paddle attaches a trial to a price, not to a customer, and will grant it
  * to anyone who checks out on that price. So the trial lives on a price of
- * its own, and BillKit only ever sells that price to a customer who has
+ * its own, and Canoe only ever sells that price to a customer who has
  * never subscribed before.
  */
-function subscribeTo(\BillKit\Tests\TestCase $test, $user, string $plan): Illuminate\Testing\TestResponse
+function subscribeTo(\Canoe\Tests\TestCase $test, $user, string $plan): Illuminate\Testing\TestResponse
 {
-    return $test->actingAs($user)->postJson('/'.BillKit::path().'/subscription', [
+    return $test->actingAs($user)->postJson('/'.Canoe::path().'/subscription', [
         'plan' => $plan,
         'interval' => 'monthly',
     ]);
@@ -59,7 +59,7 @@ it('does not give a trial to a customer who once paid for a plan without one', f
         ->assertJsonPath('checkout.items.0.priceId', 'pri_starter_monthly');
 });
 
-it('gives the trial to a customer whose only subscription is not a BillKit plan', function () {
+it('gives the trial to a customer whose only subscription is not a Canoe plan', function () {
     $user = $this->createBillableUser();
 
     $this->createSubscription($user, 'pri_addon_monthly', ['type' => 'addon']);
@@ -124,7 +124,7 @@ it('keeps a trialing subscription on its trial price when its seats change', fun
         'trial_ends_at' => now()->addDays(7),
     ]);
 
-    $this->actingAs($user)->putJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($user)->putJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Starter',
         'interval' => 'monthly',
         'seats' => 3,
@@ -144,7 +144,7 @@ it('treats the trial price as the plan the customer is already on', function () 
         'trial_ends_at' => now()->addDays(7),
     ]);
 
-    $this->actingAs($user)->putJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($user)->putJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Starter',
         'interval' => 'monthly',
     ])
@@ -158,9 +158,9 @@ it('treats the trial price as the plan the customer is already on', function () 
  */
 function disallowTrials(): void
 {
-    config()->set('billkit.billables.user.allow_trials', false);
+    config()->set('canoe.billables.user.allow_trials', false);
 
-    app()->forgetInstance(BillKit\Billables\BillableRegistry::class);
+    app()->forgetInstance(Canoe\Billables\BillableRegistry::class);
 }
 
 it('bills a first-time customer from the first day when trials are switched off', function () {

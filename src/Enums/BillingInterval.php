@@ -1,6 +1,6 @@
 <?php
 
-namespace BillKit\Enums;
+namespace Canoe\Enums;
 
 enum BillingInterval: string
 {

@@ -1,6 +1,6 @@
 <?php
 
-namespace BillKit\Portal;
+namespace Canoe\Portal;
 
 use Illuminate\Support\Arr;
 use Laravel\Paddle\PricePreview as CashierPricePreview;
@@ -53,6 +53,6 @@ final class PricePreview
             default => 'day',
         };
 
-        return trans_choice("billkit::messages.trial.{$unit}", $frequency);
+        return trans_choice("canoe::messages.trial.{$unit}", $frequency);
     }
 }

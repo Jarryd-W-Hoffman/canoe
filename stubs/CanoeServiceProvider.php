@@ -3,20 +3,20 @@
 namespace App\Providers;
 
 use App\Models\User;
-use BillKit\BillKit;
-use BillKit\Contracts\Billable;
-use BillKit\Plans\PlanOffering;
+use Canoe\Canoe;
+use Canoe\Contracts\Billable;
+use Canoe\Plans\PlanOffering;
 use Illuminate\Http\Request;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Billing behaviour that cannot live in config/billkit.php.
+ * Billing behaviour that cannot live in config/canoe.php.
  *
  * The config file is plain data so that it survives config:cache. Anything
  * that needs a closure is registered here instead.
  */
-class BillKitServiceProvider extends ServiceProvider
+class CanoeServiceProvider extends ServiceProvider
 {
     /**
      * Register any application services.
@@ -40,7 +40,7 @@ class BillKitServiceProvider extends ServiceProvider
      */
     protected function configureUserBilling(): void
     {
-        BillKit::billable(User::class)
+        Canoe::billable(User::class)
             ->checkPlanEligibility(function (Billable $billable, PlanOffering $offering) {
                 // Throw a ValidationException to stop a specific billable from
                 // subscribing to, or switching to, a specific plan.
@@ -55,10 +55,10 @@ class BillKitServiceProvider extends ServiceProvider
 
     /**
      * Billing something other than the acting user — a Team, say — is where
-     * the callbacks earn their keep. Add the model to config/billkit.php,
-     * then teach BillKit how to find it and who may reach it:
+     * the callbacks earn their keep. Add the model to config/canoe.php,
+     * then teach Canoe how to find it and who may reach it:
      *
-     * BillKit::billable(Team::class)
+     * Canoe::billable(Team::class)
      *     ->resolveUsing(fn (Request $request) =>
      *         $request->user()?->currentTeam ?? $request->route('team'))
      *     ->authorizeUsing(fn (Request $request, Billable $team) =>

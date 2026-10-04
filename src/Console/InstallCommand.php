@@ -1,8 +1,8 @@
 <?php
 
-namespace BillKit\Console;
+namespace Canoe\Console;
 
-use BillKit\BillKit;
+use Canoe\Canoe;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\ServiceProvider;
@@ -14,14 +14,14 @@ class InstallCommand extends Command
      *
      * @var string
      */
-    protected $signature = 'billkit:install {--views : Publish the BillKit root template}';
+    protected $signature = 'canoe:install {--views : Publish the Canoe root template}';
 
     /**
      * The console command description.
      *
      * @var string
      */
-    protected $description = 'Install BillKit and publish its configuration and assets.';
+    protected $description = 'Install Canoe and publish its configuration and assets.';
 
     /**
      * Execute the console command.
@@ -30,37 +30,37 @@ class InstallCommand extends Command
      */
     public function handle()
     {
-        $this->comment('Publishing BillKit configuration...');
-        $this->callSilently('vendor:publish', ['--tag' => 'billkit-config']);
+        $this->comment('Publishing Canoe configuration...');
+        $this->callSilently('vendor:publish', ['--tag' => 'canoe-config']);
 
-        $this->comment('Publishing BillKit migrations...');
-        $this->callSilently('vendor:publish', ['--tag' => 'billkit-migrations']);
+        $this->comment('Publishing Canoe migrations...');
+        $this->callSilently('vendor:publish', ['--tag' => 'canoe-migrations']);
 
-        $this->comment('Publishing BillKit assets...');
-        $this->callSilently('vendor:publish', ['--tag' => 'billkit-assets']);
+        $this->comment('Publishing Canoe assets...');
+        $this->callSilently('vendor:publish', ['--tag' => 'canoe-assets']);
 
         if ($this->option('views')) {
-            $this->comment('Publishing the BillKit root template...');
-            $this->callSilently('vendor:publish', ['--tag' => 'billkit-views']);
+            $this->comment('Publishing the Canoe root template...');
+            $this->callSilently('vendor:publish', ['--tag' => 'canoe-views']);
         }
 
         $this->registerProvider();
 
         $this->registerMigrationHint();
 
-        $this->info('BillKit installed successfully.');
+        $this->info('Canoe installed successfully.');
         $this->newLine();
 
         $this->line('Next steps:');
         $this->line('  1. Verify the [cashier-migrations] have been published and run [php artisan migrate].');
         $this->line('  2. Add Cashier::routes() to register the Paddle webhook endpoint.');
         $this->line('  3. Configure your Paddle credentials in your .env file.');
-        $this->line('  4. Add the BillKit\\HasBilling trait to your billable model(s) and declare them as implementing BillKit\\Contracts\\Billable.');
-        $this->line('  5. Configure your plans in [config/billkit.php] and visit ['.url(BillKit::path()).'].');
+        $this->line('  4. Add the Canoe\\HasBilling trait to your billable model(s) and declare them as implementing Canoe\\Contracts\\Billable.');
+        $this->line('  5. Configure your plans in [config/canoe.php] and visit ['.url(Canoe::path()).'].');
 
         $this->warnIfSettlingInline();
 
-        if (! is_file(public_path('vendor/billkit/billkit.js'))) {
+        if (! is_file(public_path('vendor/canoe/canoe.js'))) {
             $this->newLine();
             $this->warn('The portal assets are not in place yet.');
             $this->line('Publish them again once the package ships them, or build them from source:');
@@ -69,7 +69,7 @@ class InstallCommand extends Command
     }
 
     /**
-     * Copy the BillKit provider stub into the application and register it.
+     * Copy the Canoe provider stub into the application and register it.
      *
      * The stub is where an application configures what cannot live in the
      * config file, so it is copied once and never overwritten. It is
@@ -82,7 +82,7 @@ class InstallCommand extends Command
     {
         $namespace = rtrim($this->laravel->getNamespace(), '\\');
 
-        $target = $this->laravel->path('Providers/BillKitServiceProvider.php');
+        $target = $this->laravel->path('Providers/CanoeServiceProvider.php');
 
         if (! File::exists($target)) {
             File::ensureDirectoryExists(dirname($target));
@@ -90,14 +90,14 @@ class InstallCommand extends Command
             File::put($target, str_replace(
                 ['namespace App\\', 'use App\\'],
                 ["namespace {$namespace}\\", "use {$namespace}\\"],
-                File::get(__DIR__.'/../../stubs/BillKitServiceProvider.php'),
+                File::get(__DIR__.'/../../stubs/CanoeServiceProvider.php'),
             ));
 
-            $this->comment('Installing BillKit service provider...');
+            $this->comment('Installing Canoe service provider...');
             $this->line('    - '.$target);
         }
 
-        $provider = $namespace.'\\Providers\\BillKitServiceProvider';
+        $provider = $namespace.'\\Providers\\CanoeServiceProvider';
 
         if (! ServiceProvider::addProviderToBootstrapFile($provider)) {
             $this->warn("Register [{$provider}::class] in your application's service providers.");
@@ -111,13 +111,13 @@ class InstallCommand extends Command
      */
     protected function warnIfSettlingInline()
     {
-        if (! BillKit::settlesInline()) {
+        if (! Canoe::settlesInline()) {
             return;
         }
 
         $this->newLine();
         $this->warn('Your queue runs on the [sync] driver.');
-        $this->line('When a new subscription arrives, BillKit cancels the one that was billing the customer before.');
+        $this->line('When a new subscription arrives, Canoe cancels the one that was billing the customer before.');
         $this->line('On the sync driver a failure to cancel it is reported but never retried, and the customer may be billed twice.');
         $this->line('Configure a queue connection and run a worker so a failure is tried again.');
     }

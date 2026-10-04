@@ -1,7 +1,7 @@
 <?php
 
-use BillKit\Enums\BillingInterval;
-use BillKit\Enums\ProrationBehavior;
+use Canoe\Enums\BillingInterval;
+use Canoe\Enums\ProrationBehavior;
 
 it('parses a known interval', function () {
     expect(BillingInterval::parse('yearly'))->toBe(BillingInterval::Yearly)

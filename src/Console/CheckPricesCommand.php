@@ -1,9 +1,9 @@
 <?php
 
-namespace BillKit\Console;
+namespace Canoe\Console;
 
-use BillKit\Contracts\Services\CatalogService;
-use BillKit\Plans\CatalogFinding;
+use Canoe\Contracts\Services\CatalogService;
+use Canoe\Plans\CatalogFinding;
 use Illuminate\Console\Command;
 
 /**
@@ -18,12 +18,12 @@ class CheckPricesCommand extends Command
     /**
      * @var string
      */
-    protected $signature = 'billkit:check-prices {--strict : Fail on warnings as well as errors}';
+    protected $signature = 'canoe:check-prices {--strict : Fail on warnings as well as errors}';
 
     /**
      * @var string
      */
-    protected $description = 'Check the configured Paddle prices are set up as BillKit expects.';
+    protected $description = 'Check the configured Paddle prices are set up as Canoe expects.';
 
     public function handle(CatalogService $catalog): int
     {

@@ -1,6 +1,6 @@
 <?php
 
-namespace BillKit\Enums;
+namespace Canoe\Enums;
 
 /**
  * @link https://developer.paddle.com/concepts/subscriptions/proration

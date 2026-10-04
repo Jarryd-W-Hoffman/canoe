@@ -1,13 +1,13 @@
 <?php
 
-namespace BillKit\Enums;
+namespace Canoe\Enums;
 
 /**
  * Whether, and how, the portal lets a customer pause their subscription.
  *
  * Offering a pause is a decision about the business — it keeps a customer
  * who would otherwise cancel, at the cost of their revenue while paused —
- * so BillKit takes it from configuration and offers none by default.
+ * so Canoe takes it from configuration and offers none by default.
  */
 enum PausePolicy: string
 {

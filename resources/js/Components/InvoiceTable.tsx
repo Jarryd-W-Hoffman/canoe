@@ -47,7 +47,7 @@ function InvoiceRow({ invoice }: { invoice: Invoice }) {
       <td className="px-6 py-4 text-right">
         <a
           href={invoice.downloadUrl}
-          className="inline-flex items-center gap-1.5 font-semibold text-[color:var(--billkit-brand)] transition-opacity hover:opacity-80"
+          className="inline-flex items-center gap-1.5 font-semibold text-[color:var(--canoe-brand)] transition-opacity hover:opacity-80"
         >
           {t("invoices.view")}
           {/* Every row has this link, so say which invoice it opens. */}

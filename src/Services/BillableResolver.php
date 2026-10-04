@@ -1,11 +1,11 @@
 <?php
 
-namespace BillKit\Services;
+namespace Canoe\Services;
 
-use BillKit\BillKit;
-use BillKit\Contracts\Billable;
-use BillKit\Contracts\Repositories\BillableRepository;
-use BillKit\Contracts\Services\BillableResolver as BillableResolverContract;
+use Canoe\Canoe;
+use Canoe\Contracts\Billable;
+use Canoe\Contracts\Repositories\BillableRepository;
+use Canoe\Contracts\Services\BillableResolver as BillableResolverContract;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
@@ -33,7 +33,7 @@ class BillableResolver implements BillableResolverContract
 
         $id ??= $request->route('id');
 
-        $configuration = BillKit::billable($type);
+        $configuration = Canoe::billable($type);
 
         abort_if(is_null($configuration), 404);
 

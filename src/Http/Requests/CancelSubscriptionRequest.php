@@ -1,9 +1,9 @@
 <?php
 
-namespace BillKit\Http\Requests;
+namespace Canoe\Http\Requests;
 
-use BillKit\BillKit;
-use BillKit\Enums\CancellationTiming;
+use Canoe\Canoe;
+use Canoe\Enums\CancellationTiming;
 use Illuminate\Validation\Rule;
 
 /**
@@ -21,7 +21,7 @@ class CancelSubscriptionRequest extends BillableRequest
     public function rules(): array
     {
         return [
-            'timing' => ['nullable', Rule::in(BillKit::cancellationPolicy()->values())],
+            'timing' => ['nullable', Rule::in(Canoe::cancellationPolicy()->values())],
         ];
     }
 
@@ -32,7 +32,7 @@ class CancelSubscriptionRequest extends BillableRequest
     {
         return CancellationTiming::parse(
             $this->input('timing'),
-            BillKit::cancellationPolicy()->default(),
+            Canoe::cancellationPolicy()->default(),
         );
     }
 }

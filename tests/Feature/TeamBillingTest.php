@@ -1,6 +1,6 @@
 <?php
 
-use BillKit\Tests\Team;
+use Canoe\Tests\Team;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
@@ -17,12 +17,12 @@ beforeEach(function () {
         $table->timestamps();
     });
 
-    config()->set('billkit.billables.team', [
+    config()->set('canoe.billables.team', [
         'model' => Team::class,
         'resolver' => fn ($request) => Team::query()->where('owner_id', $request->user()->getKey())->first(),
         'authorize' => fn ($request, $team) => $request->user()?->getKey() === $team->owner_id,
         'charge_per_seat' => true,
-        'plans' => config('billkit.billables.user.plans'),
+        'plans' => config('canoe.billables.user.plans'),
     ]);
 
     $this->user = $this->createBillableUser();

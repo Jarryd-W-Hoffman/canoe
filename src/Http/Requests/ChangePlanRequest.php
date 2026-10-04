@@ -1,6 +1,6 @@
 <?php
 
-namespace BillKit\Http\Requests;
+namespace Canoe\Http\Requests;
 
 /**
  * A request to move an existing subscription onto another plan.

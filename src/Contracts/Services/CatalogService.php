@@ -1,11 +1,11 @@
 <?php
 
-namespace BillKit\Contracts\Services;
+namespace Canoe\Contracts\Services;
 
-use BillKit\Plans\CatalogFinding;
+use Canoe\Plans\CatalogFinding;
 
 /**
- * Checks the plans BillKit is configured to sell against Paddle.
+ * Checks the plans Canoe is configured to sell against Paddle.
  */
 interface CatalogService
 {

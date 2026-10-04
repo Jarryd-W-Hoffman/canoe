@@ -1,9 +1,9 @@
 <?php
 
-namespace BillKit\Repositories;
+namespace Canoe\Repositories;
 
-use BillKit\Contracts\Billable;
-use BillKit\Contracts\Repositories\BillableRepository;
+use Canoe\Contracts\Billable;
+use Canoe\Contracts\Repositories\BillableRepository;
 use Illuminate\Database\Eloquent\Model;
 
 class EloquentBillableRepository implements BillableRepository

@@ -1,9 +1,9 @@
 <?php
 
-namespace BillKit\Http\Requests;
+namespace Canoe\Http\Requests;
 
-use BillKit\Contracts\Billable;
-use BillKit\Contracts\Services\BillableResolver;
+use Canoe\Contracts\Billable;
+use Canoe\Contracts\Services\BillableResolver;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**

@@ -1,12 +1,12 @@
 <?php
 
-namespace BillKit\Http\Controllers;
+namespace Canoe\Http\Controllers;
 
-use BillKit\Contracts\Services\SubscriptionService;
-use BillKit\Http\Requests\BillableRequest;
-use BillKit\Http\Requests\CancelSubscriptionRequest;
-use BillKit\Http\Requests\ChangePlanRequest;
-use BillKit\Http\Requests\SubscribeRequest;
+use Canoe\Contracts\Services\SubscriptionService;
+use Canoe\Http\Requests\BillableRequest;
+use Canoe\Http\Requests\CancelSubscriptionRequest;
+use Canoe\Http\Requests\ChangePlanRequest;
+use Canoe\Http\Requests\SubscribeRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 

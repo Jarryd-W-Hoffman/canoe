@@ -1,12 +1,12 @@
 <?php
 
-use BillKit\BillKit;
-use BillKit\Http\Controllers\InvoiceController;
-use BillKit\Http\Controllers\PaymentMethodController;
-use BillKit\Http\Controllers\PendingCheckoutController;
-use BillKit\Http\Controllers\PortalController;
-use BillKit\Http\Controllers\SubscriptionController;
-use BillKit\Http\Middleware\HandleBillKitInertiaRequests;
+use Canoe\Canoe;
+use Canoe\Http\Controllers\InvoiceController;
+use Canoe\Http\Controllers\PaymentMethodController;
+use Canoe\Http\Controllers\PendingCheckoutController;
+use Canoe\Http\Controllers\PortalController;
+use Canoe\Http\Controllers\SubscriptionController;
+use Canoe\Http\Middleware\HandleCanoeInertiaRequests;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -18,10 +18,10 @@ use Illuminate\Support\Facades\Route;
 $endpoints = function () {
 
     Route::get('/status', [PortalController::class, 'status'])
-        ->middleware('throttle:billkit-status')
+        ->middleware('throttle:canoe-status')
         ->name('status');
 
-    Route::prefix('subscription')->middleware('throttle:billkit')->name('subscription.')->group(function () {
+    Route::prefix('subscription')->middleware('throttle:canoe')->name('subscription.')->group(function () {
 
         Route::post('/', [SubscriptionController::class, 'store'])
             ->name('store');
@@ -44,27 +44,27 @@ $endpoints = function () {
     });
 
     Route::post('/pending-checkout', [PendingCheckoutController::class, 'store'])
-        ->middleware('throttle:billkit')
+        ->middleware('throttle:canoe')
         ->name('pending-checkout.store');
 
 };
 
-Route::middleware(BillKit::middleware())->group(function () use ($endpoints) {
+Route::middleware(Canoe::middleware())->group(function () use ($endpoints) {
 
-    Route::prefix(BillKit::path())->name('billkit.')->group(function () use ($endpoints) {
+    Route::prefix(Canoe::path())->name('canoe.')->group(function () use ($endpoints) {
 
         Route::group([], $endpoints);
 
         Route::prefix('{type}/{id}')->name('billable.')->group($endpoints);
 
         Route::get('/{type}/{id}/invoices/{transaction}/download', [InvoiceController::class, 'download'])
-            ->middleware('throttle:billkit')
+            ->middleware('throttle:canoe')
             ->name('invoices.download');
 
         // Only the portal page itself is an Inertia response; the endpoints
         // above answer with JSON, because the frontend needs their payloads
         // rather than a new page.
-        Route::middleware(HandleBillKitInertiaRequests::class)
+        Route::middleware(HandleCanoeInertiaRequests::class)
             ->get('/{type?}/{id?}', [PortalController::class, 'show'])
             ->name('portal');
 

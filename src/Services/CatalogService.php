@@ -1,24 +1,24 @@
 <?php
 
-namespace BillKit\Services;
+namespace Canoe\Services;
 
-use BillKit\Billables\BillableConfiguration;
-use BillKit\BillKit;
-use BillKit\Contracts\Services\CatalogService as CatalogServiceContract;
-use BillKit\Enums\BillingInterval;
-use BillKit\Paddle\PaddleGateway;
-use BillKit\Plans\CatalogFinding;
-use BillKit\Plans\PlanOffering;
+use Canoe\Billables\BillableConfiguration;
+use Canoe\Canoe;
+use Canoe\Contracts\Services\CatalogService as CatalogServiceContract;
+use Canoe\Enums\BillingInterval;
+use Canoe\Paddle\PaddleGateway;
+use Canoe\Plans\CatalogFinding;
+use Canoe\Plans\PlanOffering;
 use Illuminate\Support\Arr;
 use Laravel\Paddle\Cashier;
 use Throwable;
 
 /**
- * Checks the plans BillKit sells against how their prices are set up in
+ * Checks the plans Canoe sells against how their prices are set up in
  * Paddle.
  *
- * BillKit relies on each price being what the configuration says it is,
- * and Paddle is where it is set up, by hand, out of BillKit's sight. A
+ * Canoe relies on each price being what the configuration says it is,
+ * and Paddle is where it is set up, by hand, out of Canoe's sight. A
  * regular price carrying a trial gives every customer one; a price that
  * lets the quantity change sells seats that are not billed per seat. This
  * finds those before a customer does.
@@ -45,7 +45,7 @@ class CatalogService implements CatalogServiceContract
 
         $findings = [];
 
-        foreach (BillKit::registry()->billables() as $configuration) {
+        foreach (Canoe::registry()->billables() as $configuration) {
             foreach ($configuration->plans()->offerings() as $offering) {
                 array_push($findings, ...$this->checkOffering($configuration, $offering));
             }

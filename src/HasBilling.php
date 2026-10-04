@@ -1,20 +1,20 @@
 <?php
 
-namespace BillKit;
+namespace Canoe;
 
-use BillKit\Enums\SubscriptionStatus;
-use BillKit\Plans\PlanInventory;
-use BillKit\Plans\PlanOffering;
+use Canoe\Enums\SubscriptionStatus;
+use Canoe\Plans\PlanInventory;
+use Canoe\Plans\PlanOffering;
 use Laravel\Paddle\Billable as CashierBillable;
 use Laravel\Paddle\Customer;
 use Laravel\Paddle\SubscriptionItem;
 
 /**
- * Gives a model everything BillKit needs to bill it.
+ * Gives a model everything Canoe needs to bill it.
  *
- * This trait supplies every method the BillKit\Contracts\Billable
+ * This trait supplies every method the Canoe\Contracts\Billable
  * contract requires, but PHP cannot infer that, so a model using it must
- * also declare `implements \BillKit\Contracts\Billable`.
+ * also declare `implements \Canoe\Contracts\Billable`.
  *
  * Creating a model does not create its Paddle customer. That happens when
  * the model first checks out, so signing up never waits on Paddle, and
@@ -54,7 +54,7 @@ trait HasBilling
      */
     public function planInventory(): PlanInventory
     {
-        return BillKit::configurationFor($this)?->plans()
+        return Canoe::configurationFor($this)?->plans()
             ?? PlanInventory::empty(static::class);
     }
 
@@ -71,7 +71,7 @@ trait HasBilling
      */
     public function seatName(): string
     {
-        return BillKit::configurationFor($this)?->seatName() ?? 'seat';
+        return Canoe::configurationFor($this)?->seatName() ?? 'seat';
     }
 
     /**
@@ -80,7 +80,7 @@ trait HasBilling
      */
     public function chargePerSeat(): bool
     {
-        return (bool) BillKit::configurationFor($this)?->chargesPerSeat($this->currentOffering());
+        return (bool) Canoe::configurationFor($this)?->chargesPerSeat($this->currentOffering());
     }
 
     /**

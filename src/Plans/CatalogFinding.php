@@ -1,6 +1,6 @@
 <?php
 
-namespace BillKit\Plans;
+namespace Canoe\Plans;
 
 /**
  * Something wrong with how a configured price is set up in Paddle.

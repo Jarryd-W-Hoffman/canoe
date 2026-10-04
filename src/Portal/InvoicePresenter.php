@@ -1,8 +1,8 @@
 <?php
 
-namespace BillKit\Portal;
+namespace Canoe\Portal;
 
-use BillKit\Contracts\Billable;
+use Canoe\Contracts\Billable;
 use Laravel\Paddle\Transaction;
 
 /**
@@ -21,7 +21,7 @@ class InvoicePresenter
             'tax' => $transaction->tax(),
             'billedAt' => $transaction->billed_at->toDateString(),
             'status' => $transaction->status,
-            'downloadUrl' => route('billkit.invoices.download', [
+            'downloadUrl' => route('canoe.invoices.download', [
                 'type' => $type,
                 'id' => $billable->getKey(),
                 'transaction' => $transaction->getKey(),

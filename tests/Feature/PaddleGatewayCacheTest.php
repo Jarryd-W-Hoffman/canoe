@@ -1,24 +1,24 @@
 <?php
 
-use BillKit\Paddle\CachingPaddleGateway;
-use BillKit\Paddle\CashierPaddleGateway;
-use BillKit\Paddle\PaddleGateway;
+use Canoe\Paddle\CachingPaddleGateway;
+use Canoe\Paddle\CashierPaddleGateway;
+use Canoe\Paddle\PaddleGateway;
 use Illuminate\Support\Facades\Http;
 
 it('talks to Paddle directly when no cache ttl is configured', function () {
-    config()->set('billkit.cache.ttl', 0);
+    config()->set('canoe.cache.ttl', 0);
 
     expect(app(PaddleGateway::class))->toBeInstanceOf(CashierPaddleGateway::class);
 });
 
 it('wraps the gateway in the caching decorator once a ttl is configured', function () {
-    config()->set('billkit.cache.ttl', 60);
+    config()->set('canoe.cache.ttl', 60);
 
     expect(app(PaddleGateway::class))->toBeInstanceOf(CachingPaddleGateway::class);
 });
 
 it('previews each set of prices only once while the cache is warm', function () {
-    config()->set('billkit.cache.ttl', 60);
+    config()->set('canoe.cache.ttl', 60);
 
     $user = $this->createBillableUser();
 
@@ -35,7 +35,7 @@ it('previews each set of prices only once while the cache is warm', function () 
 });
 
 it('previews a different set of prices separately', function () {
-    config()->set('billkit.cache.ttl', 60);
+    config()->set('canoe.cache.ttl', 60);
 
     $user = $this->createBillableUser();
 
@@ -51,7 +51,7 @@ it('previews a different set of prices separately', function () {
 });
 
 it('never caches payment methods, so a customer sees the one they just added', function () {
-    config()->set('billkit.cache.ttl', 60);
+    config()->set('canoe.cache.ttl', 60);
 
     $user = $this->createBillableUser();
 

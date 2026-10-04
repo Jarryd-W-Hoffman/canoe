@@ -1,10 +1,10 @@
 <?php
 
-namespace BillKit\Contracts\Services;
+namespace Canoe\Contracts\Services;
 
-use BillKit\Contracts\Billable;
-use BillKit\Exceptions\BillingException;
-use BillKit\Portal\PaymentMethod;
+use Canoe\Contracts\Billable;
+use Canoe\Exceptions\BillingException;
+use Canoe\Portal\PaymentMethod;
 
 /**
  * Reports and updates the payment method a subscription is billed on.

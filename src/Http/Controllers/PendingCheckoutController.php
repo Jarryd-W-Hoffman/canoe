@@ -1,9 +1,9 @@
 <?php
 
-namespace BillKit\Http\Controllers;
+namespace Canoe\Http\Controllers;
 
-use BillKit\Contracts\Services\CheckoutService;
-use BillKit\Http\Requests\PendingCheckoutRequest;
+use Canoe\Contracts\Services\CheckoutService;
+use Canoe\Http\Requests\PendingCheckoutRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 

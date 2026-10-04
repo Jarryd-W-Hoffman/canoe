@@ -1,6 +1,6 @@
 <?php
 
-use BillKit\BillKit;
+use Canoe\Canoe;
 
 /**
  * Whether a customer may end a subscription on the spot is a decision
@@ -15,7 +15,7 @@ beforeEach(function () {
 function cancelWith($test, ?string $timing = null)
 {
     return $test->actingAs($test->user)->putJson(
-        '/'.BillKit::path().'/subscription/cancel',
+        '/'.Canoe::path().'/subscription/cancel',
         $timing ? ['timing' => $timing] : [],
     );
 }
@@ -32,7 +32,7 @@ it('cancels at the end of the period by default', function () {
 });
 
 it('refuses an immediate cancellation the policy does not offer', function () {
-    config(['billkit.cancellation' => 'end_of_period']);
+    config(['canoe.cancellation' => 'end_of_period']);
 
     $this->createSubscription($this->user);
 
@@ -42,7 +42,7 @@ it('refuses an immediate cancellation the policy does not offer', function () {
 });
 
 it('cancels on the spot when the policy allows it', function () {
-    config(['billkit.cancellation' => 'immediately']);
+    config(['canoe.cancellation' => 'immediately']);
 
     $this->createSubscription($this->user);
 
@@ -52,7 +52,7 @@ it('cancels on the spot when the policy allows it', function () {
 });
 
 it('lets the customer choose when the policy asks them', function () {
-    config(['billkit.cancellation' => 'customer_choice']);
+    config(['canoe.cancellation' => 'customer_choice']);
 
     $this->createSubscription($this->user);
 
@@ -62,7 +62,7 @@ it('lets the customer choose when the policy asks them', function () {
 });
 
 it('still honours an end of period choice', function () {
-    config(['billkit.cancellation' => 'customer_choice']);
+    config(['canoe.cancellation' => 'customer_choice']);
 
     $this->createSubscription($this->user);
 
@@ -72,7 +72,7 @@ it('still honours an end of period choice', function () {
 });
 
 it('ends a subscription already scheduled to cancel', function () {
-    config(['billkit.cancellation' => 'customer_choice']);
+    config(['canoe.cancellation' => 'customer_choice']);
 
     $this->createSubscription($this->user, overrides: ['ends_at' => now()->addWeek()]);
 
@@ -85,7 +85,7 @@ it('ends a subscription already scheduled to cancel', function () {
 });
 
 it('ends a paused subscription', function () {
-    config(['billkit.cancellation' => 'customer_choice']);
+    config(['canoe.cancellation' => 'customer_choice']);
 
     $this->createSubscription($this->user, overrides: ['status' => 'paused']);
 
@@ -97,14 +97,14 @@ it('ends a paused subscription', function () {
 });
 
 it('has nothing to cancel without a subscription', function () {
-    config(['billkit.cancellation' => 'immediately']);
+    config(['canoe.cancellation' => 'immediately']);
 
     cancelWith($this)->assertStatus(409)
         ->assertJsonPath('message', 'You do not have an active subscription to cancel.');
 });
 
 it('tells the portal which cancellation options to offer', function () {
-    config(['billkit.cancellation' => 'customer_choice']);
+    config(['canoe.cancellation' => 'customer_choice']);
 
     $this->createSubscription($this->user);
 
@@ -123,7 +123,7 @@ it('offers only the end of the period by default', function () {
 });
 
 it('lets a customer resubscribe after cancelling on the spot', function () {
-    config(['billkit.cancellation' => 'immediately']);
+    config(['canoe.cancellation' => 'immediately']);
 
     $this->createSubscription($this->user);
 

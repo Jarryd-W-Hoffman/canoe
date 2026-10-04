@@ -1,39 +1,39 @@
 <?php
 
-namespace BillKit;
+namespace Canoe;
 
-use BillKit\Billables\BillableRegistry;
-use BillKit\Console\CheckPricesCommand;
-use BillKit\Console\InstallCommand;
-use BillKit\Contracts\Repositories\BillableRepository;
-use BillKit\Contracts\Repositories\CustomerRepository;
-use BillKit\Contracts\Repositories\SubscriptionRepository;
-use BillKit\Contracts\Repositories\TransactionRepository;
-use BillKit\Contracts\Services\BillableResolver;
-use BillKit\Contracts\Services\CatalogService;
-use BillKit\Contracts\Services\CheckoutService;
-use BillKit\Contracts\Services\InvoiceService;
-use BillKit\Contracts\Services\PaymentMethodService;
-use BillKit\Contracts\Services\PortalService;
-use BillKit\Contracts\Services\SubscriptionService;
-use BillKit\Http\Middleware\VerifyBillableIsPaidUp;
-use BillKit\Http\Middleware\VerifyBillableIsSubscribed;
-use BillKit\Listeners\SubscriptionCreatedListener;
-use BillKit\Listeners\TransactionCompletedListener;
-use BillKit\Paddle\CachingPaddleGateway;
-use BillKit\Paddle\CashierPaddleGateway;
-use BillKit\Paddle\PaddleGateway;
-use BillKit\Repositories\EloquentBillableRepository;
-use BillKit\Repositories\EloquentCustomerRepository;
-use BillKit\Repositories\EloquentSubscriptionRepository;
-use BillKit\Repositories\EloquentTransactionRepository;
-use BillKit\Services\BillableResolver as BillableResolverImplementation;
-use BillKit\Services\CatalogService as CatalogServiceImplementation;
-use BillKit\Services\CheckoutService as CheckoutServiceImplementation;
-use BillKit\Services\InvoiceService as InvoiceServiceImplementation;
-use BillKit\Services\PaymentMethodService as PaymentMethodServiceImplementation;
-use BillKit\Services\PortalService as PortalServiceImplementation;
-use BillKit\Services\SubscriptionService as SubscriptionServiceImplementation;
+use Canoe\Billables\BillableRegistry;
+use Canoe\Console\CheckPricesCommand;
+use Canoe\Console\InstallCommand;
+use Canoe\Contracts\Repositories\BillableRepository;
+use Canoe\Contracts\Repositories\CustomerRepository;
+use Canoe\Contracts\Repositories\SubscriptionRepository;
+use Canoe\Contracts\Repositories\TransactionRepository;
+use Canoe\Contracts\Services\BillableResolver;
+use Canoe\Contracts\Services\CatalogService;
+use Canoe\Contracts\Services\CheckoutService;
+use Canoe\Contracts\Services\InvoiceService;
+use Canoe\Contracts\Services\PaymentMethodService;
+use Canoe\Contracts\Services\PortalService;
+use Canoe\Contracts\Services\SubscriptionService;
+use Canoe\Http\Middleware\VerifyBillableIsPaidUp;
+use Canoe\Http\Middleware\VerifyBillableIsSubscribed;
+use Canoe\Listeners\SubscriptionCreatedListener;
+use Canoe\Listeners\TransactionCompletedListener;
+use Canoe\Paddle\CachingPaddleGateway;
+use Canoe\Paddle\CashierPaddleGateway;
+use Canoe\Paddle\PaddleGateway;
+use Canoe\Repositories\EloquentBillableRepository;
+use Canoe\Repositories\EloquentCustomerRepository;
+use Canoe\Repositories\EloquentSubscriptionRepository;
+use Canoe\Repositories\EloquentTransactionRepository;
+use Canoe\Services\BillableResolver as BillableResolverImplementation;
+use Canoe\Services\CatalogService as CatalogServiceImplementation;
+use Canoe\Services\CheckoutService as CheckoutServiceImplementation;
+use Canoe\Services\InvoiceService as InvoiceServiceImplementation;
+use Canoe\Services\PaymentMethodService as PaymentMethodServiceImplementation;
+use Canoe\Services\PortalService as PortalServiceImplementation;
+use Canoe\Services\SubscriptionService as SubscriptionServiceImplementation;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -46,20 +46,20 @@ use Inertia\ServiceProvider as InertiaServiceProvider;
 use Laravel\Paddle\Events\SubscriptionCreated;
 use Laravel\Paddle\Events\TransactionCompleted;
 
-class BillKitServiceProvider extends ServiceProvider
+class CanoeServiceProvider extends ServiceProvider
 {
     /**
-     * Register BillKit services.
+     * Register Canoe services.
      */
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__.'/../config/billkit.php', 'billkit');
+        $this->mergeConfigFrom(__DIR__.'/../config/canoe.php', 'canoe');
 
         $this->registerInertia();
 
         $this->app->singleton(BillableRegistry::class);
 
-        $this->app->alias(BillableRegistry::class, 'billkit');
+        $this->app->alias(BillableRegistry::class, 'canoe');
 
         $this->registerPaddleGateway();
 
@@ -69,13 +69,13 @@ class BillKitServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bootstrap BillKit services.
+     * Bootstrap Canoe services.
      */
     public function boot(): void
     {
-        $this->loadViewsFrom(__DIR__.'/../resources/views', 'billkit');
+        $this->loadViewsFrom(__DIR__.'/../resources/views', 'canoe');
 
-        $this->loadTranslationsFrom(__DIR__.'/../lang', 'billkit');
+        $this->loadTranslationsFrom(__DIR__.'/../lang', 'canoe');
 
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
 
@@ -95,10 +95,10 @@ class BillKitServiceProvider extends ServiceProvider
     /**
      * Define the rate limits the portal's endpoints are throttled by.
      *
-     * "billkit" guards everything that changes billing or asks Paddle for
+     * "canoe" guards everything that changes billing or asks Paddle for
      * something on the customer's behalf — each such request is a Paddle
      * API call, and a payment method update creates a Paddle transaction
-     * every time. "billkit-status" guards the endpoint the portal polls
+     * every time. "canoe-status" guards the endpoint the portal polls
      * while it waits on a webhook, which it calls up to twenty times a
      * minute. Both are defined once the application has booted, and only
      * if the application has not defined its own, so redefining either
@@ -109,12 +109,12 @@ class BillKitServiceProvider extends ServiceProvider
         $this->app->booted(function () {
             $key = fn (Request $request) => $request->user()?->getAuthIdentifier() ?? $request->ip();
 
-            if (! RateLimiter::limiter('billkit')) {
-                RateLimiter::for('billkit', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
+            if (! RateLimiter::limiter('canoe')) {
+                RateLimiter::for('canoe', fn (Request $request) => Limit::perMinute(10)->by($key($request)));
             }
 
-            if (! RateLimiter::limiter('billkit-status')) {
-                RateLimiter::for('billkit-status', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
+            if (! RateLimiter::limiter('canoe-status')) {
+                RateLimiter::for('canoe-status', fn (Request $request) => Limit::perMinute(60)->by($key($request)));
             }
         });
     }
@@ -122,7 +122,7 @@ class BillKitServiceProvider extends ServiceProvider
     /**
      * Make sure Inertia is registered.
      *
-     * The portal is an Inertia page, so BillKit cannot rely on the host
+     * The portal is an Inertia page, so Canoe cannot rely on the host
      * application having discovered Inertia's provider — it may have
      * package discovery turned off, or not use Inertia at all.
      */
@@ -134,7 +134,7 @@ class BillKitServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bind the repositories BillKit reads its billing records through.
+     * Bind the repositories Canoe reads its billing records through.
      */
     protected function registerRepositories(): void
     {
@@ -148,7 +148,7 @@ class BillKitServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bind the services that carry out BillKit's billing operations.
+     * Bind the services that carry out Canoe's billing operations.
      *
      * Each is bound to its contract, so an application may swap in its own
      * implementation without touching the controllers.
@@ -171,7 +171,7 @@ class BillKitServiceProvider extends ServiceProvider
     }
 
     /**
-     * Bind the gateway BillKit reaches Paddle through, wrapping it in the
+     * Bind the gateway Canoe reaches Paddle through, wrapping it in the
      * caching decorator when the application has asked for one.
      */
     protected function registerPaddleGateway(): void
@@ -179,20 +179,20 @@ class BillKitServiceProvider extends ServiceProvider
         $this->app->singleton(PaddleGateway::class, function ($app) {
             $gateway = $app->make(CashierPaddleGateway::class);
 
-            if (($seconds = BillKit::cacheSeconds()) < 1) {
+            if (($seconds = Canoe::cacheSeconds()) < 1) {
                 return $gateway;
             }
 
             return new CachingPaddleGateway(
                 $gateway,
-                $app->make(CacheFactory::class)->store(BillKit::cacheStore()),
+                $app->make(CacheFactory::class)->store(Canoe::cacheStore()),
                 $seconds,
             );
         });
     }
 
     /**
-     * Register the BillKit middleware aliases.
+     * Register the Canoe middleware aliases.
      */
     protected function registerMiddleware(): void
     {
@@ -204,7 +204,7 @@ class BillKitServiceProvider extends ServiceProvider
     }
 
     /**
-     * Register the BillKit event listeners.
+     * Register the Canoe event listeners.
      */
     protected function registerEvents(): void
     {
@@ -216,7 +216,7 @@ class BillKitServiceProvider extends ServiceProvider
     }
 
     /**
-     * Describe BillKit's setup in `php artisan about`.
+     * Describe Canoe's setup in `php artisan about`.
      */
     protected function registerAbout(): void
     {
@@ -224,18 +224,18 @@ class BillKitServiceProvider extends ServiceProvider
             return;
         }
 
-        AboutCommand::add('BillKit', fn () => [
-            'Portal' => '/'.BillKit::path(),
-            'Billables' => BillKit::registry()->billables()->keys()->implode(', '),
-            'Paddle cache' => BillKit::cacheSeconds() > 0 ? BillKit::cacheSeconds().'s' : 'off',
-            'New subscriptions settle' => BillKit::settlesInline()
+        AboutCommand::add('Canoe', fn () => [
+            'Portal' => '/'.Canoe::path(),
+            'Billables' => Canoe::registry()->billables()->keys()->implode(', '),
+            'Paddle cache' => Canoe::cacheSeconds() > 0 ? Canoe::cacheSeconds().'s' : 'off',
+            'New subscriptions settle' => Canoe::settlesInline()
                 ? '<fg=yellow;options=bold>inline, not retried (sync queue)</>'
                 : 'on the queue, retried',
         ]);
     }
 
     /**
-     * Register the BillKit install command.
+     * Register the Canoe install command.
      */
     protected function registerCommands(): void
     {
@@ -254,36 +254,36 @@ class BillKitServiceProvider extends ServiceProvider
         }
 
         $this->publishes([
-            __DIR__.'/../config/billkit.php' => config_path('billkit.php'),
-        ], 'billkit-config');
+            __DIR__.'/../config/canoe.php' => config_path('canoe.php'),
+        ], 'canoe-config');
 
         $this->publishes([
             __DIR__.'/../database/migrations' => database_path('migrations'),
-        ], 'billkit-migrations');
+        ], 'canoe-migrations');
 
         $this->publishes([
-            __DIR__.'/../resources/views' => resource_path('views/vendor/billkit'),
-        ], 'billkit-views');
+            __DIR__.'/../resources/views' => resource_path('views/vendor/canoe'),
+        ], 'canoe-views');
 
         $this->publishes([
-            __DIR__.'/../public/vendor/billkit' => public_path('vendor/billkit'),
-        ], 'billkit-assets');
+            __DIR__.'/../public/vendor/canoe' => public_path('vendor/canoe'),
+        ], 'canoe-assets');
 
         $this->publishes([
-            __DIR__.'/../lang' => $this->app->langPath('vendor/billkit'),
-        ], 'billkit-lang');
+            __DIR__.'/../lang' => $this->app->langPath('vendor/canoe'),
+        ], 'canoe-lang');
 
         // The compiled bundle above is all a host needs. The source is
         // published separately for applications that would rather build the
-        // portal themselves, which requires a frontend stack BillKit does
+        // portal themselves, which requires a frontend stack Canoe does
         // not otherwise assume.
         $this->publishes([
-            __DIR__.'/../resources/js' => resource_path('js/vendor/billkit'),
-            __DIR__.'/../resources/css' => resource_path('css/vendor/billkit'),
-        ], 'billkit-source');
+            __DIR__.'/../resources/js' => resource_path('js/vendor/canoe'),
+            __DIR__.'/../resources/css' => resource_path('css/vendor/canoe'),
+        ], 'canoe-source');
 
         $this->publishes([
-            __DIR__.'/../stubs' => base_path('stubs/billkit'),
-        ], 'billkit-stubs');
+            __DIR__.'/../stubs' => base_path('stubs/canoe'),
+        ], 'canoe-stubs');
     }
 }

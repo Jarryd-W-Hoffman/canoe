@@ -7,12 +7,12 @@ import { setTranslations } from "./lib/i18n";
 const pages: Record<string, typeof Portal> = { Portal };
 
 void createInertiaApp({
-  progress: { color: "var(--billkit-brand)" },
+  progress: { color: "var(--canoe-brand)" },
   resolve: (name) => {
     const page = pages[name];
 
     if (!page) {
-      throw new Error(`BillKit has no page named [${name}].`);
+      throw new Error(`Canoe has no page named [${name}].`);
     }
 
     return page;

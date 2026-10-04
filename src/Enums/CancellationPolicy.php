@@ -1,13 +1,13 @@
 <?php
 
-namespace BillKit\Enums;
+namespace Canoe\Enums;
 
 /**
  * How the portal lets a customer cancel.
  *
  * Whether a customer may end a subscription on the spot, rather than
  * letting it run to the end of the period they have paid for, is a
- * decision about the business rather than about billing, so BillKit takes
+ * decision about the business rather than about billing, so Canoe takes
  * it from configuration instead of choosing.
  */
 enum CancellationPolicy: string

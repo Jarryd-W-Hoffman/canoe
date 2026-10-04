@@ -1,6 +1,6 @@
 <?php
 
-namespace BillKit\Paddle;
+namespace Canoe\Paddle;
 
 use Illuminate\Support\Str;
 

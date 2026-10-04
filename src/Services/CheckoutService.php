@@ -1,14 +1,14 @@
 <?php
 
-namespace BillKit\Services;
+namespace Canoe\Services;
 
-use BillKit\BillKit;
-use BillKit\Contracts\Billable;
-use BillKit\Contracts\Repositories\CustomerRepository;
-use BillKit\Contracts\Services\CheckoutService as CheckoutServiceContract;
-use BillKit\Exceptions\BillingException;
-use BillKit\Paddle\PaddleGateway;
-use BillKit\Plans\PlanOffering;
+use Canoe\Canoe;
+use Canoe\Contracts\Billable;
+use Canoe\Contracts\Repositories\CustomerRepository;
+use Canoe\Contracts\Services\CheckoutService as CheckoutServiceContract;
+use Canoe\Exceptions\BillingException;
+use Canoe\Paddle\PaddleGateway;
+use Canoe\Plans\PlanOffering;
 use Illuminate\Support\Carbon;
 use Laravel\Paddle\Subscription;
 
@@ -35,7 +35,7 @@ class CheckoutService implements CheckoutServiceContract
                     'frameTarget' => 'checkout-container',
                     'frameInitialHeight' => '450',
                     'frameStyle' => 'width: 100%; min-width: 312px; background-color: transparent; border: none;',
-                    'locale' => BillKit::checkoutLocale(),
+                    'locale' => Canoe::checkoutLocale(),
                     'allowLogout' => false,
                 ], fn ($value) => $value !== null),
                 'customer' => (object) [
@@ -102,7 +102,7 @@ class CheckoutService implements CheckoutServiceContract
             return null;
         }
 
-        $ttl = BillKit::pendingCheckoutTtl();
+        $ttl = Canoe::pendingCheckoutTtl();
 
         if ($ttl < 1) {
             return $checkoutId;

@@ -1,9 +1,9 @@
 <?php
 
-namespace BillKit\Repositories;
+namespace Canoe\Repositories;
 
-use BillKit\Contracts\Billable;
-use BillKit\Contracts\Repositories\CustomerRepository;
+use Canoe\Contracts\Billable;
+use Canoe\Contracts\Repositories\CustomerRepository;
 use Laravel\Paddle\Customer;
 
 class EloquentCustomerRepository implements CustomerRepository

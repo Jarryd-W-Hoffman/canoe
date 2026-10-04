@@ -1,17 +1,17 @@
-# BillKit
+# Canoe
 
 A self-contained subscription billing portal for Laravel, powered by
 [Paddle Billing](https://paddle.com) through
 [Laravel Cashier Paddle](https://github.com/laravel/cashier-paddle).
 
-BillKit gives your application a ready-made billing portal (Inertia + React +
+Canoe gives your application a ready-made billing portal (Inertia + React +
 Tailwind) with plan cards, billing cycles, per-seat billing, trials, invoices,
 and payment method updates — for `User` **or** `Team` billables.
 
 The portal is a self-contained Inertia 3 application: it ships its own root
 template, its own compiled bundle and its own Inertia middleware, applied only
-to BillKit's own routes. Your application does not need to use Inertia, and if
-it already does, BillKit leaves its root view, shared props and middleware
+to Canoe's own routes. Your application does not need to use Inertia, and if
+it already does, Canoe leaves its root view, shared props and middleware
 alone.
 
 ## Features
@@ -34,7 +34,7 @@ alone.
 - The customer's account credit, and the renewals it pays for.
 - `subscribed` and `subscribed.strict` middleware for protecting routes, with
   a configurable grace for past-due customers.
-- `billkit:check-prices` to check the configured prices against Paddle.
+- `canoe:check-prices` to check the configured prices against Paddle.
 - `User` and `Team` billables with per-type plans.
 - Translatable, with the portal and its messages in publishable language files.
 - Follows the customer's system into dark mode.
@@ -48,31 +48,31 @@ alone.
 - Laravel ^13
 - Laravel Cashier Paddle (`laravel/cashier-paddle`) with a Paddle Billing account
 
-BillKit pulls in `inertiajs/inertia-laravel` and registers Inertia itself, so
+Canoe pulls in `inertiajs/inertia-laravel` and registers Inertia itself, so
 the package works whether or not the host application uses Inertia and whether
 or not it has package discovery enabled.
 
 ## Installation
 
 ```bash
-composer require jarryd/bill-kit
+composer require jarryd/canoe
 ```
 
 Then run the installer:
 
 ```bash
-php artisan billkit:install
+php artisan canoe:install
 ```
 
-The installer publishes the configuration, the BillKit migrations and the
-compiled portal assets. It also adds an `App\Providers\BillKitServiceProvider`,
+The installer publishes the configuration, the Canoe migrations and the
+compiled portal assets. It also adds an `App\Providers\CanoeServiceProvider`,
 where you customize billable behavior, and registers it in
 `bootstrap/providers.php` for you. An existing provider is never overwritten,
 so running the installer again is safe.
 
 ### Configure Cashier Paddle
 
-BillKit builds on Cashier Paddle, which you must configure separately:
+Canoe builds on Cashier Paddle, which you must configure separately:
 
 ```bash
 php artisan vendor:publish --tag="cashier-config"
@@ -111,17 +111,17 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
    `subscription.canceled`. Cashier keeps your local `customers`,
    `subscriptions` and `transactions` tables in sync from these; without the
    subscription events a customer's subscription is never recorded.
-3. Put your Price IDs in `config/billkit.php`, then run
-   `php artisan billkit:check-prices` to check them against Paddle (see
+3. Put your Price IDs in `config/canoe.php`, then run
+   `php artisan canoe:check-prices` to check them against Paddle (see
    [Checking your prices](#checking-your-prices)).
-4. Run a queue worker. When a new subscription arrives, BillKit cancels any
+4. Run a queue worker. When a new subscription arrives, Canoe cancels any
    subscription that was billing the customer before, which is a call to
    Paddle. It runs on the queue and is retried if Paddle fails; on the `sync`
    driver it runs inside the webhook and a failure is reported but not retried.
    The installer warns when your queue is `sync`, and `php artisan about` shows
-   how BillKit will settle new subscriptions, alongside its other settings.
+   how Canoe will settle new subscriptions, alongside its other settings.
 
-   BillKit sells one subscription per customer, under Cashier's `default`
+   Canoe sells one subscription per customer, under Cashier's `default`
    type, and only ever cancels another of that type. A subscription your
    application sells through Cashier under a type of its own, such as an
    add-on, is left alone, and buying one never cancels the plan.
@@ -129,47 +129,47 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
 ## Configuration
 
 ```php
-// config/billkit.php
+// config/canoe.php
 
-'path' => env('BILLKIT_PATH', 'billing'),
+'path' => env('CANOE_PATH', 'billing'),
 'middleware' => ['web', 'auth'],
-'prorates' => env('BILLKIT_PRORATES', 'prorated_immediately'),
+'prorates' => env('CANOE_PRORATES', 'prorated_immediately'),
 
 'cache' => [
-    'store' => env('BILLKIT_CACHE_STORE'),
-    'ttl' => (int) env('BILLKIT_CACHE_TTL', 0),
+    'store' => env('CANOE_CACHE_STORE'),
+    'ttl' => (int) env('CANOE_CACHE_TTL', 0),
 ],
 
-'pending_checkout_ttl' => (int) env('BILLKIT_PENDING_CHECKOUT_TTL', 600),
+'pending_checkout_ttl' => (int) env('CANOE_PENDING_CHECKOUT_TTL', 600),
 
-'cancellation' => env('BILLKIT_CANCELLATION', 'end_of_period'),
+'cancellation' => env('CANOE_CANCELLATION', 'end_of_period'),
 
 // "app" follows the application's locale; a Paddle locale code such as
 // "de" always uses that one; null lets Paddle follow the customer's browser.
-'checkout_locale' => env('BILLKIT_CHECKOUT_LOCALE', 'app'),
+'checkout_locale' => env('CANOE_CHECKOUT_LOCALE', 'app'),
 
 'brand' => [
-    'color' => env('BILLKIT_BRAND_COLOR', '#10b981'),
-    'logo' => env('BILLKIT_BRAND_LOGO'),
+    'color' => env('CANOE_BRAND_COLOR', '#10b981'),
+    'logo' => env('CANOE_BRAND_LOGO'),
     // Shown instead of the logo in dark mode.
-    'logo_dark' => env('BILLKIT_BRAND_LOGO_DARK'),
+    'logo_dark' => env('CANOE_BRAND_LOGO_DARK'),
     // "both", "logo" or "name": what the portal header shows.
-    'display' => env('BILLKIT_BRAND_DISPLAY', 'both'),
+    'display' => env('CANOE_BRAND_DISPLAY', 'both'),
 ],
 
-'dashboard_url' => env('BILLKIT_DASHBOARD_URL', '/dashboard'),
-'terms_url' => env('BILLKIT_TERMS_URL'),
-'privacy_url' => env('BILLKIT_PRIVACY_URL'),
+'dashboard_url' => env('CANOE_DASHBOARD_URL', '/dashboard'),
+'terms_url' => env('CANOE_TERMS_URL'),
+'privacy_url' => env('CANOE_PRIVACY_URL'),
 ```
 
 The portal header shows your logo beside your application's name by default.
-Set `BILLKIT_BRAND_DISPLAY` to `logo` to show the logo alone — it keeps its
+Set `CANOE_BRAND_DISPLAY` to `logo` to show the logo alone — it keeps its
 proportions, so a wide wordmark works — or to `name` to show the name alone.
 Without a logo the name is shown whatever the setting says.
 
 The portal follows the customer's system appearance, light or dark, and opens
 Paddle's checkout to match. A logo drawn for a light background can vanish on
-the dark header, so set `BILLKIT_BRAND_LOGO_DARK` to a version for dark
+the dark header, so set `CANOE_BRAND_LOGO_DARK` to a version for dark
 backgrounds and the portal shows it in dark mode instead. Check that your brand
 color reads on both too: it colors links and buttons against dark surfaces as
 well as white ones.
@@ -202,8 +202,8 @@ instead.
             [
                 'name' => 'Pro',
                 'short_description' => 'Best for growing teams',
-                'monthly_id' => env('BILLKIT_PRO_MONTHLY'),
-                'yearly_id' => env('BILLKIT_PRO_YEARLY'),
+                'monthly_id' => env('CANOE_PRO_MONTHLY'),
+                'yearly_id' => env('CANOE_PRO_YEARLY'),
                 'features' => [
                     'Unlimited projects',
                     'Priority support',
@@ -252,9 +252,9 @@ one:
 ```php
 [
     'name' => 'Starter',
-    'monthly_id' => env('BILLKIT_STARTER_MONTHLY'),             // no trial
-    'monthly_trial_id' => env('BILLKIT_STARTER_MONTHLY_TRIAL'), // 14-day trial
-    'yearly_id' => env('BILLKIT_STARTER_YEARLY'),
+    'monthly_id' => env('CANOE_STARTER_MONTHLY'),             // no trial
+    'monthly_trial_id' => env('CANOE_STARTER_MONTHLY_TRIAL'), // 14-day trial
+    'yearly_id' => env('CANOE_STARTER_YEARLY'),
 ],
 ```
 
@@ -272,11 +272,11 @@ advertises a trial, without having to remove the trial prices from each plan:
 ],
 ```
 
-If you published `config/billkit.php` before trial prices existed, add the
+If you published `config/canoe.php` before trial prices existed, add the
 `*_trial_id` keys to your copy yourself: publishing copies the file once, and
 later package updates do not change it.
 
-BillKit sells the trial price only to a billable that has never held one of
+Canoe sells the trial price only to a billable that has never held one of
 its plans, and the regular price to everyone else — including a customer who
 ended a trial early, or who once paid for a plan that had no trial. The plan
 cards show the trial only to customers who would get it. A subscription your
@@ -289,7 +289,7 @@ Moving to another plan always uses that plan's regular price.
 
 Two things this does not cover:
 
-- **Remove any trial from your regular prices.** BillKit cannot stop Paddle
+- **Remove any trial from your regular prices.** Canoe cannot stop Paddle
   granting a trial that a price carries, so a returning customer checking out
   on a regular price with a trial would still get it. The plan cards will
   show it, which is how you will notice.
@@ -302,12 +302,12 @@ Two things this does not cover:
 
 ### Add the Billable trait
 
-A billable model uses the `BillKit\HasBilling` trait and declares that it
-implements the `BillKit\Contracts\Billable` contract:
+A billable model uses the `Canoe\HasBilling` trait and declares that it
+implements the `Canoe\Contracts\Billable` contract:
 
 ```php
-use BillKit\Contracts\Billable;
-use BillKit\HasBilling;
+use Canoe\Contracts\Billable;
+use Canoe\HasBilling;
 
 class User extends Authenticatable implements Billable
 {
@@ -316,7 +316,7 @@ class User extends Authenticatable implements Billable
 ```
 
 The trait supplies everything the contract requires, so implementing it costs
-one word and lets BillKit — and your editor and static analysis — know what a
+one word and lets Canoe — and your editor and static analysis — know what a
 billable can do. Its Paddle customer is created the first time it checks
 out, not when the model is created, so signing up never waits on Paddle or
 fails because Paddle is unreachable.
@@ -336,7 +336,7 @@ class User extends Authenticatable implements Billable, MustVerifyEmail
 Visit `https://your-app.com/billing`. From your application, link to it with:
 
 ```blade
-<a href="{{ route('billkit.portal') }}">Billing</a>
+<a href="{{ route('canoe.portal') }}">Billing</a>
 ```
 
 ### Guard routes with the `subscribed` middleware
@@ -364,7 +364,7 @@ offers the update. A JSON request gets a `402` with a `reason` of `past_due`.
 Turning customers away on the first failed payment is strict: most failures
 are an expired card or a cautious bank, and the retries recover them. To let
 past-due customers keep using the application while Paddle retries, set
-`BILLKIT_PAST_DUE_ACCESS=true`, and guard what should still wait for payment
+`CANOE_PAST_DUE_ACCESS=true`, and guard what should still wait for payment
 with `subscribed.strict`, which turns a past-due customer away either way:
 
 ```php
@@ -380,7 +380,7 @@ Route::middleware(['subscribed.strict'])->group(function () {
 To tell a past-due customer anywhere else in your application, for a banner
 say, ask the billable: `$request->user()->isPastDue()`.
 
-BillKit decides about past-due customers itself, so Cashier's
+Canoe decides about past-due customers itself, so Cashier's
 `Cashier::keepPastDueSubscriptionsActive()` does not change what these
 middleware do.
 
@@ -400,11 +400,11 @@ Route::middleware(['subscribed:team'])->group(function () {
 
 For a `Team` billable, the resolver and authorize callbacks let you resolve the
 team from the request and verify the acting user has access. They are closures,
-so they live in `App\Providers\BillKitServiceProvider` rather than in the
+so they live in `App\Providers\CanoeServiceProvider` rather than in the
 config file:
 
 ```php
-// config/billkit.php — the data
+// config/canoe.php — the data
 'team' => [
     'model' => App\Models\Team::class,
     'charge_per_seat' => true,
@@ -414,10 +414,10 @@ config file:
 ```
 
 ```php
-// App\Providers\BillKitServiceProvider — the behaviour
-use BillKit\Contracts\Billable;
+// App\Providers\CanoeServiceProvider — the behaviour
+use Canoe\Contracts\Billable;
 
-BillKit::billable(Team::class)
+Canoe::billable(Team::class)
     ->resolveUsing(fn (Request $request) =>
         $request->user()?->currentTeam ?? $request->route('team'))
     ->authorizeUsing(fn (Request $request, Billable $team) =>
@@ -443,7 +443,7 @@ A subscription may have up to `max_seats` seats, 100 by default. Paddle caps
 the quantity of each price at 100 too, unless the price is configured to
 allow more, so raise the limit on your Paddle prices when you raise it here.
 
-Without `charge_per_seat`, every subscription is for one: BillKit refuses a
+Without `charge_per_seat`, every subscription is for one: Canoe refuses a
 request for more seats, and opens the checkout for a quantity of one.
 
 A plan can decide for itself with `per_seat`, so one billable can sell a flat
@@ -453,8 +453,8 @@ member:
 ```php
 'charge_per_seat' => false,
 'plans' => [
-    ['name' => 'Starter', 'monthly_id' => env('BILLKIT_STARTER_MONTHLY')],
-    ['name' => 'Team', 'monthly_id' => env('BILLKIT_TEAM_MONTHLY'), 'per_seat' => true],
+    ['name' => 'Starter', 'monthly_id' => env('CANOE_STARTER_MONTHLY')],
+    ['name' => 'Team', 'monthly_id' => env('CANOE_TEAM_MONTHLY'), 'per_seat' => true],
 ],
 ```
 
@@ -470,12 +470,12 @@ that is, set the minimum to `1` and the maximum to your `max_seats`.
 
 ### Customizing plan eligibility
 
-In `App\Providers\BillKitServiceProvider`:
+In `App\Providers\CanoeServiceProvider`:
 
 ```php
-use BillKit\BillKit;
+use Canoe\Canoe;
 
-BillKit::billable(App\Models\User::class)
+Canoe::billable(App\Models\User::class)
     ->checkPlanEligibility(function (Billable $billable, PlanOffering $offering) {
         // Throw a ValidationException to prevent the switch.
     });
@@ -487,10 +487,10 @@ customer actually subscribes to. It exposes `name()`, `interval`, `priceId`,
 
 ### Why the portal ships compiled
 
-BillKit distributes `public/vendor/billkit/billkit.js` and `billkit.css`
-already built. Installing the package and running `billkit:install` is enough
+Canoe distributes `public/vendor/canoe/canoe.js` and `canoe.css`
+already built. Installing the package and running `canoe:install` is enough
 to serve the portal — the host needs no Node, no Vite, no React and no Inertia
-client setup of its own, and BillKit works the same in an application whose
+client setup of its own, and Canoe works the same in an application whose
 frontend is Blade, Livewire, Vue or nothing at all.
 
 The alternative — publishing the raw components for the host's build to
@@ -504,10 +504,10 @@ If you would rather build it yourself, the source is published separately and
 nothing stops you:
 
 ```bash
-php artisan vendor:publish --tag="billkit-source"
+php artisan vendor:publish --tag="canoe-source"
 ```
 
-That drops the components into `resources/js/vendor/billkit`, and you take on
+That drops the components into `resources/js/vendor/canoe`, and you take on
 resolving and compiling them. They are written in TypeScript (`.ts` and
 `.tsx`), which Vite and esbuild compile without further setup; the props the
 server sends are typed in `types/portal.ts`. Note this is a fork: later package updates will
@@ -520,7 +520,7 @@ package does not update the copy your application serves. Republish it after
 every update:
 
 ```bash
-php artisan vendor:publish --tag="billkit-assets" --force
+php artisan vendor:publish --tag="canoe-assets" --force
 ```
 
 To make that automatic, add it to the `post-update-cmd` scripts in your
@@ -528,7 +528,7 @@ application's `composer.json`:
 
 ```json
 "post-update-cmd": [
-    "@php artisan vendor:publish --tag=billkit-assets --force"
+    "@php artisan vendor:publish --tag=canoe-assets --force"
 ]
 ```
 
@@ -537,8 +537,8 @@ files as soon as they are published.
 
 ### Translating the portal
 
-BillKit speaks your application's language. Everything the portal says is a
-Laravel package translation under `billkit::`, in two files:
+Canoe speaks your application's language. Everything the portal says is a
+Laravel package translation under `canoe::`, in two files:
 
 - `lang/en/portal.php`: the portal itself, sent with the page;
 - `lang/en/messages.php`: what the server says, such as why a request
@@ -548,11 +548,11 @@ Laravel package translation under `billkit::`, in two files:
 Publish them to translate them or change the wording:
 
 ```bash
-php artisan vendor:publish --tag="billkit-lang"
+php artisan vendor:publish --tag="canoe-lang"
 ```
 
-They land in `lang/vendor/billkit`. Add a directory beside `en` for each
-language, such as `lang/vendor/billkit/de/portal.php`, and the portal speaks it
+They land in `lang/vendor/canoe`. Add a directory beside `en` for each
+language, such as `lang/vendor/canoe/de/portal.php`, and the portal speaks it
 whenever that is the application's locale. A translation only needs the lines
 it changes: any it leaves out are said in the fallback locale, then English.
 
@@ -570,9 +570,9 @@ Paddle's checkout opens in the application's language too, as far as Paddle
 has it: `de_DE` opens it in German, `pt_BR` in Brazilian Portuguese and `zh_CN`
 in Simplified Chinese. Paddle's checkout comes in fewer languages than the
 portal can be translated into, and for one it lacks, the checkout opens in your
-fallback locale's language instead. Set `BILLKIT_CHECKOUT_LOCALE` to one of
+fallback locale's language instead. Set `CANOE_CHECKOUT_LOCALE` to one of
 Paddle's codes to always use that language, or to `null` to let Paddle follow
-the customer's browser. A `config/billkit.php` published before this setting
+the customer's browser. A `config/canoe.php` published before this setting
 followed the app says `'en'`: change it to `'app'` to follow your locale.
 
 ### Customizing the portal
@@ -581,11 +581,11 @@ The root template can be published and edited — it is where Paddle.js is
 initialized and where the bundle is loaded:
 
 ```bash
-php artisan vendor:publish --tag="billkit-views"
+php artisan vendor:publish --tag="canoe-views"
 ```
 
-The published template lives at `resources/views/vendor/billkit/app.blade.php`.
-A published copy does not change when BillKit does, so compare it with the
+The published template lives at `resources/views/vendor/canoe/app.blade.php`.
+A published copy does not change when Canoe does, so compare it with the
 package's template after upgrading: the `<body>` classes, for one, carry the
 dark mode background.
 
@@ -602,15 +602,15 @@ The portal is written in TypeScript. esbuild strips the types as it bundles
 without checking them, so `npm run typecheck` is what checks them.
 
 This compiles the Tailwind CSS and the React bundle into
-`public/vendor/billkit/` and requires Node. `npm run dev` rebuilds on change.
+`public/vendor/canoe/` and requires Node. `npm run dev` rebuilds on change.
 `npm ci` installs exactly the versions in `package-lock.json`, so the bundle
 you build is the one anyone else would build from the same source.
 
 ### How the frontend is wired
 
 The portal page is the only Inertia response. `PortalController@show` returns
-`inertia('Portal', ...)` behind `HandleBillKitInertiaRequests`, which sets
-BillKit's own root view and asset version for that route alone.
+`inertia('Portal', ...)` behind `HandleCanoeInertiaRequests`, which sets
+Canoe's own root view and asset version for that route alone.
 
 Everything else answers with JSON, because the frontend needs the payload
 rather than a new page — the checkout configuration handed to
@@ -622,7 +622,7 @@ Inertia partial visit that replaces only the `invoices` prop.
 ### Caching Paddle's answers
 
 Rendering the portal costs several calls to the Paddle API. Set
-`BILLKIT_CACHE_TTL` to a number of seconds to cache the answers that tolerate
+`CANOE_CACHE_TTL` to a number of seconds to cache the answers that tolerate
 being slightly stale — plan pricing, the next scheduled payment and the
 upcoming invoice. Payment methods are never cached, so a customer always sees
 the method they just added. A TTL of `0`, the default, disables caching.
@@ -640,18 +640,18 @@ are throttled per customer (per IP for a guest):
 
 | Limiter          | Limit             | Endpoints                                                                 |
 | ---------------- | ----------------- | ------------------------------------------------------------------------- |
-| `billkit`        | 10 per minute     | subscribe, change plan, cancel, resume, payment method, pending checkout, invoice download |
-| `billkit-status` | 60 per minute     | the status endpoint the portal polls while it waits on a webhook          |
+| `canoe`        | 10 per minute     | subscribe, change plan, cancel, resume, payment method, pending checkout, invoice download |
+| `canoe-status` | 60 per minute     | the status endpoint the portal polls while it waits on a webhook          |
 
 To change either, define a limiter with the same name in one of your own
-service providers. BillKit only defines its own when you have not:
+service providers. Canoe only defines its own when you have not:
 
 ```php
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 
-RateLimiter::for('billkit', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id ?: $request->ip()));
+RateLimiter::for('canoe', fn (Request $request) => Limit::perMinute(30)->by($request->user()?->id ?: $request->ip()));
 ```
 
 ### Cancellation
@@ -673,14 +673,14 @@ Cancelling immediately applies to any subscription the customer still holds,
 which is what makes it a way out of both of those.
 
 Whether Paddle refunds any of the unused period is decided by your Paddle
-account, not by BillKit.
+account, not by Canoe.
 
 ### Pausing
 
 A customer can pause instead of cancel, if you offer it:
 
 ```dotenv
-BILLKIT_PAUSING=end_of_period   # or immediately; off by default
+CANOE_PAUSING=end_of_period   # or immediately; off by default
 ```
 
 With `end_of_period` the subscription keeps running until the period the
@@ -704,18 +704,18 @@ them to billing with a `reason` of `paused`.
 
 ### Proration
 
-`prorates` accepts any case of `BillKit\Enums\ProrationBehavior`:
+`prorates` accepts any case of `Canoe\Enums\ProrationBehavior`:
 `prorated_immediately` (the default), `prorated_next_billing_period`,
 `full_immediately`, `full_next_billing_period` and `do_not_bill`.
 
 ### Checking your prices
 
-BillKit relies on each Paddle price being set up the way your configuration
-says, and Paddle is where it is set up, by hand, out of BillKit's sight. This
+Canoe relies on each Paddle price being set up the way your configuration
+says, and Paddle is where it is set up, by hand, out of Canoe's sight. This
 reads every configured price and says where the two disagree:
 
 ```bash
-php artisan billkit:check-prices
+php artisan canoe:check-prices
 ```
 
 ```
@@ -771,7 +771,7 @@ until the backend has seen it.
 
 A webhook that never arrives would leave a customer watching that spinner on
 every page load forever, so the wait expires after
-`BILLKIT_PENDING_CHECKOUT_TTL` seconds (ten minutes by default) and the portal
+`CANOE_PENDING_CHECKOUT_TTL` seconds (ten minutes by default) and the portal
 falls back to the subscription state it can actually see. Set it to `0` to
 wait indefinitely.
 
@@ -808,7 +808,7 @@ wait indefinitely.
    subscription and the page reloads into the subscribed state. A queued
    listener then clears the pending checkout id and cancels any other
    `default` subscription still billing the customer, retrying if Paddle
-   fails. Subscriptions of any other type are not BillKit's and are ignored.
+   fails. Subscriptions of any other type are not Canoe's and are ignored.
 5. The portal reads the payment method from the subscription's most recent
    completed transaction that actually took a payment: the original checkout,
    a renewal, or a payment method change once one is made. Paddle exposes none
@@ -823,17 +823,17 @@ wait indefinitely.
 
 | Namespace | Responsibility |
 | --- | --- |
-| `BillKit\Http\Controllers` | Five controllers grouped by resource: subscriptions, payment methods, pending checkouts, the portal and invoices. |
-| `BillKit\Http\Requests` | `BillableRequest` resolves and authorizes the billable a request acts on; the plan, cancellation and pending checkout requests extend it. |
-| `BillKit\Services` | `SubscriptionService`, `CheckoutService`, `PaymentMethodService`, `InvoiceService`, `PortalService` and `BillableResolver`. |
-| `BillKit\Contracts` | The interfaces everything else is written against: `Billable`, plus the service and repository contracts. |
-| `BillKit\Repositories` | Data access. Eloquent implementations of the billable, customer, subscription and transaction repositories. |
-| `BillKit\Plans` | `Plan` describes a product; `PlanOffering` pairs it with one interval and is what a customer subscribes to. `PlanInventory` holds the plans a billable may buy. |
-| `BillKit\Enums` | `BillingInterval`, `PortalState`, `SubscriptionStatus`, `ProrationBehavior`, and the cancellation and pause settings: `CancellationPolicy`, `CancellationTiming` and `PausePolicy`. |
-| `BillKit\Portal` | Presentation for what the portal renders: `PaymentMethod`, `UpcomingInvoice`, `PricePreviews`, `OfferingPresenter`, `InvoicePresenter`. |
-| `BillKit\Paddle` | `PaddleGateway` is the single seam through which BillKit reaches Paddle, for reads and writes alike, with a caching decorator for the reads. |
-| `BillKit\Billables` | `BillableRegistry` holds the configured billable types and the configuration for each. |
-| `BillKit\Exceptions` | `BillingException` renders an expected billing failure as a message the portal shows: 409 for a subscription in the wrong state, 422 for an option that is not offered, 502 when Paddle fails. |
+| `Canoe\Http\Controllers` | Five controllers grouped by resource: subscriptions, payment methods, pending checkouts, the portal and invoices. |
+| `Canoe\Http\Requests` | `BillableRequest` resolves and authorizes the billable a request acts on; the plan, cancellation and pending checkout requests extend it. |
+| `Canoe\Services` | `SubscriptionService`, `CheckoutService`, `PaymentMethodService`, `InvoiceService`, `PortalService` and `BillableResolver`. |
+| `Canoe\Contracts` | The interfaces everything else is written against: `Billable`, plus the service and repository contracts. |
+| `Canoe\Repositories` | Data access. Eloquent implementations of the billable, customer, subscription and transaction repositories. |
+| `Canoe\Plans` | `Plan` describes a product; `PlanOffering` pairs it with one interval and is what a customer subscribes to. `PlanInventory` holds the plans a billable may buy. |
+| `Canoe\Enums` | `BillingInterval`, `PortalState`, `SubscriptionStatus`, `ProrationBehavior`, and the cancellation and pause settings: `CancellationPolicy`, `CancellationTiming` and `PausePolicy`. |
+| `Canoe\Portal` | Presentation for what the portal renders: `PaymentMethod`, `UpcomingInvoice`, `PricePreviews`, `OfferingPresenter`, `InvoicePresenter`. |
+| `Canoe\Paddle` | `PaddleGateway` is the single seam through which Canoe reaches Paddle, for reads and writes alike, with a caching decorator for the reads. |
+| `Canoe\Billables` | `BillableRegistry` holds the configured billable types and the configuration for each. |
+| `Canoe\Exceptions` | `BillingException` renders an expected billing failure as a message the portal shows: 409 for a subscription in the wrong state, 422 for an option that is not offered, 502 when Paddle fails. |
 
 The dependency direction is one way:
 
@@ -857,11 +857,11 @@ fails the suite.
 
 ### Replacing a service or repository
 
-Every service and repository is bound to its contract in BillKit's service
+Every service and repository is bound to its contract in Canoe's service
 provider, so an application can rebind any of them from its own provider:
 
 ```php
-use BillKit\Contracts\Services\CheckoutService;
+use Canoe\Contracts\Services\CheckoutService;
 
 $this->app->singleton(CheckoutService::class, App\Billing\OurCheckoutService::class);
 ```
@@ -879,7 +879,7 @@ composer check     # all three
 
 npm test           # Vitest + Testing Library, for the React components
 npm run test:smoke # the server-to-client seam, after `composer test`
-npm run build      # compile the portal bundle into public/vendor/billkit
+npm run build      # compile the portal bundle into public/vendor/canoe
 npm run dev        # rebuild the bundle on change
 ```
 
@@ -903,27 +903,27 @@ CI also holds up what the package promises:
 
 - the suite runs on PHP 8.4 and 8.5, against both the newest and the lowest
   dependency versions `composer.json` allows;
-- PHP 8.3, which the test tooling cannot run on, installs BillKit's runtime
+- PHP 8.3, which the test tooling cannot run on, installs Canoe's runtime
   dependencies and loads every class (`php scripts/load-classes.php`);
 - the portal bundle is rebuilt from source and must match the committed one
-  exactly, so commit `public/vendor/billkit` whenever you change the portal.
+  exactly, so commit `public/vendor/canoe` whenever you change the portal.
 
 ### Testing against Paddle's sandbox
 
-The suite above fakes Paddle, so it proves BillKit sends what it means to and
+The suite above fakes Paddle, so it proves Canoe sends what it means to and
 handles what it is told, but only what the fakes were written to say. The
 sandbox suite asks Paddle itself:
 
 ```bash
 PADDLE_SANDBOX_API_KEY=... \
-BILLKIT_SANDBOX_PRICE=pri_... \
-BILLKIT_SANDBOX_OTHER_PRICE=pri_... \
+CANOE_SANDBOX_PRICE=pri_... \
+CANOE_SANDBOX_OTHER_PRICE=pri_... \
 composer test:sandbox
 ```
 
 The two prices are recurring monthly prices without a trial. Each test starts
 a subscription by issuing an invoice — the one way to start one without the
-checkout — records it through Cashier's own webhook handler, drives BillKit's
+checkout — records it through Cashier's own webhook handler, drives Canoe's
 services, and then checks what Paddle says happened: pricing, creating the
 customer, changing plan and seats, scheduling and calling off a cancellation,
 canceling on the spot, and the next payment. It cancels everything it created.

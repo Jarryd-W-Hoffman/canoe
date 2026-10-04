@@ -1,14 +1,14 @@
 <?php
 
-namespace BillKit\Contracts;
+namespace Canoe\Contracts;
 
-use BillKit\Plans\PlanInventory;
-use BillKit\Plans\PlanOffering;
+use Canoe\Plans\PlanInventory;
+use Canoe\Plans\PlanOffering;
 
 /**
- * A model BillKit can bill.
+ * A model Canoe can bill.
  *
- * An implementation is an Eloquent model using the BillKit\HasBilling
+ * An implementation is an Eloquent model using the Canoe\HasBilling
  * trait, which brings both Cashier's billing behaviour and the plan
  * awareness declared here. The annotations below describe what the trait
  * inherits from Cashier, so that code holding a billable can rely on all

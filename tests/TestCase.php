@@ -1,8 +1,8 @@
 <?php
 
-namespace BillKit\Tests;
+namespace Canoe\Tests;
 
-use BillKit\BillKitServiceProvider;
+use Canoe\CanoeServiceProvider;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request as HttpRequest;
 use Illuminate\Support\Facades\Http;
@@ -55,9 +55,9 @@ abstract class TestCase extends Orchestra
      */
     protected function billPerSeat(bool $enabled = true): void
     {
-        config()->set('billkit.billables.user.charge_per_seat', $enabled);
+        config()->set('canoe.billables.user.charge_per_seat', $enabled);
 
-        $this->app->forgetInstance(\BillKit\Billables\BillableRegistry::class);
+        $this->app->forgetInstance(\Canoe\Billables\BillableRegistry::class);
     }
 
     /**
@@ -70,7 +70,7 @@ abstract class TestCase extends Orchestra
 
     protected function getPackageProviders($app)
     {
-        return [BillKitServiceProvider::class];
+        return [CanoeServiceProvider::class];
     }
 
     protected function defineEnvironment($app)
@@ -91,9 +91,9 @@ abstract class TestCase extends Orchestra
         $app['config']->set('cashier.currency', 'USD');
         $app['config']->set('cashier.currency_locale', 'en');
 
-        $app['config']->set('billkit.path', 'billing');
-        $app['config']->set('billkit.middleware', ['web', 'auth']);
-        $app['config']->set('billkit.billables', [
+        $app['config']->set('canoe.path', 'billing');
+        $app['config']->set('canoe.middleware', ['web', 'auth']);
+        $app['config']->set('canoe.billables', [
             'user' => [
                 'model' => User::class,
                 'resolver' => fn ($request) => $request->user(),
@@ -235,7 +235,7 @@ abstract class TestCase extends Orchestra
                                     'unit_price' => ['amount' => (string) $amount, 'currency_code' => 'USD'],
                                     'billing_cycle' => ['interval' => 'month', 'frequency' => 1],
                                     // Only the trial price carries a trial, as Paddle
-                                    // would be set up for BillKit to gate it.
+                                    // would be set up for Canoe to gate it.
                                     'trial_period' => $item['price_id'] === 'pri_starter_monthly_trial'
                                         ? ['interval' => 'day', 'frequency' => 7, 'requires_payment_method' => true]
                                         : null,

@@ -1,8 +1,8 @@
 <?php
 
-namespace BillKit\Tests;
+namespace Canoe\Tests;
 
-use BillKit\Paddle\PaddleGateway;
+use Canoe\Paddle\PaddleGateway;
 use Illuminate\Http\Request;
 use Laravel\Paddle\Cashier;
 use Laravel\Paddle\Http\Controllers\WebhookController;
@@ -11,17 +11,17 @@ use RuntimeException;
 use Throwable;
 
 /**
- * Runs BillKit against Paddle's real sandbox rather than fakes.
+ * Runs Canoe against Paddle's real sandbox rather than fakes.
  *
- * The rest of the suite fakes every Paddle call, which proves BillKit sends
+ * The rest of the suite fakes every Paddle call, which proves Canoe sends
  * what it means to and handles what it is told — but only what the fakes
- * were written to say. This suite is how BillKit finds out whether Paddle
+ * were written to say. This suite is how Canoe finds out whether Paddle
  * agrees. It is opt-in, run with `composer test:sandbox`, and skips unless
  * these are set:
  *
  *   PADDLE_SANDBOX_API_KEY       a sandbox API key
- *   BILLKIT_SANDBOX_PRICE        a recurring monthly price, without a trial
- *   BILLKIT_SANDBOX_OTHER_PRICE  another recurring monthly price, to swap to
+ *   CANOE_SANDBOX_PRICE        a recurring monthly price, without a trial
+ *   CANOE_SANDBOX_OTHER_PRICE  another recurring monthly price, to swap to
  *
  * Each test starts from a subscription of its own, created by issuing an
  * invoice — the one way to start a subscription without the checkout — and
@@ -38,7 +38,7 @@ abstract class SandboxTestCase extends TestCase
 
     protected function setUp(): void
     {
-        foreach (['PADDLE_SANDBOX_API_KEY', 'BILLKIT_SANDBOX_PRICE', 'BILLKIT_SANDBOX_OTHER_PRICE'] as $variable) {
+        foreach (['PADDLE_SANDBOX_API_KEY', 'CANOE_SANDBOX_PRICE', 'CANOE_SANDBOX_OTHER_PRICE'] as $variable) {
             if (! getenv($variable)) {
                 $this->markTestSkipped("Set {$variable} to run the sandbox suite.");
             }
@@ -73,19 +73,19 @@ abstract class SandboxTestCase extends TestCase
         $app['config']->set('cashier.api_key', getenv('PADDLE_SANDBOX_API_KEY'));
         $app['config']->set('cashier.webhook_secret', null);
 
-        $app['config']->set('billkit.billables.user.plans', [
-            ['name' => 'Sandbox', 'monthly_id' => getenv('BILLKIT_SANDBOX_PRICE')],
-            ['name' => 'Sandbox Other', 'monthly_id' => getenv('BILLKIT_SANDBOX_OTHER_PRICE')],
+        $app['config']->set('canoe.billables.user.plans', [
+            ['name' => 'Sandbox', 'monthly_id' => getenv('CANOE_SANDBOX_PRICE')],
+            ['name' => 'Sandbox Other', 'monthly_id' => getenv('CANOE_SANDBOX_OTHER_PRICE')],
         ]);
     }
 
     /**
-     * A billable with a customer at Paddle, created the way BillKit creates one.
+     * A billable with a customer at Paddle, created the way Canoe creates one.
      */
     protected function sandboxBillable(): User
     {
         $user = $this->createBillableUser([
-            'email' => 'billkit-sandbox-'.uniqid().'@example.com',
+            'email' => 'canoe-sandbox-'.uniqid().'@example.com',
         ]);
 
         app(PaddleGateway::class)->createCustomer($user);
@@ -111,7 +111,7 @@ abstract class SandboxTestCase extends TestCase
         ])['data'];
 
         $transaction = Cashier::api('POST', 'transactions', [
-            'items' => [['price_id' => $priceId ?? getenv('BILLKIT_SANDBOX_PRICE'), 'quantity' => $quantity]],
+            'items' => [['price_id' => $priceId ?? getenv('CANOE_SANDBOX_PRICE'), 'quantity' => $quantity]],
             'customer_id' => $customerId,
             'address_id' => $address['id'],
             'collection_mode' => 'manual',

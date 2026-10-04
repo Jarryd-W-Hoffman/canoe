@@ -17,7 +17,7 @@ function Feature({ label, available }: { label: string; available: boolean }) {
     >
       <Icon
         className={`mt-0.5 h-4 w-4 shrink-0 ${
-          available ? "text-[color:var(--billkit-brand)]" : "text-gray-300 dark:text-gray-600"
+          available ? "text-[color:var(--canoe-brand)]" : "text-gray-300 dark:text-gray-600"
         }`}
       />
       <span className={available ? "" : "line-through"}>
@@ -97,7 +97,7 @@ export default function PlanCard({
         "relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white p-6 dark:bg-gray-900",
         "shadow-sm transition-all duration-200 hover:shadow-md motion-reduce:transition-none",
         isCurrent
-          ? "border-[color:var(--billkit-brand)] ring-2 ring-[color:var(--billkit-brand)]"
+          ? "border-[color:var(--canoe-brand)] ring-2 ring-[color:var(--canoe-brand)]"
           : "border-gray-200 hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 dark:border-gray-800",
       ].join(" ")}
     >
@@ -114,7 +114,7 @@ export default function PlanCard({
         </div>
 
         {isCurrent && (
-          <span className="inline-flex shrink-0 items-center rounded-full bg-[color:var(--billkit-brand)]/10 px-3 py-1 text-xs font-medium text-[color:var(--billkit-brand)]">
+          <span className="inline-flex shrink-0 items-center rounded-full bg-[color:var(--canoe-brand)]/10 px-3 py-1 text-xs font-medium text-[color:var(--canoe-brand)]">
             {t("plans.current")}
           </span>
         )}

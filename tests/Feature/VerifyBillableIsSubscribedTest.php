@@ -22,7 +22,7 @@ it('redirects unsubscribed visitors to their billing portal', function () {
 
     $this->actingAs($user)->get('/protected')
         ->assertRedirect('/billing/user/'.$user->getKey())
-        ->assertSessionHas('billkit_error', 'You are not subscribed.');
+        ->assertSessionHas('canoe_error', 'You are not subscribed.');
 });
 
 it('returns a 402 response for unsubscribed JSON requests', function () {
@@ -57,7 +57,7 @@ it('sends a customer whose payment failed to billing to fix it', function () {
 
     $this->actingAs($user)->get('/protected')
         ->assertRedirect('/billing/user/'.$user->getKey())
-        ->assertSessionHas('billkit_error', "Your last payment didn't go through. Update your payment method to keep using this.");
+        ->assertSessionHas('canoe_error', "Your last payment didn't go through. Update your payment method to keep using this.");
 });
 
 it('tells a JSON client the payment failed, not that there is no subscription', function () {
@@ -71,7 +71,7 @@ it('tells a JSON client the payment failed, not that there is no subscription', 
 });
 
 it('keeps a past-due customer\'s access while Paddle retries, when the application allows it', function () {
-    config(['billkit.past_due_access' => true]);
+    config(['canoe.past_due_access' => true]);
 
     $user = $this->createBillableUser();
 
@@ -81,7 +81,7 @@ it('keeps a past-due customer\'s access while Paddle retries, when the applicati
 });
 
 it('holds the strict routes back from a past-due customer even then', function () {
-    config(['billkit.past_due_access' => true]);
+    config(['canoe.past_due_access' => true]);
 
     $user = $this->createBillableUser();
 

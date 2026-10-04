@@ -10,10 +10,10 @@
 /.idea/
 /.vscode/
 
-# The compiled portal is the package's product: a host installs BillKit and
+# The compiled portal is the package's product: a host installs Canoe and
 # serves it without needing Node or a build step, so the bundle is committed.
 /public/vendor/*
-!/public/vendor/billkit/
+!/public/vendor/canoe/
 
 # Written by the PHP suite for the frontend smoke test.
 /tests/js/__fixtures__/

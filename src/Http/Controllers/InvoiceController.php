@@ -1,10 +1,10 @@
 <?php
 
-namespace BillKit\Http\Controllers;
+namespace Canoe\Http\Controllers;
 
-use BillKit\Contracts\Services\InvoiceService;
-use BillKit\Exceptions\BillingException;
-use BillKit\Http\Requests\BillableRequest;
+use Canoe\Contracts\Services\InvoiceService;
+use Canoe\Exceptions\BillingException;
+use Canoe\Http\Requests\BillableRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Routing\Controller;
 
@@ -31,8 +31,8 @@ class InvoiceController extends Controller
             report($e);
 
             return redirect()
-                ->route('billkit.portal', ['type' => $type, 'id' => $id])
-                ->with('billkit_error', $e->getMessage());
+                ->route('canoe.portal', ['type' => $type, 'id' => $id])
+                ->with('canoe_error', $e->getMessage());
         }
     }
 }

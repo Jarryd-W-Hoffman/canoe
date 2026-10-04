@@ -1,8 +1,8 @@
 <?php
 
-namespace BillKit\Portal;
+namespace Canoe\Portal;
 
-use BillKit\Plans\PlanOffering;
+use Canoe\Plans\PlanOffering;
 
 /**
  * Renders a plan offering as the card the portal draws.

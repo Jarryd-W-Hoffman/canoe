@@ -1,15 +1,15 @@
 {
-    "name": "jarryd/bill-kit",
+    "name": "jarryd/canoe",
     "private": true,
     "type": "module",
     "scripts": {
         "test": "vitest run --exclude 'tests/js/Portal.smoke.test.tsx'",
         "test:watch": "vitest",
         "build": "npm run build:css && npm run build:js && npm run build:manifest",
-        "build:css": "npx @tailwindcss/cli -i resources/css/billkit.css -o public/vendor/billkit/billkit.css --minify",
-        "build:js": "npx esbuild resources/js/app.tsx --bundle --minify --format=esm --jsx=automatic --target=es2020 --outfile=public/vendor/billkit/billkit.js",
+        "build:css": "npx @tailwindcss/cli -i resources/css/canoe.css -o public/vendor/canoe/canoe.css --minify",
+        "build:js": "npx esbuild resources/js/app.tsx --bundle --minify --format=esm --jsx=automatic --target=es2020 --outfile=public/vendor/canoe/canoe.js",
         "build:manifest": "node scripts/manifest.js",
-        "dev": "npx esbuild resources/js/app.tsx --bundle --format=esm --jsx=automatic --target=es2020 --outfile=public/vendor/billkit/billkit.js --watch",
+        "dev": "npx esbuild resources/js/app.tsx --bundle --format=esm --jsx=automatic --target=es2020 --outfile=public/vendor/canoe/canoe.js --watch",
         "test:smoke": "vitest run tests/js/Portal.smoke.test.tsx",
         "typecheck": "tsc",
         "lint": "oxlint"

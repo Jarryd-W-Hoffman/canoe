@@ -1,9 +1,9 @@
 <?php
 
-namespace BillKit\Listeners;
+namespace Canoe\Listeners;
 
-use BillKit\Contracts\Billable;
-use BillKit\Contracts\Services\CheckoutService;
+use Canoe\Contracts\Billable;
+use Canoe\Contracts\Services\CheckoutService;
 use Laravel\Paddle\Events\TransactionCompleted;
 
 /**

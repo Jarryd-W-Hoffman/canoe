@@ -1,7 +1,7 @@
 <?php
 
-use BillKit\Tests\SandboxTestCase;
-use BillKit\Tests\TestCase;
+use Canoe\Tests\SandboxTestCase;
+use Canoe\Tests\TestCase;
 use Illuminate\Testing\TestResponse;
 
 uses(TestCase::class)->in('Feature', 'Unit');

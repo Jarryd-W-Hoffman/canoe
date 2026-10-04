@@ -1,23 +1,23 @@
 <?php
 
-use BillKit\Contracts\Billable;
-use BillKit\Contracts\Repositories\BillableRepository;
-use BillKit\Contracts\Repositories\CustomerRepository;
-use BillKit\Contracts\Repositories\SubscriptionRepository;
-use BillKit\Contracts\Repositories\TransactionRepository;
-use BillKit\Contracts\Services\BillableResolver;
-use BillKit\Contracts\Services\CheckoutService;
-use BillKit\Contracts\Services\InvoiceService;
-use BillKit\Contracts\Services\PaymentMethodService;
-use BillKit\Contracts\Services\PortalService;
-use BillKit\Contracts\Services\SubscriptionService;
-use BillKit\Enums\CancellationTiming;
-use BillKit\Plans\PlanOffering;
-use BillKit\Repositories\EloquentBillableRepository;
-use BillKit\Repositories\EloquentCustomerRepository;
-use BillKit\Repositories\EloquentSubscriptionRepository;
-use BillKit\Repositories\EloquentTransactionRepository;
-use BillKit\Services;
+use Canoe\Contracts\Billable;
+use Canoe\Contracts\Repositories\BillableRepository;
+use Canoe\Contracts\Repositories\CustomerRepository;
+use Canoe\Contracts\Repositories\SubscriptionRepository;
+use Canoe\Contracts\Repositories\TransactionRepository;
+use Canoe\Contracts\Services\BillableResolver;
+use Canoe\Contracts\Services\CheckoutService;
+use Canoe\Contracts\Services\InvoiceService;
+use Canoe\Contracts\Services\PaymentMethodService;
+use Canoe\Contracts\Services\PortalService;
+use Canoe\Contracts\Services\SubscriptionService;
+use Canoe\Enums\CancellationTiming;
+use Canoe\Plans\PlanOffering;
+use Canoe\Repositories\EloquentBillableRepository;
+use Canoe\Repositories\EloquentCustomerRepository;
+use Canoe\Repositories\EloquentSubscriptionRepository;
+use Canoe\Repositories\EloquentTransactionRepository;
+use Canoe\Services;
 use Laravel\Paddle\Subscription;
 
 it('binds every service to its contract', function () {

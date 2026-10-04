@@ -1,6 +1,6 @@
 <?php
 
-namespace BillKit\Exceptions;
+namespace Canoe\Exceptions;
 
 use Illuminate\Http\Client\ConnectionException;
 use Laravel\Paddle\Exceptions\PaddleException;

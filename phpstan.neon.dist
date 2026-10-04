@@ -21,6 +21,6 @@ parameters:
         - vendor/laravel/cashier-paddle/database/migrations
 
     ignoreErrors:
-        # The trait is applied by the applications that install BillKit.
+        # The trait is applied by the applications that install Canoe.
         - identifier: trait.unused
           path: src/HasBilling.php

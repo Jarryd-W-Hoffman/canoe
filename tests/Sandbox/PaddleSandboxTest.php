@@ -1,20 +1,20 @@
 <?php
 
-use BillKit\Contracts\Services\CheckoutService;
-use BillKit\Contracts\Services\SubscriptionService;
-use BillKit\Enums\BillingInterval;
-use BillKit\Enums\CancellationTiming;
-use BillKit\Paddle\PaddleGateway;
-use BillKit\Portal\PricePreviews;
+use Canoe\Contracts\Services\CheckoutService;
+use Canoe\Contracts\Services\SubscriptionService;
+use Canoe\Enums\BillingInterval;
+use Canoe\Enums\CancellationTiming;
+use Canoe\Paddle\PaddleGateway;
+use Canoe\Portal\PricePreviews;
 use Laravel\Paddle\Cashier;
 
 /**
- * BillKit against Paddle's sandbox: each test asks BillKit to do something,
- * then checks what Paddle, not BillKit's own records, says happened.
+ * Canoe against Paddle's sandbox: each test asks Canoe to do something,
+ * then checks what Paddle, not Canoe's own records, says happened.
  */
 function offering(string $name)
 {
-    return BillKit\BillKit::billable('user')->plans()->find(BillingInterval::Monthly, $name);
+    return Canoe\Canoe::billable('user')->plans()->find(BillingInterval::Monthly, $name);
 }
 
 it('prices the plans in the customer\'s currency', function () {
@@ -22,7 +22,7 @@ it('prices the plans in the customer\'s currency', function () {
 
     $previews = PricePreviews::fetch(app(PaddleGateway::class), $user, $user->planInventory());
 
-    $preview = $previews->find(getenv('BILLKIT_SANDBOX_PRICE'));
+    $preview = $previews->find(getenv('CANOE_SANDBOX_PRICE'));
 
     expect($preview)->not->toBeNull()
         ->and($preview->formattedTotal)->not->toBeEmpty()
@@ -30,7 +30,7 @@ it('prices the plans in the customer\'s currency', function () {
 });
 
 it('creates the Paddle customer at first checkout', function () {
-    $user = $this->createBillableUser(['email' => 'billkit-sandbox-'.uniqid().'@example.com']);
+    $user = $this->createBillableUser(['email' => 'canoe-sandbox-'.uniqid().'@example.com']);
 
     $session = app(CheckoutService::class)->sessionFor($user, offering('Sandbox'));
 
@@ -46,8 +46,8 @@ it('moves a subscription onto another plan', function () {
 
     app(SubscriptionService::class)->changePlan($user, offering('Sandbox Other'));
 
-    expect($this->paddleSubscription($subscription)['items'][0]['price']['id'])->toBe(getenv('BILLKIT_SANDBOX_OTHER_PRICE'))
-        ->and($user->fresh()->currentPriceId())->toBe(getenv('BILLKIT_SANDBOX_OTHER_PRICE'));
+    expect($this->paddleSubscription($subscription)['items'][0]['price']['id'])->toBe(getenv('CANOE_SANDBOX_OTHER_PRICE'))
+        ->and($user->fresh()->currentPriceId())->toBe(getenv('CANOE_SANDBOX_OTHER_PRICE'));
 });
 
 it('changes the number of seats', function () {
@@ -76,7 +76,7 @@ it('schedules a cancellation and calls it off again', function () {
 });
 
 it('cancels a subscription on the spot', function () {
-    config(['billkit.cancellation' => 'immediately']);
+    config(['canoe.cancellation' => 'immediately']);
 
     $user = $this->sandboxBillable();
     $subscription = $this->subscribeByInvoice($user);
@@ -88,7 +88,7 @@ it('cancels a subscription on the spot', function () {
 });
 
 it('schedules a pause and calls it off again', function () {
-    config(['billkit.pausing' => 'end_of_period']);
+    config(['canoe.pausing' => 'end_of_period']);
 
     $user = $this->sandboxBillable();
     $subscription = $this->subscribeByInvoice($user);
@@ -105,7 +105,7 @@ it('schedules a pause and calls it off again', function () {
 });
 
 it('pauses on the spot and resumes', function () {
-    config(['billkit.pausing' => 'immediately']);
+    config(['canoe.pausing' => 'immediately']);
 
     $user = $this->sandboxBillable();
     $subscription = $this->subscribeByInvoice($user);
@@ -132,7 +132,7 @@ it('pauses on the spot and resumes', function () {
 });
 
 it('bills a new period the moment a paused subscription resumes', function () {
-    config(['billkit.pausing' => 'immediately']);
+    config(['canoe.pausing' => 'immediately']);
 
     $user = $this->sandboxBillable();
     $subscription = $this->subscribeByInvoice($user);
@@ -151,7 +151,7 @@ it('bills a new period the moment a paused subscription resumes', function () {
 });
 
 it('checks the configured prices against Paddle', function () {
-    ['prices' => $prices, 'findings' => $findings] = app(BillKit\Contracts\Services\CatalogService::class)->audit();
+    ['prices' => $prices, 'findings' => $findings] = app(Canoe\Contracts\Services\CatalogService::class)->audit();
 
     $errors = array_filter($findings, fn ($finding) => $finding->isError());
 
@@ -168,7 +168,7 @@ it('reads the customer\'s credit balances', function () {
 
     // A new customer has no credit to spend, whatever Paddle lists for them.
     expect($balances)->toBeArray()
-        ->and(BillKit\Portal\AccountCredit::fromPaddle($balances))->toBeNull();
+        ->and(Canoe\Portal\AccountCredit::fromPaddle($balances))->toBeNull();
 });
 
 it('reads the next payment Paddle has scheduled', function () {
