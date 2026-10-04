@@ -265,6 +265,11 @@ class SubscriptionService implements SubscriptionServiceContract
      * that was billing it beforehand is canceled so it is never charged
      * for two plans at once.
      *
+     * Only BillKit's own subscription is settled. The application may sell
+     * others through Cashier under a type of its own — an add-on, say — and
+     * those neither end the wait on a BillKit checkout nor cancel the plan,
+     * and the plan never cancels them.
+     *
      * A failure is left to propagate. Swallowing one would leave the
      * customer paying for both subscriptions with nobody told; thrown, it
      * is reported and the queued listener tries again. A retry skips any
@@ -273,6 +278,10 @@ class SubscriptionService implements SubscriptionServiceContract
      */
     public function settleOnNewSubscription(Billable $billable, Subscription $subscription): void
     {
+        if ($subscription->type !== Subscription::DEFAULT_TYPE) {
+            return;
+        }
+
         $this->checkout->clearPending($billable);
 
         $this->subscriptions->othersStillBilling($billable, $subscription)

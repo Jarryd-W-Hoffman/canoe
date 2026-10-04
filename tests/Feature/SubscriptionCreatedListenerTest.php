@@ -76,3 +76,34 @@ it('leaves a subscription an earlier attempt already scheduled to cancel', funct
 
     Illuminate\Support\Facades\Http::assertNotSent(fn ($request) => str_contains($request->url(), 'sub_sibling/cancel'));
 });
+
+it('leaves subscriptions of another type alone when a new one is created', function () {
+    $user = $this->createBillableUser();
+
+    $addon = $this->createSubscription($user, 'pri_addon_monthly', ['paddle_id' => 'sub_addon', 'type' => 'addon']);
+
+    $created = $this->createSubscription($user, 'pri_pro_monthly', ['paddle_id' => 'sub_new']);
+
+    Event::dispatch(new SubscriptionCreated($user, $created, []));
+
+    Illuminate\Support\Facades\Http::assertNotSent(fn ($request) => str_contains($request->url(), 'sub_addon/cancel'));
+
+    expect($addon->fresh()->ends_at)->toBeNull();
+});
+
+it('does not settle onto a subscription BillKit did not sell', function () {
+    $user = $this->createBillableUser();
+
+    $this->createCustomer($user)->forceFill(['pending_checkout_id' => 'chk_123'])->save();
+
+    $plan = $this->createSubscription($user, 'pri_starter_monthly', ['paddle_id' => 'sub_plan']);
+
+    $addon = $this->createSubscription($user, 'pri_addon_monthly', ['paddle_id' => 'sub_addon', 'type' => 'addon']);
+
+    Event::dispatch(new SubscriptionCreated($user, $addon, []));
+
+    Illuminate\Support\Facades\Http::assertNotSent(fn ($request) => str_contains($request->url(), '/cancel'));
+
+    expect($plan->fresh()->ends_at)->toBeNull()
+        ->and($user->customer->fresh()->pending_checkout_id)->toBe('chk_123');
+});

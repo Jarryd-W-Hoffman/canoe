@@ -30,7 +30,7 @@ interface SubscriptionRepository
     public function hasEverSubscribed(Billable $billable): bool;
 
     /**
-     * Every other subscription still billing the billable.
+     * Every other subscription of the same type still billing the billable.
      *
      * @return Collection<int, Subscription>
      */

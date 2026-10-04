@@ -33,6 +33,7 @@ class EloquentSubscriptionRepository implements SubscriptionRepository
     {
         return $billable->subscriptions()
             ->whereKeyNot($subscription->getKey())
+            ->where('type', $subscription->type)
             ->whereIn('status', SubscriptionStatus::live())
             ->get();
     }
