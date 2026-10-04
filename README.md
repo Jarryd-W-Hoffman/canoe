@@ -121,6 +121,11 @@ PADDLE_WEBHOOK_SECRET=your_sandbox_webhook_secret
    The installer warns when your queue is `sync`, and `php artisan about` shows
    how BillKit will settle new subscriptions, alongside its other settings.
 
+   BillKit sells one subscription per customer, under Cashier's `default`
+   type, and only ever cancels another of that type. A subscription your
+   application sells through Cashier under a type of its own, such as an
+   add-on, is left alone, and buying one never cancels the plan.
+
 ## Configuration
 
 ```php
@@ -271,10 +276,12 @@ If you published `config/billkit.php` before trial prices existed, add the
 `*_trial_id` keys to your copy yourself: publishing copies the file once, and
 later package updates do not change it.
 
-BillKit sells the trial price only to a billable that has never held a
-subscription of any kind, and the regular price to everyone else — including a
-customer who ended a trial early, or who once paid for a plan that had no
-trial. The plan cards show the trial only to customers who would get it.
+BillKit sells the trial price only to a billable that has never held one of
+its plans, and the regular price to everyone else — including a customer who
+ended a trial early, or who once paid for a plan that had no trial. The plan
+cards show the trial only to customers who would get it. A subscription your
+application sells through Cashier under a type of its own, such as an add-on,
+does not count against the trial.
 
 A subscription that started on the trial price stays on it after the trial
 ends, billing the regular amount, and changing its seat count keeps it there.
@@ -799,8 +806,9 @@ wait indefinitely.
    unscoped (`/billing/status`, etc.), acting on the default billable.
 4. When Paddle delivers the subscription webhook, Cashier creates the local
    subscription and the page reloads into the subscribed state. A queued
-   listener then clears the pending checkout id and cancels any sibling
-   subscriptions still billing the customer, retrying if Paddle fails.
+   listener then clears the pending checkout id and cancels any other
+   `default` subscription still billing the customer, retrying if Paddle
+   fails. Subscriptions of any other type are not BillKit's and are ignored.
 5. The portal reads the payment method from the subscription's most recent
    completed transaction that actually took a payment: the original checkout,
    a renewal, or a payment method change once one is made. Paddle exposes none

@@ -23,7 +23,9 @@ class EloquentSubscriptionRepository implements SubscriptionRepository
 
     public function hasEverSubscribed(Billable $billable): bool
     {
-        return $billable->subscriptions()->exists();
+        return $billable->subscriptions()
+            ->where('type', Subscription::DEFAULT_TYPE)
+            ->exists();
     }
 
     /**
@@ -33,6 +35,7 @@ class EloquentSubscriptionRepository implements SubscriptionRepository
     {
         return $billable->subscriptions()
             ->whereKeyNot($subscription->getKey())
+            ->where('type', $subscription->type)
             ->whereIn('status', SubscriptionStatus::live())
             ->get();
     }

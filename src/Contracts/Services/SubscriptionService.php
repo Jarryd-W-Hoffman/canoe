@@ -83,8 +83,9 @@ interface SubscriptionService
     public function resume(Billable $billable): void;
 
     /**
-     * Settle a billable onto a newly confirmed subscription, cancelling any
-     * other subscription still billing it.
+     * Settle a billable onto a newly confirmed BillKit subscription,
+     * cancelling any other BillKit subscription still billing it. A
+     * subscription of another type is left alone.
      */
     public function settleOnNewSubscription(Billable $billable, \Laravel\Paddle\Subscription $subscription): void;
 }

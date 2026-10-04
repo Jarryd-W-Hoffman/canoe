@@ -24,13 +24,14 @@ interface SubscriptionRepository
     public function lastPayment(Subscription $subscription): ?Payment;
 
     /**
-     * Determine if the billable has ever held a subscription, including one
-     * that has since been canceled.
+     * Determine if the billable has ever held a BillKit subscription,
+     * including one that has since been canceled. A subscription the
+     * application sold under a type of its own does not count.
      */
     public function hasEverSubscribed(Billable $billable): bool;
 
     /**
-     * Every other subscription still billing the billable.
+     * Every other subscription of the same type still billing the billable.
      *
      * @return Collection<int, Subscription>
      */
