@@ -1,8 +1,8 @@
 <?php
 
-namespace BillKit\Paddle;
+namespace Canoe\Paddle;
 
-use BillKit\Contracts\Billable;
+use Canoe\Contracts\Billable;
 use Closure;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Support\Collection;
@@ -210,6 +210,6 @@ class CachingPaddleGateway implements PaddleGateway
      */
     protected function key(array $parts): string
     {
-        return 'billkit:'.sha1(implode('|', array_map(strval(...), $parts)));
+        return 'canoe:'.sha1(implode('|', array_map(strval(...), $parts)));
     }
 }

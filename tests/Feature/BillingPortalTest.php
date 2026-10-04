@@ -1,6 +1,6 @@
 <?php
 
-use BillKit\Tests\User;
+use Canoe\Tests\User;
 use Illuminate\Support\Facades\Http;
 use Laravel\Paddle\Transaction;
 
@@ -428,7 +428,7 @@ it('shows the past-due banner, payment method, and recovery labels for a past-du
 });
 
 it('shows the terms and privacy policy links in the footer', function () {
-    config(['billkit.terms_url' => 'https://example.com/terms', 'billkit.privacy_url' => 'https://example.com/privacy']);
+    config(['canoe.terms_url' => 'https://example.com/terms', 'canoe.privacy_url' => 'https://example.com/privacy']);
 
     $response = $this->actingAs($this->user)->get('/billing')->assertOk();
 
@@ -550,7 +550,7 @@ it('shifts the invoice offset when the upcoming invoice takes the first slot', f
 });
 
 it('tells the portal how a plan change is billed, so it can say so', function () {
-    config()->set('billkit.prorates', 'do_not_bill');
+    config()->set('canoe.prorates', 'do_not_bill');
 
     $response = $this->actingAs($this->user)->get('/billing')->assertOk();
 
@@ -558,7 +558,7 @@ it('tells the portal how a plan change is billed, so it can say so', function ()
 });
 
 it('tells the portal what its header should show', function (?string $logo, ?string $display, string $shown) {
-    config(['billkit.brand.logo' => $logo, 'billkit.brand.display' => $display]);
+    config(['canoe.brand.logo' => $logo, 'canoe.brand.display' => $display]);
 
     $brand = $this->actingAs($this->user)->get('/billing')->viewData('page')['props']['brand'];
 
@@ -572,7 +572,7 @@ it('tells the portal what its header should show', function (?string $logo, ?str
 ]);
 
 it('tells the portal which logo to show in dark mode', function (?string $logo, ?string $dark, ?string $shown) {
-    config(['billkit.brand.logo' => $logo, 'billkit.brand.logo_dark' => $dark]);
+    config(['canoe.brand.logo' => $logo, 'canoe.brand.logo_dark' => $dark]);
 
     $brand = $this->actingAs($this->user)->get('/billing')->viewData('page')['props']['brand'];
 

@@ -1,15 +1,15 @@
 <?php
 
-use BillKit\Exceptions\BillingException;
-use BillKit\Portal\PaymentMethod;
-use BillKit\Portal\PricePreview;
+use Canoe\Exceptions\BillingException;
+use Canoe\Portal\PaymentMethod;
+use Canoe\Portal\PricePreview;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Route;
 
 /*
- * BillKit speaks the application's language. Its lines are Laravel package
- * translations under "billkit::", which an application overrides or adds
- * to in lang/vendor/billkit, exactly as it would any other package's.
+ * Canoe speaks the application's language. Its lines are Laravel package
+ * translations under "canoe::", which an application overrides or adds
+ * to in lang/vendor/canoe, exactly as it would any other package's.
  */
 
 beforeEach(function () {
@@ -17,14 +17,14 @@ beforeEach(function () {
 });
 
 /**
- * Translate some of BillKit's lines into German, as a published
- * lang/vendor/billkit/de file would.
+ * Translate some of Canoe's lines into German, as a published
+ * lang/vendor/canoe/de file would.
  *
  * @param  array<string, string>  $lines
  */
 function inGerman(array $lines): void
 {
-    app('translator')->addLines($lines, 'de', 'billkit');
+    app('translator')->addLines($lines, 'de', 'canoe');
 
     app()->setLocale('de');
 }
@@ -94,7 +94,7 @@ it('advertises a trial in their language, in the form its length takes', functio
 });
 
 it('pluralizes the seat name for the portal', function () {
-    config(['billkit.billables.user.seat_name' => 'member']);
+    config(['canoe.billables.user.seat_name' => 'member']);
 
     $seat = $this->actingAs($this->user)->get('/billing')->viewData('page')['props']['seat'];
 
@@ -103,11 +103,11 @@ it('pluralizes the seat name for the portal', function () {
 });
 
 it('publishes its translations for an application to edit', function () {
-    $target = $this->app->langPath('vendor/billkit');
+    $target = $this->app->langPath('vendor/canoe');
 
     File::deleteDirectory($target);
 
-    $this->artisan('vendor:publish', ['--tag' => 'billkit-lang'])->assertSuccessful();
+    $this->artisan('vendor:publish', ['--tag' => 'canoe-lang'])->assertSuccessful();
 
     expect(File::exists("{$target}/en/portal.php"))->toBeTrue()
         ->and(File::exists("{$target}/en/messages.php"))->toBeTrue();

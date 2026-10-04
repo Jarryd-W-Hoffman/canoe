@@ -1,7 +1,7 @@
 <?php
 
-use BillKit\Enums\BillingInterval;
-use BillKit\Plans\Plan;
+use Canoe\Enums\BillingInterval;
+use Canoe\Plans\Plan;
 
 it('offers a plan on each interval it has a price for', function () {
     $plan = Plan::fromConfig([

@@ -1,13 +1,13 @@
 <?php
 
-use BillKit\BillKit;
+use Canoe\Canoe;
 
 beforeEach(function () {
     $this->user = $this->createBillableUser();
 });
 
 it('creates a checkout session for the requested plan', function () {
-    $this->actingAs($this->user)->postJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($this->user)->postJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Pro',
         'interval' => 'monthly',
     ])
@@ -21,7 +21,7 @@ it('creates a checkout session for the requested plan', function () {
 it('creates a checkout session with the requested seat quantity', function () {
     $this->billPerSeat();
 
-    $this->actingAs($this->user)->postJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($this->user)->postJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Pro',
         'interval' => 'yearly',
         'seats' => 5,
@@ -32,14 +32,14 @@ it('creates a checkout session with the requested seat quantity', function () {
 });
 
 it('rejects subscribing to an inactive plan', function () {
-    $this->actingAs($this->user)->postJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($this->user)->postJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Enigma',
         'interval' => 'monthly',
     ])->assertStatus(422);
 });
 
 it('rejects an invalid billing interval', function () {
-    $this->actingAs($this->user)->postJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($this->user)->postJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Pro',
         'interval' => 'weekly',
     ])->assertStatus(422);
@@ -48,7 +48,7 @@ it('rejects an invalid billing interval', function () {
 it('rejects new subscriptions when already subscribed', function () {
     $this->createSubscription($this->user);
 
-    $this->actingAs($this->user)->postJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($this->user)->postJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Pro',
         'interval' => 'monthly',
     ])
@@ -65,7 +65,7 @@ it('rejects a second checkout while the first waits on Paddle', function () {
         'pending_checkout_at' => now(),
     ])->save();
 
-    $this->actingAs($this->user)->postJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($this->user)->postJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Pro',
         'interval' => 'monthly',
     ])
@@ -74,7 +74,7 @@ it('rejects a second checkout while the first waits on Paddle', function () {
 });
 
 it('lets the customer check out again once a lost checkout has expired', function () {
-    config(['billkit.pending_checkout_ttl' => 600]);
+    config(['canoe.pending_checkout_ttl' => 600]);
 
     // The webhook never came, and the wait has run out, so the portal has
     // stopped waiting and the customer may try again.
@@ -83,7 +83,7 @@ it('lets the customer check out again once a lost checkout has expired', functio
         'pending_checkout_at' => now()->subMinutes(11),
     ])->save();
 
-    $this->actingAs($this->user)->postJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($this->user)->postJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Pro',
         'interval' => 'monthly',
     ])->assertOk();

@@ -1,9 +1,9 @@
 <?php
 
-namespace BillKit\Http\Controllers;
+namespace Canoe\Http\Controllers;
 
-use BillKit\Contracts\Services\PortalService;
-use BillKit\Http\Requests\BillableRequest;
+use Canoe\Contracts\Services\PortalService;
+use Canoe\Http\Requests\BillableRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Inertia\Response;

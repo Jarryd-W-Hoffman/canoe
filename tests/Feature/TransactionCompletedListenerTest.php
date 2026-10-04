@@ -1,6 +1,6 @@
 <?php
 
-use BillKit\Tests\User;
+use Canoe\Tests\User;
 use Illuminate\Support\Facades\Event;
 use Laravel\Paddle\Events\TransactionCompleted;
 use Laravel\Paddle\Transaction;

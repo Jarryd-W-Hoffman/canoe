@@ -1,6 +1,6 @@
 <?php
 
-namespace BillKit\Portal;
+namespace Canoe\Portal;
 
 use Illuminate\Contracts\Support\Arrayable;
 
@@ -88,9 +88,9 @@ final class PaymentMethod implements Arrayable
             present: true,
             type: $type,
             description: match (true) {
-                $type === 'korea_local' => __('billkit::messages.payment_method.korea_local'),
+                $type === 'korea_local' => __('canoe::messages.payment_method.korea_local'),
                 isset(self::TYPE_NAMES[$type]) => self::TYPE_NAMES[$type],
-                default => __('billkit::messages.payment_method.saved'),
+                default => __('canoe::messages.payment_method.saved'),
             },
         );
     }
@@ -100,7 +100,7 @@ final class PaymentMethod implements Arrayable
      */
     private static function card(?string $type, array $card): self
     {
-        $brand = self::CARD_BRANDS[$card['type'] ?? 'unknown'] ?? __('billkit::messages.payment_method.unknown_card');
+        $brand = self::CARD_BRANDS[$card['type'] ?? 'unknown'] ?? __('canoe::messages.payment_method.unknown_card');
 
         $last4 = $card['last4'] ?? null;
 
@@ -109,7 +109,7 @@ final class PaymentMethod implements Arrayable
         return new self(
             present: true,
             type: $type,
-            description: __('billkit::messages.payment_method.card', [
+            description: __('canoe::messages.payment_method.card', [
                 'brand' => $brand,
                 'last4' => $last4,
                 'expiry' => $expiry,
@@ -125,8 +125,8 @@ final class PaymentMethod implements Arrayable
             present: true,
             type: $type,
             description: $email
-                ? __('billkit::messages.payment_method.paypal_with_email', ['email' => $email])
-                : __('billkit::messages.payment_method.paypal'),
+                ? __('canoe::messages.payment_method.paypal_with_email', ['email' => $email])
+                : __('canoe::messages.payment_method.paypal'),
             email: $email,
         );
     }

@@ -1,10 +1,10 @@
 <?php
 
-namespace BillKit\Billables;
+namespace Canoe\Billables;
 
-use BillKit\Contracts\Billable;
-use BillKit\Plans\PlanInventory;
-use BillKit\Plans\PlanOffering;
+use Canoe\Contracts\Billable;
+use Canoe\Plans\PlanInventory;
+use Canoe\Plans\PlanOffering;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -166,7 +166,7 @@ class BillableConfiguration
      */
     public function dashboardUrl(): string
     {
-        return $this->dashboardUrl ?? config('billkit.dashboard_url') ?? '/dashboard';
+        return $this->dashboardUrl ?? config('canoe.dashboard_url') ?? '/dashboard';
     }
 
     /**

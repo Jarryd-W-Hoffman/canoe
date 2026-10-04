@@ -1,8 +1,8 @@
 <?php
 
-namespace BillKit\Contracts\Repositories;
+namespace Canoe\Contracts\Repositories;
 
-use BillKit\Contracts\Billable;
+use Canoe\Contracts\Billable;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Payment;
 use Laravel\Paddle\Subscription;
@@ -24,7 +24,7 @@ interface SubscriptionRepository
     public function lastPayment(Subscription $subscription): ?Payment;
 
     /**
-     * Determine if the billable has ever held a BillKit subscription,
+     * Determine if the billable has ever held a Canoe subscription,
      * including one that has since been canceled. A subscription the
      * application sold under a type of its own does not count.
      */

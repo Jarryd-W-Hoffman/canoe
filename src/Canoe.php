@@ -1,24 +1,24 @@
 <?php
 
-namespace BillKit;
+namespace Canoe;
 
-use BillKit\Billables\BillableConfiguration;
-use BillKit\Billables\BillableRegistry;
-use BillKit\Contracts\Billable;
-use BillKit\Enums\CancellationPolicy;
-use BillKit\Enums\PausePolicy;
-use BillKit\Enums\ProrationBehavior;
-use BillKit\Paddle\CheckoutLocale;
+use Canoe\Billables\BillableConfiguration;
+use Canoe\Billables\BillableRegistry;
+use Canoe\Contracts\Billable;
+use Canoe\Enums\CancellationPolicy;
+use Canoe\Enums\PausePolicy;
+use Canoe\Enums\ProrationBehavior;
+use Canoe\Paddle\CheckoutLocale;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * The entry point to BillKit's configuration.
+ * The entry point to Canoe's configuration.
  *
  * Reading configuration is the one thing every part of the package needs
  * and none of them should own, so it is reached statically here and
  * resolved through the container.
  */
-class BillKit
+class Canoe
 {
     /**
      * The registry of configured billable types.
@@ -73,7 +73,7 @@ class BillKit
      */
     public static function path(): string
     {
-        return static::formatPath(config('billkit.path', 'billing'));
+        return static::formatPath(config('canoe.path', 'billing'));
     }
 
     /**
@@ -91,7 +91,7 @@ class BillKit
      */
     public static function middleware(): array
     {
-        return config('billkit.middleware', ['web']);
+        return config('canoe.middleware', ['web']);
     }
 
     /**
@@ -99,7 +99,7 @@ class BillKit
      */
     public static function prorates(): ProrationBehavior
     {
-        return ProrationBehavior::parse(config('billkit.prorates'));
+        return ProrationBehavior::parse(config('canoe.prorates'));
     }
 
     /**
@@ -107,7 +107,7 @@ class BillKit
      */
     public static function cacheSeconds(): int
     {
-        return (int) config('billkit.cache.ttl', 0);
+        return (int) config('canoe.cache.ttl', 0);
     }
 
     /**
@@ -115,7 +115,7 @@ class BillKit
      */
     public static function cancellationPolicy(): CancellationPolicy
     {
-        return CancellationPolicy::parse(config('billkit.cancellation'));
+        return CancellationPolicy::parse(config('canoe.cancellation'));
     }
 
     /**
@@ -123,7 +123,7 @@ class BillKit
      */
     public static function pausePolicy(): PausePolicy
     {
-        return PausePolicy::parse(config('billkit.pausing'));
+        return PausePolicy::parse(config('canoe.pausing'));
     }
 
     /**
@@ -132,7 +132,7 @@ class BillKit
      */
     public static function allowsPastDueAccess(): bool
     {
-        return (bool) config('billkit.past_due_access', false);
+        return (bool) config('canoe.past_due_access', false);
     }
 
     /**
@@ -140,7 +140,7 @@ class BillKit
      */
     public static function pendingCheckoutTtl(): int
     {
-        return (int) config('billkit.pending_checkout_ttl', 600);
+        return (int) config('canoe.pending_checkout_ttl', 600);
     }
 
     /**
@@ -154,7 +154,7 @@ class BillKit
      */
     public static function checkoutLocale(): ?string
     {
-        $configured = config('billkit.checkout_locale', 'app');
+        $configured = config('canoe.checkout_locale', 'app');
 
         if ($configured !== 'app') {
             return $configured;
@@ -184,14 +184,14 @@ class BillKit
      */
     public static function cacheStore(): ?string
     {
-        return config('billkit.cache.store');
+        return config('canoe.cache.store');
     }
 
     /**
      * Everything the portal says, in the application's locale.
      *
      * A translation may leave lines out, so it is laid over the fallback
-     * locale's, and over BillKit's English beneath that: a line nobody
+     * locale's, and over Canoe's English beneath that: a line nobody
      * translated is still said in some language, never shown as its key.
      *
      * @return array<string, mixed>
@@ -203,7 +203,7 @@ class BillKit
         $locales = array_unique(['en', $translator->getFallback(), $translator->getLocale()]);
 
         return array_replace_recursive(...array_map(function (string $locale) use ($translator) {
-            $lines = $translator->get('billkit::portal', [], $locale, false);
+            $lines = $translator->get('canoe::portal', [], $locale, false);
 
             return is_array($lines) ? $lines : [];
         }, $locales));
@@ -211,12 +211,12 @@ class BillKit
 
     public static function brandColor(): string
     {
-        return config('billkit.brand.color', '#10b981');
+        return config('canoe.brand.color', '#10b981');
     }
 
     public static function brandLogo(): ?string
     {
-        return config('billkit.brand.logo');
+        return config('canoe.brand.logo');
     }
 
     /**
@@ -227,7 +227,7 @@ class BillKit
      */
     public static function brandLogoDark(): ?string
     {
-        return static::brandLogo() ? config('billkit.brand.logo_dark') : null;
+        return static::brandLogo() ? config('canoe.brand.logo_dark') : null;
     }
 
     /**
@@ -242,24 +242,24 @@ class BillKit
             return 'name';
         }
 
-        $display = config('billkit.brand.display', 'both');
+        $display = config('canoe.brand.display', 'both');
 
         return in_array($display, ['both', 'logo', 'name'], true) ? $display : 'both';
     }
 
     public static function dashboardUrl(): string
     {
-        return config('billkit.dashboard_url', '/dashboard');
+        return config('canoe.dashboard_url', '/dashboard');
     }
 
     public static function termsUrl(): ?string
     {
-        return config('billkit.terms_url');
+        return config('canoe.terms_url');
     }
 
     public static function privacyUrl(): ?string
     {
-        return config('billkit.privacy_url');
+        return config('canoe.privacy_url');
     }
 
     /**
@@ -275,7 +275,7 @@ class BillKit
      */
     public static function portalRouteName(): string
     {
-        return 'billkit.portal';
+        return 'canoe.portal';
     }
 
     /**
@@ -297,7 +297,7 @@ class BillKit
      */
     public static function assetVersion(): ?string
     {
-        $manifest = public_path('vendor/billkit/manifest.json');
+        $manifest = public_path('vendor/canoe/manifest.json');
 
         if (! is_file($manifest)) {
             return null;
@@ -322,7 +322,7 @@ class BillKit
      */
     public static function asset(string $path): string
     {
-        $url = asset('vendor/billkit/'.ltrim($path, '/'));
+        $url = asset('vendor/canoe/'.ltrim($path, '/'));
 
         $version = static::assetVersion();
 

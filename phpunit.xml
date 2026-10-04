@@ -6,9 +6,9 @@
          failOnRisky="true"
          failOnWarning="true"
          cacheDirectory=".phpunit.cache"
-         defaultTestSuite="BillKit Test Suite">
+         defaultTestSuite="Canoe Test Suite">
     <testsuites>
-        <testsuite name="BillKit Test Suite">
+        <testsuite name="Canoe Test Suite">
             <directory>tests</directory>
             <exclude>tests/Sandbox</exclude>
         </testsuite>

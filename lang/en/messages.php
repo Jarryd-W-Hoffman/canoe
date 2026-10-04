@@ -5,7 +5,7 @@
 | Billing Messages
 |--------------------------------------------------------------------------
 |
-| What BillKit's server says to a customer: why something they asked for
+| What Canoe's server says to a customer: why something they asked for
 | cannot be done, why a guarded page turned them away, and the details
 | it describes for the portal, such as their payment method.
 |

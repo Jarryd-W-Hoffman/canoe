@@ -1,8 +1,8 @@
 <?php
 
-use BillKit\Billables\BillableConfiguration;
-use BillKit\Plans\PlanInventory;
-use BillKit\Tests\User;
+use Canoe\Billables\BillableConfiguration;
+use Canoe\Plans\PlanInventory;
+use Canoe\Tests\User;
 
 it('offers trials unless the configuration switches them off', function () {
     $configure = fn (array $configuration) => new BillableConfiguration(
@@ -27,5 +27,5 @@ it('resolves the authenticated user only when the user is the billable', functio
     // Billing users, the user is the billable. Billing teams without a
     // resolver, the user acting for a team is not the team.
     expect($configure(User::class)->resolve($request))->toBe($user)
-        ->and($configure(BillKit\Tests\Team::class)->resolve($request))->toBeNull();
+        ->and($configure(Canoe\Tests\Team::class)->resolve($request))->toBeNull();
 });

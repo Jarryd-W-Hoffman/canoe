@@ -1,7 +1,7 @@
 <?php
 
-use BillKit\BillKit;
-use BillKit\BillKitServiceProvider;
+use Canoe\Canoe;
+use Canoe\CanoeServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\RateLimiter;
 
@@ -10,9 +10,9 @@ use Illuminate\Support\Facades\RateLimiter;
  * update creates a Paddle transaction each time, so the portal's endpoints
  * are throttled per customer.
  */
-function billkitUrl(string $path): string
+function canoeUrl(string $path): string
 {
-    return '/'.BillKit::path().'/'.$path;
+    return '/'.Canoe::path().'/'.$path;
 }
 
 it('throttles billing changes to ten a minute', function () {
@@ -21,10 +21,10 @@ it('throttles billing changes to ten a minute', function () {
     // Nothing to resume, so each is refused as a conflict — but each
     // still counts against the limit.
     foreach (range(1, 10) as $attempt) {
-        $this->actingAs($user)->putJson(billkitUrl('subscription/resume'))->assertStatus(409);
+        $this->actingAs($user)->putJson(canoeUrl('subscription/resume'))->assertStatus(409);
     }
 
-    $this->actingAs($user)->putJson(billkitUrl('subscription/resume'))->assertStatus(429);
+    $this->actingAs($user)->putJson(canoeUrl('subscription/resume'))->assertStatus(429);
 });
 
 it('counts each customer separately', function () {
@@ -32,11 +32,11 @@ it('counts each customer separately', function () {
     $second = $this->createBillableUser(['email' => 'second@example.com']);
 
     foreach (range(1, 10) as $attempt) {
-        $this->actingAs($first)->putJson(billkitUrl('subscription/resume'));
+        $this->actingAs($first)->putJson(canoeUrl('subscription/resume'));
     }
 
-    $this->actingAs($first)->putJson(billkitUrl('subscription/resume'))->assertStatus(429);
-    $this->actingAs($second)->putJson(billkitUrl('subscription/resume'))->assertStatus(409);
+    $this->actingAs($first)->putJson(canoeUrl('subscription/resume'))->assertStatus(429);
+    $this->actingAs($second)->putJson(canoeUrl('subscription/resume'))->assertStatus(409);
 });
 
 it('allows the status endpoint enough for the portal to poll', function () {
@@ -45,24 +45,24 @@ it('allows the status endpoint enough for the portal to poll', function () {
     // The portal polls up to twenty times a minute while it waits on a
     // webhook, so the status endpoint has a limit of its own.
     foreach (range(1, 60) as $attempt) {
-        $this->actingAs($user)->getJson(billkitUrl('status'))->assertOk();
+        $this->actingAs($user)->getJson(canoeUrl('status'))->assertOk();
     }
 
-    $this->actingAs($user)->getJson(billkitUrl('status'))->assertStatus(429);
+    $this->actingAs($user)->getJson(canoeUrl('status'))->assertStatus(429);
 });
 
 it('leaves a limit the application has defined in place', function () {
-    RateLimiter::for('billkit', fn () => Limit::perMinute(2));
+    RateLimiter::for('canoe', fn () => Limit::perMinute(2));
 
-    // Run BillKit's registration as it runs at boot, now that the
+    // Run Canoe's registration as it runs at boot, now that the
     // application's own limit exists; it must not replace it.
-    $provider = new BillKitServiceProvider(app());
+    $provider = new CanoeServiceProvider(app());
 
     (fn () => $this->registerRateLimiters())->call($provider);
 
     $user = $this->createBillableUser();
 
-    $this->actingAs($user)->putJson(billkitUrl('subscription/resume'))->assertStatus(409);
-    $this->actingAs($user)->putJson(billkitUrl('subscription/resume'))->assertStatus(409);
-    $this->actingAs($user)->putJson(billkitUrl('subscription/resume'))->assertStatus(429);
+    $this->actingAs($user)->putJson(canoeUrl('subscription/resume'))->assertStatus(409);
+    $this->actingAs($user)->putJson(canoeUrl('subscription/resume'))->assertStatus(409);
+    $this->actingAs($user)->putJson(canoeUrl('subscription/resume'))->assertStatus(429);
 });

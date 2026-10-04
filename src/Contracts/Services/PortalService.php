@@ -1,8 +1,8 @@
 <?php
 
-namespace BillKit\Contracts\Services;
+namespace Canoe\Contracts\Services;
 
-use BillKit\Contracts\Billable;
+use Canoe\Contracts\Billable;
 use Illuminate\Http\Request;
 
 /**

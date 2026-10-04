@@ -1,8 +1,8 @@
-# Contributing to BillKit
+# Contributing to Canoe
 
 ## Sign off your commits
 
-BillKit uses the [Developer Certificate of Origin](https://developercertificate.org/).
+Canoe uses the [Developer Certificate of Origin](https://developercertificate.org/).
 Every commit in a pull request must carry a sign-off certifying that you wrote
 it, or otherwise have the right to submit it under the project's license:
 
@@ -36,14 +36,14 @@ npm ci
 npm run build
 ```
 
-The compiled bundle in `public/vendor/billkit` is what applications serve, so
+The compiled bundle in `public/vendor/canoe` is what applications serve, so
 CI rebuilds it and fails if the committed one does not match its source.
 
 ## What CI checks
 
 - the suite on PHP 8.4 and 8.5, against both the newest and the lowest
   dependency versions `composer.json` allows;
-- that BillKit installs on PHP 8.3 and every class loads there;
+- that Canoe installs on PHP 8.3 and every class loads there;
 - formatting and static analysis;
 - the portal's types and lint, the component tests, the bundle, and the smoke test
   between the server and the portal;

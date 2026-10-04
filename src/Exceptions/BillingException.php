@@ -1,6 +1,6 @@
 <?php
 
-namespace BillKit\Exceptions;
+namespace Canoe\Exceptions;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -39,87 +39,87 @@ class BillingException extends RuntimeException
 
     public static function alreadySubscribed(): self
     {
-        return new self(__('billkit::messages.already_subscribed'), self::CONFLICT);
+        return new self(__('canoe::messages.already_subscribed'), self::CONFLICT);
     }
 
     public static function checkoutPending(): self
     {
-        return new self(__('billkit::messages.checkout_pending'), self::CONFLICT);
+        return new self(__('canoe::messages.checkout_pending'), self::CONFLICT);
     }
 
     public static function notSubscribed(): self
     {
-        return new self(__('billkit::messages.not_subscribed'), self::CONFLICT);
+        return new self(__('canoe::messages.not_subscribed'), self::CONFLICT);
     }
 
     public static function nothingToCancel(): self
     {
-        return new self(__('billkit::messages.nothing_to_cancel'), self::CONFLICT);
+        return new self(__('canoe::messages.nothing_to_cancel'), self::CONFLICT);
     }
 
     public static function pausedSubscriptionCannotBeCanceled(): self
     {
-        return new self(__('billkit::messages.paused_cannot_cancel'), self::CONFLICT);
+        return new self(__('canoe::messages.paused_cannot_cancel'), self::CONFLICT);
     }
 
     public static function cancellationTimingNotAllowed(): self
     {
-        return new self(__('billkit::messages.cancellation_timing_not_allowed'));
+        return new self(__('canoe::messages.cancellation_timing_not_allowed'));
     }
 
     public static function nothingToResume(): self
     {
-        return new self(__('billkit::messages.nothing_to_resume'), self::CONFLICT);
+        return new self(__('canoe::messages.nothing_to_resume'), self::CONFLICT);
     }
 
     public static function pausingNotOffered(): self
     {
-        return new self(__('billkit::messages.pausing_not_offered'));
+        return new self(__('canoe::messages.pausing_not_offered'));
     }
 
     public static function nothingToPause(): self
     {
-        return new self(__('billkit::messages.nothing_to_pause'), self::CONFLICT);
+        return new self(__('canoe::messages.nothing_to_pause'), self::CONFLICT);
     }
 
     public static function alreadyPaused(): self
     {
-        return new self(__('billkit::messages.already_paused'), self::CONFLICT);
+        return new self(__('canoe::messages.already_paused'), self::CONFLICT);
     }
 
     public static function pastDueSubscriptionCannotBePaused(): self
     {
-        return new self(__('billkit::messages.past_due_cannot_pause'), self::CONFLICT);
+        return new self(__('canoe::messages.past_due_cannot_pause'), self::CONFLICT);
     }
 
     public static function cancelingSubscriptionCannotBePaused(): self
     {
-        return new self(__('billkit::messages.canceling_cannot_pause'), self::CONFLICT);
+        return new self(__('canoe::messages.canceling_cannot_pause'), self::CONFLICT);
     }
 
     public static function seatsNotOffered(): self
     {
-        return new self(__('billkit::messages.seats_not_offered'));
+        return new self(__('canoe::messages.seats_not_offered'));
     }
 
     public static function alreadyOnPlan(): self
     {
-        return new self(__('billkit::messages.already_on_plan'), self::CONFLICT);
+        return new self(__('canoe::messages.already_on_plan'), self::CONFLICT);
     }
 
     public static function withoutBillingProfile(): self
     {
-        return new self(__('billkit::messages.without_billing_profile'), self::CONFLICT);
+        return new self(__('canoe::messages.without_billing_profile'), self::CONFLICT);
     }
 
     public static function invoiceNotAvailable(): self
     {
-        return new self(__('billkit::messages.invoice_not_available'), self::CONFLICT);
+        return new self(__('canoe::messages.invoice_not_available'), self::CONFLICT);
     }
 
     public static function paymentMethodRequiresSubscription(): self
     {
-        return new self(__('billkit::messages.payment_method_requires_subscription'), self::CONFLICT);
+        return new self(__('canoe::messages.payment_method_requires_subscription'), self::CONFLICT);
     }
 
     /**

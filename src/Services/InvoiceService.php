@@ -1,15 +1,15 @@
 <?php
 
-namespace BillKit\Services;
+namespace Canoe\Services;
 
-use BillKit\Contracts\Billable;
-use BillKit\Contracts\Repositories\TransactionRepository;
-use BillKit\Contracts\Services\InvoiceService as InvoiceServiceContract;
-use BillKit\Exceptions\BillingException;
-use BillKit\Exceptions\PaddleRequestFailed;
-use BillKit\Paddle\PaddleGateway;
-use BillKit\Portal\InvoicePresenter;
-use BillKit\Portal\UpcomingInvoice;
+use Canoe\Contracts\Billable;
+use Canoe\Contracts\Repositories\TransactionRepository;
+use Canoe\Contracts\Services\InvoiceService as InvoiceServiceContract;
+use Canoe\Exceptions\BillingException;
+use Canoe\Exceptions\PaddleRequestFailed;
+use Canoe\Paddle\PaddleGateway;
+use Canoe\Portal\InvoicePresenter;
+use Canoe\Portal\UpcomingInvoice;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator as Paginated;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
@@ -68,7 +68,7 @@ class InvoiceService implements InvoiceServiceContract
         $transaction = $this->transactions->findOrFail($billable, $transactionId);
 
         $url = PaddleRequestFailed::translating(
-            __('billkit::messages.invoice_not_available'),
+            __('canoe::messages.invoice_not_available'),
             fn () => $this->paddle->invoicePdf($transaction),
         );
 

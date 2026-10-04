@@ -1,19 +1,19 @@
 <?php
 
-use BillKit\Console\InstallCommand;
+use Canoe\Console\InstallCommand;
 use Illuminate\Console\OutputStyle;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 
 /**
- * The installer copies BillKit's provider into the application and
+ * The installer copies Canoe's provider into the application and
  * registers it. Running the whole command would also publish into
  * Testbench's application skeleton, so these drive that one step against
  * an application of their own.
  */
 beforeEach(function () {
-    $this->base = sys_get_temp_dir().'/billkit-install-'.uniqid();
+    $this->base = sys_get_temp_dir().'/canoe-install-'.uniqid();
 
     File::ensureDirectoryExists($this->base.'/app');
     File::ensureDirectoryExists($this->base.'/bootstrap');
@@ -50,11 +50,11 @@ it('copies the provider into the application and registers it', function () {
 
     installProvider($this);
 
-    expect(File::get($this->base.'/app/Providers/BillKitServiceProvider.php'))
+    expect(File::get($this->base.'/app/Providers/CanoeServiceProvider.php'))
         ->toContain('namespace App\\Providers;')
         ->and(require $this->providers)->toBe([
             'App\\Providers\\AppServiceProvider',
-            'App\\Providers\\BillKitServiceProvider',
+            'App\\Providers\\CanoeServiceProvider',
         ]);
 });
 
@@ -63,24 +63,24 @@ it('writes the provider in the application\'s own namespace', function () {
 
     installProvider($this);
 
-    expect(File::get($this->base.'/app/Providers/BillKitServiceProvider.php'))
+    expect(File::get($this->base.'/app/Providers/CanoeServiceProvider.php'))
         ->toContain('namespace Acme\\Providers;')
         ->toContain('use Acme\\Models\\User;')
         ->not->toContain('App\\')
-        ->and(require $this->providers)->toContain('Acme\\Providers\\BillKitServiceProvider');
+        ->and(require $this->providers)->toContain('Acme\\Providers\\CanoeServiceProvider');
 });
 
 it('leaves an installed provider alone and registers it only once', function () {
     useNamespace('App\\');
 
     File::ensureDirectoryExists($this->base.'/app/Providers');
-    File::put($this->base.'/app/Providers/BillKitServiceProvider.php', '<?php // customized');
+    File::put($this->base.'/app/Providers/CanoeServiceProvider.php', '<?php // customized');
 
     installProvider($this);
     installProvider($this);
 
-    expect(File::get($this->base.'/app/Providers/BillKitServiceProvider.php'))->toBe('<?php // customized')
-        ->and(array_count_values(require $this->providers)['App\\Providers\\BillKitServiceProvider'])->toBe(1);
+    expect(File::get($this->base.'/app/Providers/CanoeServiceProvider.php'))->toBe('<?php // customized')
+        ->and(array_count_values(require $this->providers)['App\\Providers\\CanoeServiceProvider'])->toBe(1);
 });
 
 it('says how to register the provider when it cannot', function () {
@@ -90,7 +90,7 @@ it('says how to register the provider when it cannot', function () {
 
     installProvider($this);
 
-    expect($this->output->fetch())->toContain('Register [App\\Providers\\BillKitServiceProvider::class]');
+    expect($this->output->fetch())->toContain('Register [App\\Providers\\CanoeServiceProvider::class]');
 });
 
 function warnAboutQueue($test): string

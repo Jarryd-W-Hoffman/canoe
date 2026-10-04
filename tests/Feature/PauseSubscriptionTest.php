@@ -1,6 +1,6 @@
 <?php
 
-use BillKit\BillKit;
+use Canoe\Canoe;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 
@@ -13,7 +13,7 @@ beforeEach(function () {
 
 function pause($test)
 {
-    return $test->actingAs($test->user)->putJson('/'.BillKit::path().'/subscription/pause');
+    return $test->actingAs($test->user)->putJson('/'.Canoe::path().'/subscription/pause');
 }
 
 it('does not let a customer pause unless the application offers it', function () {
@@ -25,7 +25,7 @@ it('does not let a customer pause unless the application offers it', function ()
 });
 
 it('treats a pause setting it does not know as off', function () {
-    config(['billkit.pausing' => 'sometimes']);
+    config(['canoe.pausing' => 'sometimes']);
 
     $this->createSubscription($this->user);
 
@@ -33,7 +33,7 @@ it('treats a pause setting it does not know as off', function () {
 });
 
 it('pauses at the end of the period the customer paid for', function () {
-    config(['billkit.pausing' => 'end_of_period']);
+    config(['canoe.pausing' => 'end_of_period']);
 
     $subscription = $this->createSubscription($this->user);
 
@@ -48,7 +48,7 @@ it('pauses at the end of the period the customer paid for', function () {
 });
 
 it('pauses on the spot when the application says so', function () {
-    config(['billkit.pausing' => 'immediately']);
+    config(['canoe.pausing' => 'immediately']);
 
     $subscription = $this->createSubscription($this->user);
 
@@ -60,7 +60,7 @@ it('pauses on the spot when the application says so', function () {
 });
 
 it('lets a customer on a trial pause', function () {
-    config(['billkit.pausing' => 'end_of_period']);
+    config(['canoe.pausing' => 'end_of_period']);
 
     $this->createSubscription($this->user, overrides: ['status' => 'trialing', 'trial_ends_at' => now()->addDays(5)]);
 
@@ -68,19 +68,19 @@ it('lets a customer on a trial pause', function () {
 });
 
 it('calls off a pause that has not taken effect', function () {
-    config(['billkit.pausing' => 'end_of_period']);
+    config(['canoe.pausing' => 'end_of_period']);
 
     $subscription = $this->createSubscription($this->user);
 
     pause($this)->assertOk();
 
-    $this->actingAs($this->user)->putJson('/'.BillKit::path().'/subscription/resume')->assertOk();
+    $this->actingAs($this->user)->putJson('/'.Canoe::path().'/subscription/resume')->assertOk();
 
     expect($subscription->fresh()->onPausedGracePeriod())->toBeFalse();
 });
 
 it('refuses to pause what cannot be paused', function (array $overrides, string $message) {
-    config(['billkit.pausing' => 'end_of_period']);
+    config(['canoe.pausing' => 'end_of_period']);
 
     $this->createSubscription($this->user, overrides: $overrides);
 
@@ -96,13 +96,13 @@ it('refuses to pause what cannot be paused', function (array $overrides, string 
 ]);
 
 it('refuses to pause with nothing to pause', function () {
-    config(['billkit.pausing' => 'end_of_period']);
+    config(['canoe.pausing' => 'end_of_period']);
 
     pause($this)->assertStatus(409)->assertJsonPath('message', 'You do not have an active subscription to pause.');
 });
 
 it('tells the portal whether it may offer a pause', function () {
-    config(['billkit.pausing' => 'immediately']);
+    config(['canoe.pausing' => 'immediately']);
 
     $payload = portalPayload($this->actingAs($this->user)->get('/billing'));
 

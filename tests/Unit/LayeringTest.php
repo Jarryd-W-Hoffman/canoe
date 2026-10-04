@@ -33,7 +33,7 @@ it('only lets a controller depend on service contracts', function () {
     foreach (sourceFiles('Http/Controllers') as $file) {
         foreach (constructorDependencies($file) as $dependency) {
             expect($dependency)->toStartWith(
-                'BillKit\Contracts\Services\\',
+                'Canoe\Contracts\Services\\',
                 basename($file).' injects '.$dependency,
             );
         }
@@ -78,7 +78,7 @@ it('keeps query building inside the repositories', function () {
 it('binds a contract for every service and repository', function () {
     foreach (['Services', 'Repositories'] as $layer) {
         foreach (sourceFiles($layer) as $file) {
-            $class = 'BillKit\\'.$layer.'\\'.basename($file, '.php');
+            $class = 'Canoe\\'.$layer.'\\'.basename($file, '.php');
 
             expect(class_implements($class))->not->toBeEmpty($class.' implements no contract');
         }

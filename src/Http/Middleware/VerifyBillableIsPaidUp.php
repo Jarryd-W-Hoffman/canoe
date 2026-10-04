@@ -1,6 +1,6 @@
 <?php
 
-namespace BillKit\Http\Middleware;
+namespace Canoe\Http\Middleware;
 
 /**
  * Lets a request through only for a billable whose payments are up to date.

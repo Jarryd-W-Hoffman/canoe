@@ -1,13 +1,13 @@
 <?php
 
-namespace BillKit\Http\Requests;
+namespace Canoe\Http\Requests;
 
-use BillKit\BillKit;
-use BillKit\Contracts\Billable;
-use BillKit\Enums\BillingInterval;
-use BillKit\Exceptions\BillingException;
-use BillKit\Plans\PlanOffering;
-use BillKit\Plans\ValidPlan;
+use Canoe\Canoe;
+use Canoe\Contracts\Billable;
+use Canoe\Enums\BillingInterval;
+use Canoe\Exceptions\BillingException;
+use Canoe\Plans\PlanOffering;
+use Canoe\Plans\ValidPlan;
 use LogicException;
 
 /**
@@ -65,7 +65,7 @@ abstract class PlanRequest extends BillableRequest
      */
     protected function billedPerSeat(): bool
     {
-        $configuration = BillKit::configurationFor($this->billable());
+        $configuration = Canoe::configurationFor($this->billable());
 
         $name = $this->input('plan');
 
@@ -79,7 +79,7 @@ abstract class PlanRequest extends BillableRequest
      */
     protected function maxSeats(): int
     {
-        return BillKit::configurationFor($this->billable())?->maxSeats() ?? 100;
+        return Canoe::configurationFor($this->billable())?->maxSeats() ?? 100;
     }
 
     /**

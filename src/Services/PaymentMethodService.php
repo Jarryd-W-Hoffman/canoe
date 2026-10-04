@@ -1,15 +1,15 @@
 <?php
 
-namespace BillKit\Services;
+namespace Canoe\Services;
 
-use BillKit\BillKit;
-use BillKit\Contracts\Billable;
-use BillKit\Contracts\Repositories\SubscriptionRepository;
-use BillKit\Contracts\Services\PaymentMethodService as PaymentMethodServiceContract;
-use BillKit\Exceptions\BillingException;
-use BillKit\Exceptions\PaddleRequestFailed;
-use BillKit\Paddle\PaddleGateway;
-use BillKit\Portal\PaymentMethod;
+use Canoe\Canoe;
+use Canoe\Contracts\Billable;
+use Canoe\Contracts\Repositories\SubscriptionRepository;
+use Canoe\Contracts\Services\PaymentMethodService as PaymentMethodServiceContract;
+use Canoe\Exceptions\BillingException;
+use Canoe\Exceptions\PaddleRequestFailed;
+use Canoe\Paddle\PaddleGateway;
+use Canoe\Portal\PaymentMethod;
 use Laravel\Paddle\Subscription;
 
 class PaymentMethodService implements PaymentMethodServiceContract
@@ -58,7 +58,7 @@ class PaymentMethodService implements PaymentMethodServiceContract
         }
 
         $transaction = PaddleRequestFailed::translating(
-            __('billkit::messages.paddle.payment_method'),
+            __('canoe::messages.paddle.payment_method'),
             fn () => $this->paddle->paymentMethodUpdateTransaction($subscription),
         );
 
@@ -67,7 +67,7 @@ class PaymentMethodService implements PaymentMethodServiceContract
                 'settings' => (object) array_filter([
                     'displayMode' => 'overlay',
                     'frameInitialHeight' => '450',
-                    'locale' => BillKit::checkoutLocale(),
+                    'locale' => Canoe::checkoutLocale(),
                 ], fn ($value) => $value !== null),
                 'transactionId' => $transaction['id'],
             ],

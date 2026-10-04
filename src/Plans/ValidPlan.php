@@ -1,10 +1,10 @@
 <?php
 
-namespace BillKit\Plans;
+namespace Canoe\Plans;
 
-use BillKit\BillKit;
-use BillKit\Contracts\Billable;
-use BillKit\Enums\BillingInterval;
+use Canoe\Canoe;
+use Canoe\Contracts\Billable;
+use Canoe\Enums\BillingInterval;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
@@ -30,7 +30,7 @@ class ValidPlan implements ValidationRule
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
         if (! $this->resolve($value)) {
-            $fail(__('billkit::messages.plan_not_available'));
+            $fail(__('canoe::messages.plan_not_available'));
         }
     }
 
@@ -43,7 +43,7 @@ class ValidPlan implements ValidationRule
      */
     protected function resolve(mixed $name): bool
     {
-        if (! is_string($name) || ! $configuration = BillKit::configurationFor($this->billable)) {
+        if (! is_string($name) || ! $configuration = Canoe::configurationFor($this->billable)) {
             return false;
         }
 

@@ -1,9 +1,9 @@
 <?php
 
-namespace BillKit\Http\Controllers;
+namespace Canoe\Http\Controllers;
 
-use BillKit\Contracts\Services\PaymentMethodService;
-use BillKit\Http\Requests\BillableRequest;
+use Canoe\Contracts\Services\PaymentMethodService;
+use Canoe\Http\Requests\BillableRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 

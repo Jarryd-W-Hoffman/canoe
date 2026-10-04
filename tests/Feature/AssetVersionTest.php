@@ -1,6 +1,6 @@
 <?php
 
-use BillKit\BillKit;
+use Canoe\Canoe;
 use Illuminate\Support\Facades\File;
 
 /**
@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\File;
  * a different machine.
  */
 beforeEach(function () {
-    $this->public = sys_get_temp_dir().'/billkit-public-'.uniqid();
+    $this->public = sys_get_temp_dir().'/canoe-public-'.uniqid();
 
-    File::ensureDirectoryExists($this->public.'/vendor/billkit');
+    File::ensureDirectoryExists($this->public.'/vendor/canoe');
 
     app()->usePublicPath($this->public);
 });
@@ -22,7 +22,7 @@ afterEach(fn () => File::deleteDirectory($this->public));
 
 function writeManifest(string $contents): string
 {
-    $path = public_path('vendor/billkit/manifest.json');
+    $path = public_path('vendor/canoe/manifest.json');
 
     file_put_contents($path, $contents);
 
@@ -32,7 +32,7 @@ function writeManifest(string $contents): string
 it('versions the assets by the hash the build recorded', function () {
     writeManifest('{"version":"abc123"}');
 
-    expect(BillKit::assetVersion())->toBe('abc123');
+    expect(Canoe::assetVersion())->toBe('abc123');
 });
 
 it('reports the same version whenever the manifest was written', function () {
@@ -41,11 +41,11 @@ it('reports the same version whenever the manifest was written', function () {
     // Two servers that published the same bundle at different times.
     touch($manifest, time() - 3600);
 
-    $first = BillKit::assetVersion();
+    $first = Canoe::assetVersion();
 
     touch($manifest, time());
 
-    expect(BillKit::assetVersion())->toBe($first);
+    expect(Canoe::assetVersion())->toBe($first);
 });
 
 it('versions a manifest from before the hash by its contents instead', function () {
@@ -53,39 +53,39 @@ it('versions a manifest from before the hash by its contents instead', function 
 
     touch($manifest, time() - 3600);
 
-    $first = BillKit::assetVersion();
+    $first = Canoe::assetVersion();
 
     touch($manifest, time());
 
     expect($first)->not->toBeNull()
-        ->and(BillKit::assetVersion())->toBe($first);
+        ->and(Canoe::assetVersion())->toBe($first);
 
     writeManifest('{"built":"2026-09-28T09:00:00.000Z"}');
 
-    expect(BillKit::assetVersion())->not->toBe($first);
+    expect(Canoe::assetVersion())->not->toBe($first);
 });
 
 it('falls back to the contents of a manifest it cannot read a version from', function () {
     writeManifest('not json');
 
-    expect(BillKit::assetVersion())->toBe(md5('not json'));
+    expect(Canoe::assetVersion())->toBe(md5('not json'));
 
     writeManifest('{"version":42}');
 
-    expect(BillKit::assetVersion())->toBe(md5('{"version":42}'));
+    expect(Canoe::assetVersion())->toBe(md5('{"version":42}'));
 });
 
 it('has no version when the assets have not been published', function () {
-    expect(BillKit::assetVersion())->toBeNull();
+    expect(Canoe::assetVersion())->toBeNull();
 });
 
 it('stamps the asset URLs with the version so caches let go of old bundles', function () {
     writeManifest('{"version":"abc123"}');
 
-    expect(BillKit::asset('billkit.js'))->toBe(asset('vendor/billkit/billkit.js').'?id=abc123')
-        ->and(BillKit::asset('billkit.css'))->toBe(asset('vendor/billkit/billkit.css').'?id=abc123');
+    expect(Canoe::asset('canoe.js'))->toBe(asset('vendor/canoe/canoe.js').'?id=abc123')
+        ->and(Canoe::asset('canoe.css'))->toBe(asset('vendor/canoe/canoe.css').'?id=abc123');
 });
 
 it('leaves the asset URLs unstamped when the assets have not been published', function () {
-    expect(BillKit::asset('billkit.js'))->toBe(asset('vendor/billkit/billkit.js'));
+    expect(Canoe::asset('canoe.js'))->toBe(asset('vendor/canoe/canoe.js'));
 });

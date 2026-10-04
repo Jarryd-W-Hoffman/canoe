@@ -1,9 +1,9 @@
 <?php
 
-use BillKit\BillKit;
-use BillKit\Contracts\Services\SubscriptionService;
-use BillKit\Enums\BillingInterval;
-use BillKit\Exceptions\BillingException;
+use Canoe\Canoe;
+use Canoe\Contracts\Services\SubscriptionService;
+use Canoe\Enums\BillingInterval;
+use Canoe\Exceptions\BillingException;
 
 /**
  * Seats are only billed where the billable is configured to charge per
@@ -14,7 +14,7 @@ it('refuses seats for a billable that is not billed per seat', function () {
 
     $user = $this->createBillableUser();
 
-    $this->actingAs($user)->postJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($user)->postJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Pro', 'interval' => 'monthly', 'seats' => 3,
     ])->assertStatus(422)->assertJsonValidationErrors(['seats' => 'Seats can only be chosen when billing per seat.']);
 });
@@ -26,7 +26,7 @@ it('refuses a seat change for a billable that is not billed per seat', function 
 
     $this->createSubscription($user);
 
-    $this->actingAs($user)->putJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($user)->putJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Starter', 'interval' => 'monthly', 'seats' => 3,
     ])->assertStatus(422)->assertJsonValidationErrors('seats');
 });
@@ -36,7 +36,7 @@ it('still accepts the single seat every subscription has', function () {
 
     $user = $this->createBillableUser();
 
-    $this->actingAs($user)->postJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($user)->postJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Pro', 'interval' => 'monthly', 'seats' => 1,
     ])->assertOk()->assertJsonPath('checkout.items.0.quantity', 1);
 });
@@ -46,7 +46,7 @@ it('never checks out more than one of a plan that is not billed per seat', funct
 
     $user = $this->createBillableUser();
 
-    $offering = BillKit::billable('user')->plans()->find(BillingInterval::Monthly, 'Pro');
+    $offering = Canoe::billable('user')->plans()->find(BillingInterval::Monthly, 'Pro');
 
     expect(fn () => app(SubscriptionService::class)->subscribe($user, $offering, 3))
         ->toThrow(BillingException::class, 'Seats can only be chosen when billing per seat.');
@@ -57,7 +57,7 @@ it('checks out the seats a per-seat billable asks for', function () {
 
     $user = $this->createBillableUser();
 
-    $this->actingAs($user)->postJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($user)->postJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Pro', 'interval' => 'monthly', 'seats' => 3,
     ])->assertOk()->assertJsonPath('checkout.items.0.quantity', 3);
 });
@@ -93,7 +93,7 @@ it('shows the seats the customer paid for, not the ones they first asked for', f
     $user = $this->createBillableUser();
 
     // They ask for four in the portal...
-    $this->actingAs($user)->postJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($user)->postJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Pro', 'interval' => 'monthly', 'seats' => 4,
     ])->assertOk()->assertJsonPath('checkout.items.0.quantity', 4);
 
@@ -115,7 +115,7 @@ it('follows a seat change Paddle reports later', function () {
 
     $user = $this->createBillableUser();
 
-    $this->actingAs($user)->postJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($user)->postJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Pro', 'interval' => 'monthly', 'seats' => 4,
     ])->assertOk();
 
@@ -134,10 +134,10 @@ it('follows a seat change Paddle reports later', function () {
  */
 function proBilledPerSeat(): void
 {
-    config()->set('billkit.billables.user.charge_per_seat', false);
-    config()->set('billkit.billables.user.plans.1.per_seat', true);
+    config()->set('canoe.billables.user.charge_per_seat', false);
+    config()->set('canoe.billables.user.plans.1.per_seat', true);
 
-    app()->forgetInstance(BillKit\Billables\BillableRegistry::class);
+    app()->forgetInstance(Canoe\Billables\BillableRegistry::class);
 }
 
 it('bills seats on a plan that says it is per seat', function () {
@@ -145,7 +145,7 @@ it('bills seats on a plan that says it is per seat', function () {
 
     $user = $this->createBillableUser();
 
-    $this->actingAs($user)->postJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($user)->postJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Pro', 'interval' => 'monthly', 'seats' => 3,
     ])->assertOk()->assertJsonPath('checkout.items.0.quantity', 3);
 });
@@ -155,11 +155,11 @@ it('refuses seats on a plan beside it that is not', function () {
 
     $user = $this->createBillableUser();
 
-    $this->actingAs($user)->postJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($user)->postJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Starter', 'interval' => 'monthly', 'seats' => 3,
     ])->assertStatus(422)->assertJsonValidationErrors('seats');
 
-    $offering = BillKit::billable('user')->plans()->find(BillingInterval::Monthly, 'Starter');
+    $offering = Canoe::billable('user')->plans()->find(BillingInterval::Monthly, 'Starter');
 
     expect(fn () => app(SubscriptionService::class)->subscribe($user, $offering, 3))
         ->toThrow(BillingException::class);
@@ -167,12 +167,12 @@ it('refuses seats on a plan beside it that is not', function () {
 
 it('lets a plan opt out of per-seat billing its billable has on', function () {
     $this->billPerSeat();
-    config()->set('billkit.billables.user.plans.0.per_seat', false);
-    app()->forgetInstance(BillKit\Billables\BillableRegistry::class);
+    config()->set('canoe.billables.user.plans.0.per_seat', false);
+    app()->forgetInstance(Canoe\Billables\BillableRegistry::class);
 
     $user = $this->createBillableUser();
 
-    $this->actingAs($user)->postJson('/'.BillKit::path().'/subscription', [
+    $this->actingAs($user)->postJson('/'.Canoe::path().'/subscription', [
         'plan' => 'Starter', 'interval' => 'monthly', 'seats' => 3,
     ])->assertStatus(422)->assertJsonValidationErrors('seats');
 });

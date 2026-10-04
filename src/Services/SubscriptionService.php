@@ -1,18 +1,18 @@
 <?php
 
-namespace BillKit\Services;
+namespace Canoe\Services;
 
-use BillKit\BillKit;
-use BillKit\Contracts\Billable;
-use BillKit\Contracts\Repositories\SubscriptionRepository;
-use BillKit\Contracts\Services\CheckoutService;
-use BillKit\Contracts\Services\SubscriptionService as SubscriptionServiceContract;
-use BillKit\Enums\CancellationTiming;
-use BillKit\Enums\SubscriptionStatus;
-use BillKit\Exceptions\BillingException;
-use BillKit\Exceptions\PaddleRequestFailed;
-use BillKit\Paddle\PaddleGateway;
-use BillKit\Plans\PlanOffering;
+use Canoe\Canoe;
+use Canoe\Contracts\Billable;
+use Canoe\Contracts\Repositories\SubscriptionRepository;
+use Canoe\Contracts\Services\CheckoutService;
+use Canoe\Contracts\Services\SubscriptionService as SubscriptionServiceContract;
+use Canoe\Enums\CancellationTiming;
+use Canoe\Enums\SubscriptionStatus;
+use Canoe\Exceptions\BillingException;
+use Canoe\Exceptions\PaddleRequestFailed;
+use Canoe\Paddle\PaddleGateway;
+use Canoe\Plans\PlanOffering;
 use Laravel\Paddle\Subscription;
 
 class SubscriptionService implements SubscriptionServiceContract
@@ -40,7 +40,7 @@ class SubscriptionService implements SubscriptionServiceContract
 
     public function eligibleForTrial(Billable $billable): bool
     {
-        if (! BillKit::configurationFor($billable)?->allowsTrials()) {
+        if (! Canoe::configurationFor($billable)?->allowsTrials()) {
             return false;
         }
 
@@ -74,7 +74,7 @@ class SubscriptionService implements SubscriptionServiceContract
         $this->assertSeatsOffered($billable, $offering, $seats);
 
         return PaddleRequestFailed::translating(
-            __('billkit::messages.paddle.checkout'),
+            __('canoe::messages.paddle.checkout'),
             fn () => $this->checkout->sessionFor($billable, $offering, $seats, $this->eligibleForTrial($billable)),
         );
     }
@@ -108,11 +108,11 @@ class SubscriptionService implements SubscriptionServiceContract
         $priceId = $staying ? $currentPriceId : $offering->priceId;
 
         PaddleRequestFailed::translating(
-            __('billkit::messages.paddle.change_plan'),
+            __('canoe::messages.paddle.change_plan'),
             fn () => $this->paddle->swap(
                 $subscription,
                 $seats === null ? [$priceId] : [$priceId => max(1, $seats)],
-                BillKit::prorates()->value,
+                Canoe::prorates()->value,
             ),
         );
     }
@@ -130,7 +130,7 @@ class SubscriptionService implements SubscriptionServiceContract
      */
     public function cancel(Billable $billable, ?CancellationTiming $timing = null): void
     {
-        $policy = BillKit::cancellationPolicy();
+        $policy = Canoe::cancellationPolicy();
 
         $timing ??= $policy->default();
 
@@ -147,7 +147,7 @@ class SubscriptionService implements SubscriptionServiceContract
         }
 
         PaddleRequestFailed::translating(
-            __('billkit::messages.paddle.cancel'),
+            __('canoe::messages.paddle.cancel'),
             fn () => $this->paddle->cancel($subscription, $timing->isImmediate()),
         );
     }
@@ -194,7 +194,7 @@ class SubscriptionService implements SubscriptionServiceContract
      */
     public function pause(Billable $billable): void
     {
-        $policy = BillKit::pausePolicy();
+        $policy = Canoe::pausePolicy();
 
         if (! $policy->allowsPausing()) {
             throw BillingException::pausingNotOffered();
@@ -219,7 +219,7 @@ class SubscriptionService implements SubscriptionServiceContract
         }
 
         PaddleRequestFailed::translating(
-            __('billkit::messages.paddle.pause'),
+            __('canoe::messages.paddle.pause'),
             fn () => $this->paddle->pause($subscription, $policy->isImmediate()),
         );
     }
@@ -241,7 +241,7 @@ class SubscriptionService implements SubscriptionServiceContract
 
         if ($subscription?->paused() || $subscription?->onPausedGracePeriod()) {
             PaddleRequestFailed::translating(
-                __('billkit::messages.paddle.resume'),
+                __('canoe::messages.paddle.resume'),
                 fn () => $this->paddle->resume($subscription),
             );
 
@@ -253,7 +253,7 @@ class SubscriptionService implements SubscriptionServiceContract
         }
 
         PaddleRequestFailed::translating(
-            __('billkit::messages.paddle.resume'),
+            __('canoe::messages.paddle.resume'),
             fn () => $this->paddle->stopCancelation($subscription),
         );
     }
@@ -265,9 +265,9 @@ class SubscriptionService implements SubscriptionServiceContract
      * that was billing it beforehand is canceled so it is never charged
      * for two plans at once.
      *
-     * Only BillKit's own subscription is settled. The application may sell
+     * Only Canoe's own subscription is settled. The application may sell
      * others through Cashier under a type of its own — an add-on, say — and
-     * those neither end the wait on a BillKit checkout nor cancel the plan,
+     * those neither end the wait on a Canoe checkout nor cancel the plan,
      * and the plan never cancels them.
      *
      * A failure is left to propagate. Swallowing one would leave the
@@ -299,7 +299,7 @@ class SubscriptionService implements SubscriptionServiceContract
      */
     protected function assertSeatsOffered(Billable $billable, PlanOffering $offering, ?int $seats): void
     {
-        $perSeat = (bool) BillKit::configurationFor($billable)?->chargesPerSeat($offering);
+        $perSeat = (bool) Canoe::configurationFor($billable)?->chargesPerSeat($offering);
 
         if ($seats !== null && $seats > 1 && ! $perSeat) {
             throw BillingException::seatsNotOffered();
@@ -314,6 +314,6 @@ class SubscriptionService implements SubscriptionServiceContract
      */
     protected function assertEligible(Billable $billable, PlanOffering $offering): void
     {
-        BillKit::configurationFor($billable)?->validatePlanEligibility($billable, $offering);
+        Canoe::configurationFor($billable)?->validatePlanEligibility($billable, $offering);
     }
 }

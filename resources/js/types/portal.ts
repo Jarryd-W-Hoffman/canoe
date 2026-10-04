@@ -9,10 +9,10 @@ import type { Lines } from "../lib/i18n";
  * drifting apart; these types keep the client honest about what it was sent.
  */
 
-/** BillKit\Enums\BillingInterval */
+/** Canoe\Enums\BillingInterval */
 export type BillingInterval = "monthly" | "yearly";
 
-/** BillKit\Enums\PortalState */
+/** Canoe\Enums\PortalState */
 export type PortalState =
   | "none"
   | "pending"
@@ -23,7 +23,7 @@ export type PortalState =
   | "onGracePeriod"
   | "onPausedGracePeriod";
 
-/** BillKit\Enums\ProrationBehavior */
+/** Canoe\Enums\ProrationBehavior */
 export type ProrationBehavior =
   | "prorated_immediately"
   | "prorated_next_billing_period"
@@ -31,16 +31,16 @@ export type ProrationBehavior =
   | "full_next_billing_period"
   | "do_not_bill";
 
-/** BillKit\Enums\CancellationPolicy */
+/** Canoe\Enums\CancellationPolicy */
 export type CancellationPolicy = "end_of_period" | "immediately" | "customer_choice";
 
-/** BillKit\Enums\CancellationTiming */
+/** Canoe\Enums\CancellationTiming */
 export type CancellationTiming = "end_of_period" | "immediately";
 
-/** BillKit\Enums\PausePolicy */
+/** Canoe\Enums\PausePolicy */
 export type PausePolicy = "off" | "end_of_period" | "immediately";
 
-/** A plan card: BillKit\Portal\OfferingPresenter::present() */
+/** A plan card: Canoe\Portal\OfferingPresenter::present() */
 export interface Plan {
   name: string;
   interval: BillingInterval;
@@ -94,21 +94,21 @@ export interface CreditBreakdown {
   coveredByCredit: boolean;
 }
 
-/** BillKit\Services\PortalService::presentNextPayment() */
+/** Canoe\Services\PortalService::presentNextPayment() */
 export interface NextPayment extends CreditBreakdown {
   amount: string | null;
   currency: string | null;
   date: string | null;
 }
 
-/** BillKit\Services\PortalService::payment() */
+/** Canoe\Services\PortalService::payment() */
 export interface LastPayment {
   amount: string;
   currency: string;
   date: string;
 }
 
-/** BillKit\Portal\PaymentMethod::toArray() */
+/** Canoe\Portal\PaymentMethod::toArray() */
 export interface PaymentMethod {
   hasPaymentMethod: boolean;
   type: string | null;
@@ -118,13 +118,13 @@ export interface PaymentMethod {
   email: string | null;
 }
 
-/** BillKit\Portal\AccountCredit::toArray() */
+/** Canoe\Portal\AccountCredit::toArray() */
 export interface AccountCreditBalance {
   amount: string;
   currency: string;
 }
 
-/** BillKit\Portal\InvoicePresenter::present() */
+/** Canoe\Portal\InvoicePresenter::present() */
 export interface InvoiceRow {
   upcoming?: false;
   number: string | null;
@@ -135,7 +135,7 @@ export interface InvoiceRow {
   downloadUrl: string;
 }
 
-/** BillKit\Portal\UpcomingInvoice::toListRow() */
+/** Canoe\Portal\UpcomingInvoice::toListRow() */
 export interface UpcomingInvoiceRow extends CreditBreakdown {
   upcoming: true;
   startsAt: string | null;
@@ -143,7 +143,7 @@ export interface UpcomingInvoiceRow extends CreditBreakdown {
   due: string | null;
 }
 
-/** BillKit\Portal\UpcomingInvoice::toArray() */
+/** Canoe\Portal\UpcomingInvoice::toArray() */
 export interface UpcomingInvoice extends CreditBreakdown {
   startsAt: string | null;
   endsAt: string | null;
@@ -162,7 +162,7 @@ export interface Paginator<T> {
   path: string;
 }
 
-/** BillKit\Services\PortalService::routesFor() */
+/** Canoe\Services\PortalService::routesFor() */
 export interface PortalRoutes {
   status: string;
   subscribe: string;
@@ -174,20 +174,20 @@ export interface PortalRoutes {
   pendingCheckout: string;
 }
 
-/** What the status endpoint answers: BillKit\Services\PortalService::statusFor() */
+/** What the status endpoint answers: Canoe\Services\PortalService::statusFor() */
 export interface CheckoutStatus {
   pending: boolean;
   subscribed: boolean;
 }
 
-/** BillKit\BillKit::paddleConfiguration() */
+/** Canoe\Canoe::paddleConfiguration() */
 export interface PaddleConfiguration {
   environment: "sandbox" | "production";
   token: string | null;
 }
 
 /**
- * The portal page's own props: BillKit\Services\PortalService::stateFor().
+ * The portal page's own props: Canoe\Services\PortalService::stateFor().
  *
  * The optional ones are deferred. They are missing from the first render
  * and arrive once the client has asked Paddle for them.
@@ -224,7 +224,7 @@ export interface PortalProps {
 
 /**
  * The props shared with every portal page:
- * BillKit\Http\Middleware\HandleBillKitInertiaRequests::share().
+ * Canoe\Http\Middleware\HandleCanoeInertiaRequests::share().
  */
 export interface SharedProps {
   brand: {
@@ -238,7 +238,7 @@ export interface SharedProps {
   appName: string;
   /** The application's locale, for formatting dates, money and plurals. */
   locale: string;
-  /** BillKit\BillKit::portalTranslations(), from lang/en/portal.php. */
+  /** Canoe\Canoe::portalTranslations(), from lang/en/portal.php. */
   translations: Lines;
   flash: {
     error: string | null;

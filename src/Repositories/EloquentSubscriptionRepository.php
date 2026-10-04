@@ -1,10 +1,10 @@
 <?php
 
-namespace BillKit\Repositories;
+namespace Canoe\Repositories;
 
-use BillKit\Contracts\Billable;
-use BillKit\Contracts\Repositories\SubscriptionRepository;
-use BillKit\Enums\SubscriptionStatus;
+use Canoe\Contracts\Billable;
+use Canoe\Contracts\Repositories\SubscriptionRepository;
+use Canoe\Enums\SubscriptionStatus;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Payment;
 use Laravel\Paddle\Subscription;

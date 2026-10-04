@@ -1,5 +1,5 @@
 {
-    "name": "jarryd/bill-kit",
+    "name": "jarryd/canoe",
     "description": "A self-contained subscription billing portal for Laravel, powered by Paddle Billing.",
     "keywords": [
         "laravel",
@@ -31,12 +31,12 @@
     },
     "autoload": {
         "psr-4": {
-            "BillKit\\": "src/"
+            "Canoe\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "BillKit\\Tests\\": "tests/"
+            "Canoe\\Tests\\": "tests/"
         }
     },
     "scripts": {
@@ -61,7 +61,7 @@
     "extra": {
         "laravel": {
             "providers": [
-                "BillKit\\BillKitServiceProvider"
+                "Canoe\\CanoeServiceProvider"
             ]
         }
     },

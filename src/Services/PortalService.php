@@ -1,25 +1,25 @@
 <?php
 
-namespace BillKit\Services;
+namespace Canoe\Services;
 
-use BillKit\Billables\BillableConfiguration;
-use BillKit\BillKit;
-use BillKit\Contracts\Billable;
-use BillKit\Contracts\Repositories\SubscriptionRepository;
-use BillKit\Contracts\Services\CheckoutService;
-use BillKit\Contracts\Services\InvoiceService;
-use BillKit\Contracts\Services\PaymentMethodService;
-use BillKit\Contracts\Services\PortalService as PortalServiceContract;
-use BillKit\Contracts\Services\SubscriptionService;
-use BillKit\Enums\BillingInterval;
-use BillKit\Enums\CancellationTiming;
-use BillKit\Enums\PortalState;
-use BillKit\Paddle\PaddleGateway;
-use BillKit\Plans\PlanOffering;
-use BillKit\Portal\AccountCredit;
-use BillKit\Portal\OfferingPresenter;
-use BillKit\Portal\PricePreviews;
-use BillKit\Portal\UpcomingInvoice;
+use Canoe\Billables\BillableConfiguration;
+use Canoe\Canoe;
+use Canoe\Contracts\Billable;
+use Canoe\Contracts\Repositories\SubscriptionRepository;
+use Canoe\Contracts\Services\CheckoutService;
+use Canoe\Contracts\Services\InvoiceService;
+use Canoe\Contracts\Services\PaymentMethodService;
+use Canoe\Contracts\Services\PortalService as PortalServiceContract;
+use Canoe\Contracts\Services\SubscriptionService;
+use Canoe\Enums\BillingInterval;
+use Canoe\Enums\CancellationTiming;
+use Canoe\Enums\PortalState;
+use Canoe\Paddle\PaddleGateway;
+use Canoe\Plans\PlanOffering;
+use Canoe\Portal\AccountCredit;
+use Canoe\Portal\OfferingPresenter;
+use Canoe\Portal\PricePreviews;
+use Canoe\Portal\UpcomingInvoice;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -43,11 +43,11 @@ class PortalService implements PortalServiceContract
      */
     public function stateFor(Billable $billable, Request $request): array
     {
-        $type = BillKit::guessBillableType($billable);
+        $type = Canoe::guessBillableType($billable);
 
         // Guessing the type fails loudly for a model that is not configured,
         // so by here there is always a configuration.
-        $configuration = BillKit::billable($type)
+        $configuration = Canoe::billable($type)
             ?? throw new LogicException("No billable is configured as [{$type}].");
 
         $subscription = $this->subscriptions->for($billable);
@@ -88,17 +88,17 @@ class PortalService implements PortalServiceContract
                 'pausedAt' => $subscription?->paused_at?->toDateTimeString(),
             ],
             'cancellation' => [
-                'policy' => BillKit::cancellationPolicy()->value,
+                'policy' => Canoe::cancellationPolicy()->value,
                 'timings' => array_map(
                     fn (CancellationTiming $timing) => $timing->value,
-                    BillKit::cancellationPolicy()->timings(),
+                    Canoe::cancellationPolicy()->timings(),
                 ),
             ],
             // Whether the customer may pause, and when a pause takes effect.
-            'pausing' => BillKit::pausePolicy()->value,
+            'pausing' => Canoe::pausePolicy()->value,
             // How a plan change is billed, so the portal describes the charge
             // the customer will actually see.
-            'proration' => BillKit::prorates()->value,
+            'proration' => Canoe::prorates()->value,
             'seat' => [
                 'enabled' => $billable->chargePerSeat(),
                 'count' => $billable->seatCount(),
@@ -131,13 +131,13 @@ class PortalService implements PortalServiceContract
             ),
 
             'pendingCheckoutId' => $pendingCheckoutId,
-            'paddle' => BillKit::paddleConfiguration(),
+            'paddle' => Canoe::paddleConfiguration(),
             'routes' => $this->routesFor($billable, $type),
             'dashboardUrl' => $configuration->dashboardUrl(),
-            'termsUrl' => BillKit::termsUrl(),
-            'privacyUrl' => BillKit::privacyUrl(),
-            'brandColor' => BillKit::brandColor(),
-            'brandLogo' => BillKit::brandLogo(),
+            'termsUrl' => Canoe::termsUrl(),
+            'privacyUrl' => Canoe::privacyUrl(),
+            'brandColor' => Canoe::brandColor(),
+            'brandLogo' => Canoe::brandLogo(),
         ];
     }
 
@@ -159,7 +159,7 @@ class PortalService implements PortalServiceContract
      */
     protected function routesFor(Billable $billable, string $type): array
     {
-        $route = fn (string $name) => route('billkit.billable.'.$name, [
+        $route = fn (string $name) => route('canoe.billable.'.$name, [
             'type' => $type,
             'id' => $billable->getKey(),
         ]);

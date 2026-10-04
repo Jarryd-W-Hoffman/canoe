@@ -1,4 +1,4 @@
-# Keeps BillKit's dependencies, and the tools that build and test it, current.
+# Keeps Canoe's dependencies, and the tools that build and test it, current.
 #
 # Minor and patch updates are grouped into one pull request per ecosystem a
 # week; a new major version gets a pull request of its own, since it is the
@@ -8,7 +8,7 @@
 version: 2
 
 updates:
-  # BillKit is a library, installed into applications that resolve its
+  # Canoe is a library, installed into applications that resolve its
   # dependencies themselves, so it keeps no Composer lock. Widening lets a
   # new major version in beside the ones already supported, rather than
   # raising the floor and dropping them; CI tests both ends of each range.

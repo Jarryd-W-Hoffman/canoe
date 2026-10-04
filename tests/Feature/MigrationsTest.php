@@ -3,14 +3,14 @@
 use Illuminate\Support\Facades\Schema;
 
 /**
- * BillKit's migrations add columns to the customers table Cashier creates.
+ * Canoe's migrations add columns to the customers table Cashier creates.
  *
  * Cashier Paddle only publishes its migrations, it never runs them, so an
- * application can reach BillKit's before that table exists. A migration
+ * application can reach Canoe's before that table exists. A migration
  * that skipped itself there would still be recorded as run, and the
  * columns it owed would never arrive.
  */
-function billKitMigration(string $name): object
+function canoeMigration(string $name): object
 {
     return require __DIR__.'/../../database/migrations/'.$name.'.php';
 }
@@ -23,25 +23,25 @@ dataset('migrations', [
 it('refuses to run before Cashier has created the customers table', function (string $name) {
     Schema::drop('customers');
 
-    expect(fn () => billKitMigration($name)->up())
+    expect(fn () => canoeMigration($name)->up())
         ->toThrow(RuntimeException::class, 'php artisan vendor:publish --tag="cashier-migrations"');
 })->with('migrations');
 
 it('runs again without failing on a column that is already there', function (string $name) {
-    billKitMigration($name)->up();
+    canoeMigration($name)->up();
 
     expect(Schema::hasColumns('customers', ['pending_checkout_id', 'pending_checkout_at']))->toBeTrue();
 })->with('migrations');
 
 it('rolls back and forward again', function () {
-    billKitMigration('2026_09_26_000001_add_pending_checkout_at_to_customers_table')->down();
-    billKitMigration('2026_09_06_000001_add_pending_checkout_id_to_customers_table')->down();
+    canoeMigration('2026_09_26_000001_add_pending_checkout_at_to_customers_table')->down();
+    canoeMigration('2026_09_06_000001_add_pending_checkout_id_to_customers_table')->down();
 
     expect(Schema::hasColumn('customers', 'pending_checkout_id'))->toBeFalse()
         ->and(Schema::hasColumn('customers', 'pending_checkout_at'))->toBeFalse();
 
-    billKitMigration('2026_09_06_000001_add_pending_checkout_id_to_customers_table')->up();
-    billKitMigration('2026_09_26_000001_add_pending_checkout_at_to_customers_table')->up();
+    canoeMigration('2026_09_06_000001_add_pending_checkout_id_to_customers_table')->up();
+    canoeMigration('2026_09_26_000001_add_pending_checkout_at_to_customers_table')->up();
 
     expect(Schema::hasColumns('customers', ['pending_checkout_id', 'pending_checkout_at']))->toBeTrue();
 });
@@ -49,7 +49,7 @@ it('rolls back and forward again', function () {
 it('rolls back quietly when there is nothing to roll back', function (string $name) {
     Schema::drop('customers');
 
-    billKitMigration($name)->down();
+    canoeMigration($name)->down();
 
     expect(Schema::hasTable('customers'))->toBeFalse();
 })->with('migrations');

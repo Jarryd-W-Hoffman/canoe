@@ -1,33 +1,33 @@
 <?php
 
-namespace BillKit\Http\Middleware;
+namespace Canoe\Http\Middleware;
 
-use BillKit\BillKit;
+use Canoe\Canoe;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
 /**
  * Serves the billing portal as a self-contained Inertia application.
  *
- * BillKit ships its own root template, its own compiled bundle and its
- * own asset version, and this middleware is applied only to BillKit's
+ * Canoe ships its own root template, its own compiled bundle and its
+ * own asset version, and this middleware is applied only to Canoe's
  * routes. An application that already runs Inertia keeps its own root
  * view and shared props everywhere else; an application that has never
  * heard of Inertia needs no setup of its own.
  */
-class HandleBillKitInertiaRequests extends Middleware
+class HandleCanoeInertiaRequests extends Middleware
 {
     /**
      * The root template the portal is rendered into.
      */
-    protected $rootView = 'billkit::app';
+    protected $rootView = 'canoe::app';
 
     /**
      * The asset version, so a deployed bundle invalidates stale pages.
      */
     public function version(Request $request): ?string
     {
-        return BillKit::assetVersion();
+        return Canoe::assetVersion();
     }
 
     /**
@@ -39,17 +39,17 @@ class HandleBillKitInertiaRequests extends Middleware
     {
         return [
             'brand' => [
-                'color' => BillKit::brandColor(),
-                'logo' => BillKit::brandLogo(),
-                'logoDark' => BillKit::brandLogoDark(),
-                'display' => BillKit::brandDisplay(),
+                'color' => Canoe::brandColor(),
+                'logo' => Canoe::brandLogo(),
+                'logoDark' => Canoe::brandLogoDark(),
+                'display' => Canoe::brandDisplay(),
             ],
-            'paddle' => BillKit::paddleConfiguration(),
+            'paddle' => Canoe::paddleConfiguration(),
             'appName' => config('app.name', 'Billing'),
             'locale' => app()->getLocale(),
-            'translations' => fn () => BillKit::portalTranslations(),
+            'translations' => fn () => Canoe::portalTranslations(),
             'flash' => [
-                'error' => fn () => $request->session()->get('billkit_error'),
+                'error' => fn () => $request->session()->get('canoe_error'),
             ],
         ];
     }

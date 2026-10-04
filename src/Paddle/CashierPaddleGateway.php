@@ -1,8 +1,8 @@
 <?php
 
-namespace BillKit\Paddle;
+namespace Canoe\Paddle;
 
-use BillKit\Contracts\Billable;
+use Canoe\Contracts\Billable;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Cashier;

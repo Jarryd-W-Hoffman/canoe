@@ -1,6 +1,6 @@
 <?php
 
-use BillKit\BillKit;
+use Canoe\Canoe;
 
 /**
  * A pending checkout is cleared by a Paddle webhook. When one is lost —
@@ -33,7 +33,7 @@ it('waits on a checkout Paddle has only just been told about', function () {
 });
 
 it('gives up on a checkout no webhook ever confirmed', function () {
-    config(['billkit.pending_checkout_ttl' => 600]);
+    config(['canoe.pending_checkout_ttl' => 600]);
 
     waitOnCheckout($this->user, now()->subMinutes(11)->toDateTimeString());
 
@@ -44,7 +44,7 @@ it('gives up on a checkout no webhook ever confirmed', function () {
 });
 
 it('keeps waiting right up to the expiry', function () {
-    config(['billkit.pending_checkout_ttl' => 600]);
+    config(['canoe.pending_checkout_ttl' => 600]);
 
     waitOnCheckout($this->user, now()->subMinutes(9)->toDateTimeString());
 
@@ -63,7 +63,7 @@ it('treats a wait recorded before the column existed as over', function () {
 });
 
 it('waits indefinitely when the expiry is switched off', function () {
-    config(['billkit.pending_checkout_ttl' => 0]);
+    config(['canoe.pending_checkout_ttl' => 0]);
 
     waitOnCheckout($this->user, now()->subYear()->toDateTimeString());
 
@@ -72,18 +72,18 @@ it('waits indefinitely when the expiry is switched off', function () {
 });
 
 it('stops the status endpoint reporting a stale wait', function () {
-    config(['billkit.pending_checkout_ttl' => 600]);
+    config(['canoe.pending_checkout_ttl' => 600]);
 
     waitOnCheckout($this->user, now()->subHour()->toDateTimeString());
 
-    $this->actingAs($this->user)->getJson('/'.BillKit::path().'/status')
+    $this->actingAs($this->user)->getJson('/'.Canoe::path().'/status')
         ->assertOk()
         ->assertJsonPath('pending', false);
 });
 
 it('records when the wait began', function () {
     $this->actingAs($this->user)
-        ->postJson('/'.BillKit::path().'/pending-checkout', ['checkout_id' => 'chk_new'])
+        ->postJson('/'.Canoe::path().'/pending-checkout', ['checkout_id' => 'chk_new'])
         ->assertOk();
 
     $customer = $this->user->customer->fresh();
@@ -95,7 +95,7 @@ it('records when the wait began', function () {
 it('clears the timestamp along with the checkout', function () {
     waitOnCheckout($this->user);
 
-    app(\BillKit\Contracts\Services\CheckoutService::class)->clearPending($this->user);
+    app(\Canoe\Contracts\Services\CheckoutService::class)->clearPending($this->user);
 
     $customer = $this->user->customer->fresh();
 
@@ -117,7 +117,7 @@ it('ignores a checkout reported after the webhook already landed', function () {
     $this->createSubscription($this->user);
 
     $this->actingAs($this->user)
-        ->postJson('/'.BillKit::path().'/pending-checkout', ['checkout_id' => 'chk_late'])
+        ->postJson('/'.Canoe::path().'/pending-checkout', ['checkout_id' => 'chk_late'])
         ->assertOk();
 
     expect($this->user->customer->fresh()->pending_checkout_id)->toBeNull();
@@ -139,7 +139,7 @@ it('reports the wait as over to a polling portal once subscribed', function () {
 
     $this->createSubscription($this->user);
 
-    $this->actingAs($this->user)->getJson('/'.BillKit::path().'/status')
+    $this->actingAs($this->user)->getJson('/'.Canoe::path().'/status')
         ->assertOk()
         ->assertJsonPath('pending', false)
         ->assertJsonPath('subscribed', true);

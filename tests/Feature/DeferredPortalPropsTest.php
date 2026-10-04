@@ -3,7 +3,7 @@
 use Illuminate\Support\Facades\Http;
 
 /**
- * The portal renders from what BillKit holds locally plus one pricing call,
+ * The portal renders from what Canoe holds locally plus one pricing call,
  * and defers everything else it needs from Paddle, so the page no longer
  * waits on a string of API round trips before it can paint.
  */

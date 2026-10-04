@@ -1,6 +1,6 @@
 <?php
 
-use BillKit\Plans\FeatureList;
+use Canoe\Plans\FeatureList;
 
 it('separates the features a plan includes from the ones it does not', function () {
     $features = FeatureList::fromConfig(['Unlimited projects', '--Priority support']);

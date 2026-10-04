@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 /**
  * What the portal says, in the application's language.
  *
- * The server sends its "billkit::portal" translations with the page, merged
+ * The server sends its "canoe::portal" translations with the page, merged
  * over English, and the app hands them here once as it boots. Lines are
  * looked up by the same dotted keys as Laravel's, with the same ":name"
  * placeholders, so a translation is written exactly as it would be for any

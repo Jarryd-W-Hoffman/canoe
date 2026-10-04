@@ -1,9 +1,9 @@
 <?php
 
-namespace BillKit\Tests;
+namespace Canoe\Tests;
 
-use BillKit\Contracts\Billable;
-use BillKit\HasBilling;
+use Canoe\Contracts\Billable;
+use Canoe\HasBilling;
 use Illuminate\Database\Eloquent\Model;
 
 class Team extends Model implements Billable

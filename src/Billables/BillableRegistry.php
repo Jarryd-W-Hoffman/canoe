@@ -1,10 +1,10 @@
 <?php
 
-namespace BillKit\Billables;
+namespace Canoe\Billables;
 
-use BillKit\Contracts\Billable;
-use BillKit\HasBilling;
-use BillKit\Plans\PlanInventory;
+use Canoe\Contracts\Billable;
+use Canoe\HasBilling;
+use Canoe\Plans\PlanInventory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use RuntimeException;
@@ -32,7 +32,7 @@ class BillableRegistry
     protected function discover(): Collection
     {
         /** @var array<string, array<string, mixed>> $billables */
-        $billables = config('billkit.billables', []);
+        $billables = config('canoe.billables', []);
 
         return collect($billables)
             ->each(fn (array $configuration, string $type) => $this->assertBillable($configuration['model'], $type))
@@ -59,7 +59,7 @@ class BillableRegistry
         }
 
         throw new RuntimeException(sprintf(
-            'The billable [%s] configured for [billkit.billables.%s] must implement [%s]. %s',
+            'The billable [%s] configured for [canoe.billables.%s] must implement [%s]. %s',
             $model,
             $type,
             Billable::class,
@@ -144,7 +144,7 @@ class BillableRegistry
     public function guessBillableType(Billable|Model $model): string
     {
         return $this->billableTypeForModel($model) ?? throw new RuntimeException(
-            'Unable to determine the BillKit billable type for ['.$model::class.'].'
+            'Unable to determine the Canoe billable type for ['.$model::class.'].'
         );
     }
 

@@ -8,7 +8,7 @@
 
 /**
  * The options Paddle.Checkout.open() is called with. The server builds
- * these (BillKit\Services\CheckoutService::sessionFor()), so the client
+ * these (Canoe\Services\CheckoutService::sessionFor()), so the client
  * passes them through untouched.
  */
 export type PaddleCheckoutOptions = Record<string, unknown>;

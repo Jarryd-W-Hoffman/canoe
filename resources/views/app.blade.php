@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title inertia>{{ config('app.name', 'Billing') }} &mdash; {{ __('billkit::portal.title') }}</title>
+    <title inertia>{{ config('app.name', 'Billing') }} &mdash; {{ __('canoe::portal.title') }}</title>
 
     <style>
-        :root { --billkit-brand: {{ \BillKit\BillKit::brandColor() }}; }
+        :root { --canoe-brand: {{ \Canoe\Canoe::brandColor() }}; }
     </style>
 
-    <link rel="stylesheet" href="{{ \BillKit\BillKit::asset('billkit.css') }}">
+    <link rel="stylesheet" href="{{ \Canoe\Canoe::asset('canoe.css') }}">
 
     @inertiaHead
 </head>
@@ -31,12 +31,12 @@
     --}}
     <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
     <script>
-        @if (\BillKit\BillKit::paddleConfiguration()['environment'] === 'sandbox')
+        @if (\Canoe\Canoe::paddleConfiguration()['environment'] === 'sandbox')
             Paddle.Environment.set('sandbox');
         @endif
 
         Paddle.Initialize({
-            token: @json(\BillKit\BillKit::paddleConfiguration()['token']),
+            token: @json(\Canoe\Canoe::paddleConfiguration()['token']),
             // Paddle calls this with a single { name, data } object.
             eventCallback: function (event) {
                 window.dispatchEvent(
@@ -46,6 +46,6 @@
         });
     </script>
 
-    <script type="module" src="{{ \BillKit\BillKit::asset('billkit.js') }}"></script>
+    <script type="module" src="{{ \Canoe\Canoe::asset('canoe.js') }}"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
 <?php
 
-namespace BillKit\Portal;
+namespace Canoe\Portal;
 
-use BillKit\Contracts\Billable;
-use BillKit\Paddle\PaddleGateway;
-use BillKit\Plans\PlanInventory;
+use Canoe\Contracts\Billable;
+use Canoe\Paddle\PaddleGateway;
+use Canoe\Plans\PlanInventory;
 use Illuminate\Support\Collection;
 
 /**

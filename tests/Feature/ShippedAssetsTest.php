@@ -1,7 +1,7 @@
 <?php
 
 /**
- * BillKit ships its portal compiled.
+ * Canoe ships its portal compiled.
  *
  * A host installs the package and serves the portal without needing Node,
  * a build step, or a frontend stack of its own, so the bundle is part of
@@ -10,20 +10,20 @@
  */
 function shippedAsset(string $path): string
 {
-    return __DIR__.'/../../public/vendor/billkit/'.$path;
+    return __DIR__.'/../../public/vendor/canoe/'.$path;
 }
 
 it('ships the compiled portal bundle', function () {
-    expect(shippedAsset('billkit.js'))->toBeFile();
+    expect(shippedAsset('canoe.js'))->toBeFile();
 
-    expect(filesize(shippedAsset('billkit.js')))
+    expect(filesize(shippedAsset('canoe.js')))
         ->toBeGreaterThan(50_000, 'The portal bundle looks truncated.');
 });
 
 it('ships the compiled portal stylesheet', function () {
-    expect(shippedAsset('billkit.css'))->toBeFile();
+    expect(shippedAsset('canoe.css'))->toBeFile();
 
-    expect(filesize(shippedAsset('billkit.css')))
+    expect(filesize(shippedAsset('canoe.css')))
         ->toBeGreaterThan(1_000, 'The portal stylesheet looks truncated.');
 });
 
@@ -38,7 +38,7 @@ it('versions the shipped assets by what they contain', function () {
     // The same hash `npm run build` records, so a bundle rebuilt without
     // its manifest, or a manifest edited by hand, fails here.
     $hash = substr(hash('sha256',
-        file_get_contents(shippedAsset('billkit.js')).file_get_contents(shippedAsset('billkit.css'))
+        file_get_contents(shippedAsset('canoe.js')).file_get_contents(shippedAsset('canoe.css'))
     ), 0, 16);
 
     expect(json_decode(file_get_contents(shippedAsset('manifest.json')), true)['version'])
@@ -46,23 +46,23 @@ it('versions the shipped assets by what they contain', function () {
 });
 
 it('bundles the portal page rather than expecting the host to build it', function () {
-    $bundle = file_get_contents(shippedAsset('billkit.js'));
+    $bundle = file_get_contents(shippedAsset('canoe.js'));
 
-    expect($bundle)->toContain('BillKit has no page named');
+    expect($bundle)->toContain('Canoe has no page named');
 });
 
 it('publishes the compiled assets and the source they are built from', function () {
-    $provider = new BillKit\BillKitServiceProvider(app());
+    $provider = new Canoe\CanoeServiceProvider(app());
 
     $provider->boot();
 
     $groups = Illuminate\Support\ServiceProvider::$publishGroups;
 
-    expect($groups)->toHaveKeys(['billkit-assets', 'billkit-source', 'billkit-views']);
+    expect($groups)->toHaveKeys(['canoe-assets', 'canoe-source', 'canoe-views']);
 
-    expect(collect($groups['billkit-assets'])->keys()->first())
-        ->toContain('public/vendor/billkit');
+    expect(collect($groups['canoe-assets'])->keys()->first())
+        ->toContain('public/vendor/canoe');
 
-    expect(collect($groups['billkit-source'])->keys()->first())
+    expect(collect($groups['canoe-source'])->keys()->first())
         ->toContain('resources/js');
 });

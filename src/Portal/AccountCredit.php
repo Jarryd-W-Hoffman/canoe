@@ -1,6 +1,6 @@
 <?php
 
-namespace BillKit\Portal;
+namespace Canoe\Portal;
 
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Arr;

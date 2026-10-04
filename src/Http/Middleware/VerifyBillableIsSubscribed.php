@@ -1,10 +1,10 @@
 <?php
 
-namespace BillKit\Http\Middleware;
+namespace Canoe\Http\Middleware;
 
-use BillKit\BillKit;
-use BillKit\Contracts\Billable;
-use BillKit\Contracts\Services\SubscriptionService;
+use Canoe\Canoe;
+use Canoe\Contracts\Billable;
+use Canoe\Contracts\Services\SubscriptionService;
 use Closure;
 use Illuminate\Http\Request;
 use RuntimeException;
@@ -15,8 +15,8 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * A billable whose renewal payment failed is past due: still subscribed,
  * while Paddle retries the payment, but not paid up. Whether it keeps
- * access meanwhile is the application's call (billkit.past_due_access);
- * either way the answer here is BillKit's own, not Cashier's global
+ * access meanwhile is the application's call (canoe.past_due_access);
+ * either way the answer here is Canoe's own, not Cashier's global
  * $deactivatePastDue, so it cannot change behind the application's back.
  * A billable turned away is sent to its own portal with the reason, where
  * it can subscribe or fix its payment method.
@@ -44,7 +44,7 @@ class VerifyBillableIsSubscribed
      */
     public function handle(Request $request, Closure $next, ?string $type = null): Response
     {
-        $configuration = BillKit::billable($type ?: null);
+        $configuration = Canoe::billable($type ?: null);
 
         if (is_null($configuration)) {
             throw new RuntimeException(
@@ -55,21 +55,21 @@ class VerifyBillableIsSubscribed
         $billable = $configuration->resolve($request);
 
         if (! $billable) {
-            return redirect()->guest(BillKit::pathUrl());
+            return redirect()->guest(Canoe::pathUrl());
         }
 
         if ($this->subscriptions->isPastDue($billable)) {
-            return $this->strict || ! BillKit::allowsPastDueAccess()
-                ? $this->turnAway($request, $billable, 'past_due', __('billkit::messages.guard.past_due'))
+            return $this->strict || ! Canoe::allowsPastDueAccess()
+                ? $this->turnAway($request, $billable, 'past_due', __('canoe::messages.guard.past_due'))
                 : $next($request);
         }
 
         if ($this->subscriptions->isPaused($billable)) {
-            return $this->turnAway($request, $billable, 'paused', __('billkit::messages.guard.paused'));
+            return $this->turnAway($request, $billable, 'paused', __('canoe::messages.guard.paused'));
         }
 
         if (! $this->subscriptions->isSubscribed($billable)) {
-            return $this->turnAway($request, $billable, 'not_subscribed', __('billkit::messages.guard.not_subscribed'));
+            return $this->turnAway($request, $billable, 'not_subscribed', __('canoe::messages.guard.not_subscribed'));
         }
 
         return $next($request);
@@ -85,10 +85,10 @@ class VerifyBillableIsSubscribed
         }
 
         return redirect()
-            ->guest(route(BillKit::portalRouteName(), [
-                'type' => BillKit::guessBillableType($billable),
+            ->guest(route(Canoe::portalRouteName(), [
+                'type' => Canoe::guessBillableType($billable),
                 'id' => $billable->getKey(),
             ]))
-            ->with('billkit_error', $message);
+            ->with('canoe_error', $message);
     }
 }

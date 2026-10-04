@@ -1,8 +1,8 @@
 <?php
 
-namespace BillKit\Contracts\Repositories;
+namespace Canoe\Contracts\Repositories;
 
-use BillKit\Contracts\Billable;
+use Canoe\Contracts\Billable;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Transaction;
 

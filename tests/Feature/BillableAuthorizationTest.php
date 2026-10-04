@@ -1,13 +1,13 @@
 <?php
 
-use BillKit\Tests\Team;
-use BillKit\Tests\User;
+use Canoe\Tests\Team;
+use Canoe\Tests\User;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 
 it('denies access to another billable when no authorize callback is configured', function () {
-    config()->set('billkit.billables.user.authorize', null);
+    config()->set('canoe.billables.user.authorize', null);
 
     $owner = $this->createBillableUser();
 
@@ -19,7 +19,7 @@ it('denies access to another billable when no authorize callback is configured',
 });
 
 it('still allows a billable to reach its own portal without an authorize callback', function () {
-    config()->set('billkit.billables.user.authorize', null);
+    config()->set('canoe.billables.user.authorize', null);
 
     $user = $this->createBillableUser();
 
@@ -29,7 +29,7 @@ it('still allows a billable to reach its own portal without an authorize callbac
 });
 
 it('denies invoice downloads for another billable when no authorize callback is configured', function () {
-    config()->set('billkit.billables.user.authorize', null);
+    config()->set('canoe.billables.user.authorize', null);
 
     $owner = $this->createBillableUser();
 
@@ -56,11 +56,11 @@ it('checks the billable type named by the subscribed middleware', function () {
         $table->timestamps();
     });
 
-    config()->set('billkit.billables.team', [
+    config()->set('canoe.billables.team', [
         'model' => Team::class,
         'resolver' => fn ($request) => Team::query()->where('owner_id', $request->user()->getKey())->first(),
         'authorize' => fn ($request, $team) => $request->user()?->getKey() === $team->owner_id,
-        'plans' => config('billkit.billables.user.plans'),
+        'plans' => config('canoe.billables.user.plans'),
     ]);
 
     Route::middleware('subscribed:team')->get('/team-protected', fn () => 'ok');

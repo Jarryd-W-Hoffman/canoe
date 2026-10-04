@@ -1,9 +1,9 @@
 <?php
 
-namespace BillKit\Repositories;
+namespace Canoe\Repositories;
 
-use BillKit\Contracts\Billable;
-use BillKit\Contracts\Repositories\TransactionRepository;
+use Canoe\Contracts\Billable;
+use Canoe\Contracts\Repositories\TransactionRepository;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Transaction;

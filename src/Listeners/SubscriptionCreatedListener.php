@@ -1,9 +1,9 @@
 <?php
 
-namespace BillKit\Listeners;
+namespace Canoe\Listeners;
 
-use BillKit\Contracts\Billable;
-use BillKit\Contracts\Services\SubscriptionService;
+use Canoe\Contracts\Billable;
+use Canoe\Contracts\Services\SubscriptionService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Laravel\Paddle\Events\SubscriptionCreated;
 

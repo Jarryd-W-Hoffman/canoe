@@ -1,7 +1,7 @@
 <?php
 
-use BillKit\Exceptions\BillingException;
-use BillKit\Exceptions\PaddleRequestFailed;
+use Canoe\Exceptions\BillingException;
+use Canoe\Exceptions\PaddleRequestFailed;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Support\Facades\Log;
 use Laravel\Paddle\Exceptions\PaddleException;

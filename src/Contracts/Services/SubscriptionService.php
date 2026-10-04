@@ -1,11 +1,11 @@
 <?php
 
-namespace BillKit\Contracts\Services;
+namespace Canoe\Contracts\Services;
 
-use BillKit\Contracts\Billable;
-use BillKit\Enums\CancellationTiming;
-use BillKit\Exceptions\BillingException;
-use BillKit\Plans\PlanOffering;
+use Canoe\Contracts\Billable;
+use Canoe\Enums\CancellationTiming;
+use Canoe\Exceptions\BillingException;
+use Canoe\Plans\PlanOffering;
 
 /**
  * The subscription operations the billing portal offers a customer.
@@ -83,8 +83,8 @@ interface SubscriptionService
     public function resume(Billable $billable): void;
 
     /**
-     * Settle a billable onto a newly confirmed BillKit subscription,
-     * cancelling any other BillKit subscription still billing it. A
+     * Settle a billable onto a newly confirmed Canoe subscription,
+     * cancelling any other Canoe subscription still billing it. A
      * subscription of another type is left alone.
      */
     public function settleOnNewSubscription(Billable $billable, \Laravel\Paddle\Subscription $subscription): void;

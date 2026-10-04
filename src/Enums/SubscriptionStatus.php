@@ -1,6 +1,6 @@
 <?php
 
-namespace BillKit\Enums;
+namespace Canoe\Enums;
 
 use Laravel\Paddle\Subscription;
 

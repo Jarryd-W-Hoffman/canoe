@@ -1,8 +1,8 @@
 <?php
 
-namespace BillKit\Plans;
+namespace Canoe\Plans;
 
-use BillKit\Enums\BillingInterval;
+use Canoe\Enums\BillingInterval;
 use Illuminate\Support\Collection;
 
 /**

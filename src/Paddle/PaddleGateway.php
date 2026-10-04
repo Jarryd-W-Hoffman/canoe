@@ -1,8 +1,8 @@
 <?php
 
-namespace BillKit\Paddle;
+namespace Canoe\Paddle;
 
-use BillKit\Contracts\Billable;
+use Canoe\Contracts\Billable;
 use Illuminate\Support\Collection;
 use Laravel\Paddle\Customer;
 use Laravel\Paddle\Payment;
@@ -11,7 +11,7 @@ use Laravel\Paddle\Subscription;
 use Laravel\Paddle\Transaction;
 
 /**
- * Every call BillKit makes to Paddle.
+ * Every call Canoe makes to Paddle.
  *
  * Services reach Paddle only through here, so what talks to Paddle is in
  * one place and can be swapped or faked as a whole.

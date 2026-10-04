@@ -1,6 +1,6 @@
 <?php
 
-namespace BillKit\Http\Requests;
+namespace Canoe\Http\Requests;
 
 /**
  * A request recording the checkout a customer has just completed.

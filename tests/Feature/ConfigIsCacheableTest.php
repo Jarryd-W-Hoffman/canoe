@@ -8,28 +8,28 @@ use Illuminate\Support\Arr;
  * outright, so the shipped config must be plain data and behaviour has to be
  * registered from a service provider instead.
  */
-function billKitConfig(): array
+function canoeConfig(): array
 {
-    return require __DIR__.'/../../config/billkit.php';
+    return require __DIR__.'/../../config/canoe.php';
 }
 
 it('ships a configuration that can be serialized', function () {
-    foreach (Arr::dot(billKitConfig()) as $key => $value) {
+    foreach (Arr::dot(canoeConfig()) as $key => $value) {
         expect($value)->not->toBeInstanceOf(
             Closure::class,
-            "billkit.{$key} is a closure, which breaks config:cache."
+            "canoe.{$key} is a closure, which breaks config:cache."
         );
     }
 });
 
 it('survives being exported the way config:cache exports it', function () {
-    $exported = var_export(billKitConfig(), true);
+    $exported = var_export(canoeConfig(), true);
 
     expect(eval("return {$exported};"))->toBeArray();
 });
 
 it('describes a billable with data alone', function () {
-    $billable = billKitConfig()['billables']['user'];
+    $billable = canoeConfig()['billables']['user'];
 
     expect($billable)->toHaveKeys(['model', 'plans'])
         ->and($billable)->not->toHaveKey('resolver')
@@ -38,9 +38,9 @@ it('describes a billable with data alone', function () {
 });
 
 it('bills the authenticated user without a configured resolver', function () {
-    config()->set('billkit.billables.user', [
-        'model' => BillKit\Tests\User::class,
-        'plans' => config('billkit.billables.user.plans'),
+    config()->set('canoe.billables.user', [
+        'model' => Canoe\Tests\User::class,
+        'plans' => config('canoe.billables.user.plans'),
     ]);
 
     $user = $this->createBillableUser();
@@ -51,15 +51,15 @@ it('bills the authenticated user without a configured resolver', function () {
 });
 
 it('still accepts callbacks registered from a service provider', function () {
-    config()->set('billkit.billables.user', [
-        'model' => BillKit\Tests\User::class,
-        'plans' => config('billkit.billables.user.plans'),
+    config()->set('canoe.billables.user', [
+        'model' => Canoe\Tests\User::class,
+        'plans' => config('canoe.billables.user.plans'),
     ]);
 
     $owner = $this->createBillableUser();
     $other = $this->createBillableUser(['email' => 'other@example.com']);
 
-    BillKit\BillKit::billable(BillKit\Tests\User::class)
+    Canoe\Canoe::billable(Canoe\Tests\User::class)
         ->authorizeUsing(fn ($request, $billable) => $billable->is($other));
 
     $this->actingAs($owner)->get('/billing/user/'.$other->getKey())->assertOk();

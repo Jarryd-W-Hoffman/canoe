@@ -1,6 +1,6 @@
 <?php
 
-namespace BillKit\Plans;
+namespace Canoe\Plans;
 
 use Stringable;
 

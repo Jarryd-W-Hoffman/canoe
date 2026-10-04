@@ -67,7 +67,7 @@ jobs:
           coverage: none
 
       # Only the runtime dependencies: the test tooling needs 8.4. This
-      # proves BillKit installs on 8.3, and loading every class proves 8.3
+      # proves Canoe installs on 8.3, and loading every class proves 8.3
       # can compile it. PHPStan checks the APIs used against 8.3 too.
       #
       # --no-dev skips installing require-dev but Composer still resolves
@@ -124,8 +124,8 @@ jobs:
       # source never reaches them.
       - name: Check the committed bundle matches its source
         run: |
-          git diff --exit-code -- public/vendor/billkit || {
-            echo "::error::The committed bundle is out of date. Run npm run build and commit public/vendor/billkit."
+          git diff --exit-code -- public/vendor/canoe || {
+            echo "::error::The committed bundle is out of date. Run npm run build and commit public/vendor/canoe."
             exit 1
           }
 

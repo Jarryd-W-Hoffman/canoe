@@ -63,5 +63,5 @@ it('loads Paddle.js before the portal bundle', function () {
     $html = $this->actingAs($this->user)->get('/billing')->assertOk()->getContent();
 
     expect(strpos($html, 'cdn.paddle.com/paddle/v2/paddle.js'))
-        ->toBeLessThan(strpos($html, 'vendor/billkit/billkit.js'));
+        ->toBeLessThan(strpos($html, 'vendor/canoe/canoe.js'));
 });

@@ -1,10 +1,10 @@
 <?php
 
-namespace BillKit\Contracts\Services;
+namespace Canoe\Contracts\Services;
 
-use BillKit\Contracts\Billable;
-use BillKit\Exceptions\BillingException;
-use BillKit\Plans\PlanOffering;
+use Canoe\Contracts\Billable;
+use Canoe\Exceptions\BillingException;
+use Canoe\Plans\PlanOffering;
 
 /**
  * Builds the checkout configurations Paddle.js opens, and tracks the

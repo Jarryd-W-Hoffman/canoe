@@ -39,7 +39,7 @@ it('settles on the queue, with retries, rather than inside the webhook', functio
 
     Illuminate\Support\Facades\Queue::assertPushed(
         Illuminate\Events\CallQueuedListener::class,
-        fn ($job) => $job->class === BillKit\Listeners\SubscriptionCreatedListener::class && $job->tries === 5,
+        fn ($job) => $job->class === Canoe\Listeners\SubscriptionCreatedListener::class && $job->tries === 5,
     );
 });
 
@@ -91,7 +91,7 @@ it('leaves subscriptions of another type alone when a new one is created', funct
     expect($addon->fresh()->ends_at)->toBeNull();
 });
 
-it('does not settle onto a subscription BillKit did not sell', function () {
+it('does not settle onto a subscription Canoe did not sell', function () {
     $user = $this->createBillableUser();
 
     $this->createCustomer($user)->forceFill(['pending_checkout_id' => 'chk_123'])->save();
