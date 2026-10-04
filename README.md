@@ -258,10 +258,12 @@ If you published `config/billkit.php` before trial prices existed, add the
 `*_trial_id` keys to your copy yourself: publishing copies the file once, and
 later package updates do not change it.
 
-BillKit sells the trial price only to a billable that has never held a
-subscription of any kind, and the regular price to everyone else — including a
-customer who ended a trial early, or who once paid for a plan that had no
-trial. The plan cards show the trial only to customers who would get it.
+BillKit sells the trial price only to a billable that has never held one of
+its plans, and the regular price to everyone else — including a customer who
+ended a trial early, or who once paid for a plan that had no trial. The plan
+cards show the trial only to customers who would get it. A subscription your
+application sells through Cashier under a type of its own, such as an add-on,
+does not count against the trial.
 
 A subscription that started on the trial price stays on it after the trial
 ends, billing the regular amount, and changing its seat count keeps it there.

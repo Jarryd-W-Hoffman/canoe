@@ -59,6 +59,16 @@ it('does not give a trial to a customer who once paid for a plan without one', f
         ->assertJsonPath('checkout.items.0.priceId', 'pri_starter_monthly');
 });
 
+it('gives the trial to a customer whose only subscription is not a BillKit plan', function () {
+    $user = $this->createBillableUser();
+
+    $this->createSubscription($user, 'pri_addon_monthly', ['type' => 'addon']);
+
+    subscribeTo($this, $user, 'Starter')
+        ->assertOk()
+        ->assertJsonPath('checkout.items.0.priceId', 'pri_starter_monthly_trial');
+});
+
 it('sells the regular price on a plan that has no trial', function () {
     $user = $this->createBillableUser();
 
