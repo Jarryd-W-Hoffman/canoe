@@ -116,7 +116,10 @@ Nothing is billed, and nothing can be changed until the customer resumes, which 
 
 ![The same portal in dark mode.](images/portal-dark.png)
 
-The portal follows the customer's system setting, and opens Paddle's checkout to match. See [Customizing](12-customizing.md#brand-and-dark-mode) for a logo that works on both.
+The portal follows the customer's system setting, and opens Paddle's checkout to match:
+
+![Paddle's checkout in its dark theme, opened from the portal in dark mode.](images/checkout-details-dark.png)
+ See [Customizing](12-customizing.md#brand-and-dark-mode) for a logo that works on both.
 
 ## Tips
 

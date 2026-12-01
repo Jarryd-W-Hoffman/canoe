@@ -41,3 +41,5 @@ npm run screenshots
 ```
 
 [`tests/Manual/PortalStatesTest.php`](../../tests/Manual/PortalStatesTest.php) renders the real portal in each state, with Paddle faked, and [`scripts/screenshots.mjs`](../../scripts/screenshots.mjs) opens each one in a browser and writes the images into [`images/`](images).
+
+The exception is Paddle's own checkout (the `checkout-*.png` images). Those were taken by hand: the portal opened a real checkout against a Paddle sandbox account, paid with Paddle's test card. So `npm run screenshots` doesn't retake them, and they show that sandbox account's seller name.

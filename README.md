@@ -48,7 +48,8 @@
 - **Webhook-aware:** the portal waits for Paddle to confirm a new subscription, then reloads into it. A lost webhook doesn't leave anyone waiting forever.
 
 <p align="center">
-    <img src="docs/manual/images/plans-yearly.png" alt="The plan cards on yearly billing, each with a Save 2 months badge." width="900">
+    <img src="docs/manual/images/plans-yearly.png" alt="The plan cards on yearly billing, each with a Save 2 months badge." width="49%">
+    <img src="docs/manual/images/checkout-payment.png" alt="Paddle's checkout opened from the portal, on its payment step, with a test card filled in." width="49%">
 </p>
 
 ### 🎁 Trials and seats

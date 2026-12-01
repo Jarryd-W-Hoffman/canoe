@@ -24,6 +24,9 @@ It's never cached, so a customer always sees the method they just added.
 
 1. Choose **Update payment method**.
 2. Paddle's checkout opens with a payment method update: the customer enters a new card, or chooses PayPal.
+
+   ![Paddle's Update your payment method overlay for the Pro, Monthly subscription: PayPal, or a new card's number, name, expiry and security code, with Update payment method.](images/checkout-update-card.png)
+
 3. When the overlay closes, the section reloads with the new method.
 
 ```mermaid

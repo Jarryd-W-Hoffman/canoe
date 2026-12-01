@@ -54,8 +54,15 @@ sequenceDiagram
        return a checkout for customer, price × seats
    ```
 
-3. Paddle's overlay opens over the portal, in the customer's language and in light or dark to match the portal. They pay.
-4. The overlay closes, and the portal shows **We are confirming your payment** until the subscription arrives.
+3. Paddle's overlay opens over the portal, in the customer's language and in light or dark to match the portal. Their email is filled in; they add their country and postcode, which Paddle uses to work out tax:
+
+   ![Paddle's checkout over the portal, on Your details: an order summary for Pro, Monthly at $69.00, and the customer's email, country and ZIP code, with Continue.](images/checkout-details.png)
+
+4. They pay by card or PayPal:
+
+   ![The checkout's Payment step: Pro, Monthly at $75.12 including tax, with PayPal, a test Visa card filled in, and Subscribe now.](images/checkout-payment.png)
+
+5. The overlay closes, and the portal shows **We are confirming your payment** until the subscription arrives.
 
 ![A yellow banner: We are confirming your payment. Your subscription will appear here shortly.](images/pending.png)
 
