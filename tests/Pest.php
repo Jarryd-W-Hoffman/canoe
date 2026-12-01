@@ -4,7 +4,7 @@ use Canoe\Tests\SandboxTestCase;
 use Canoe\Tests\TestCase;
 use Illuminate\Testing\TestResponse;
 
-uses(TestCase::class)->in('Feature', 'Unit');
+uses(TestCase::class)->in('Feature', 'Unit', 'Manual');
 
 uses(SandboxTestCase::class)->in('Sandbox');
 
