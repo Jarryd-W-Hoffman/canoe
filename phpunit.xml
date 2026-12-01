@@ -11,10 +11,15 @@
         <testsuite name="Canoe Test Suite">
             <directory>tests</directory>
             <exclude>tests/Sandbox</exclude>
+            <exclude>tests/Manual</exclude>
         </testsuite>
         <!-- Talks to Paddle's sandbox. Run with composer test:sandbox. -->
         <testsuite name="Sandbox">
             <directory>tests/Sandbox</directory>
+        </testsuite>
+        <!-- Renders the portal states the manual's screenshots are taken of. Run with npm run screenshots. -->
+        <testsuite name="Manual">
+            <directory>tests/Manual</directory>
         </testsuite>
     </testsuites>
     <php>

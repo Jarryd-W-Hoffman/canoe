@@ -17,3 +17,6 @@
 
 # Written by the PHP suite for the frontend smoke test.
 /tests/js/__fixtures__/
+
+# Written by the Manual suite for scripts/screenshots.mjs.
+/tests/Manual/__states__/
